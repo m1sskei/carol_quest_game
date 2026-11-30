@@ -1,3 +1,28 @@
+// v3.9: independent, source-video rest exclusions. Explicit cue overrides every inferred note/highlight.
+export const sourceRestBlocks = {"silent":[[0,23.8],[66.4,71.6],[113.6,119.4],[161.6,167.2],[209.8,9999]],"twelve":[[0,15.6],[253.6,9999]],"jingle":[[0,18],[54.4,59.4],[102.4,9999]],"wish":[[0,14.4],[108.2,9999]],"joy":[[0,13.2],[101.6,9999]],"feliz":[[0,22.2],[188.4,9999]],"pasko":[[0,11.4],[43.8,45.8],[60.6,61.6],[101.2,9999]],"bahay":[[0,14.2],[73.2,9999]],"all-i-want":[[0,20.6],[251.2,9999]],"star":[[0,51],[122.2,132.8],[317,9999]],"sana":[[0,35],[101.5,111.5],[208.8,222.0],[230.2,9999]]};
+export function protectedRests(song){
+ return (sourceRestBlocks[song.id]||[]).map(([start,end])=>({start,end:Math.min(song.duration,end)})).filter(r=>r.start<r.end);
+}
+export function overlapsRest(song,start,end){
+ return (sourceRestBlocks[song.id]||[]).some(([a,b])=>start<Math.min(song.duration,b)&&end>a);
+}
+export function isProtectedRest(song,t){
+ return t<0||(sourceRestBlocks[song.id]||[]).some(([a,b])=>t>=a&&t<Math.min(song.duration,b));
+}
+function subtractRests(windows,rests){
+ let out=windows;
+ for(const r of rests)out=out.flatMap(w=>{
+  if(w.end<=r.start||w.start>=r.end)return [w];
+  return [{start:w.start,end:Math.min(w.end,r.start)},{start:Math.max(w.start,r.end),end:w.end}].filter(x=>x.end-x.start>=.30);
+ });
+ return out;
+}
+export function isRestAt(song,t){
+ return isProtectedRest(song,t)||(song.instrumentals||[]).some(r=>t>=r.start&&t<r.end);
+}
+export function obstacleVisible(song,gate,t){
+ return !isRestAt(song,t)&&visibleGate(gate,t)&&!overlapsRest(song,gate.appear,gate.clear);
+}
 
 // The karaoke recording's highlight timeline is the conservative scoring boundary.
 // No gate may enter, collide, or leave the screen outside an active window.
@@ -15,24 +40,77 @@ export function restWindows(duration,active){
  if(at<duration)rests.push({start:at,end:duration,label:'Outro'});return rests;
 }
 export function activeWindow(song,t){return song.activity?.find(r=>t>=r.start&&t<r.end);}
+// Intersect actual moving lyric highlights with the candidate vocal-note envelope.
+// Short articulations may bridge up to 0.24 s; longer breaks are always protected.
+export function vocalWindows(song){
+ const highlights=singingWindows(song.duration,song.activity);
+ const noteRuns=[];
+ for(const n of song.notes){
+  const r=noteRuns.at(-1);
+  if(r&&n.start-r.end<=.24)r.end=Math.max(r.end,n.end);
+  else noteRuns.push({start:n.start,end:n.end});
+ }
+ const out=[];
+ for(const h of highlights)for(const r of noteRuns){
+  const start=Math.max(h.start,r.start),end=Math.min(h.end,r.end);
+  if(end-start>=.30)out.push({start,end});
+ }
+ return singingWindows(song.duration,subtractRests(out,protectedRests(song)));
+}
+// Do not spawn at the opening of a phrase. Short or ambiguous passages are
+// intentionally not obstacle challenges. Times are in source-media seconds.
+export const leadRules = {settle:1.0, approach:.90, tail:.12, resumed:.30};
 export function scheduleArcade(song,delay=.13){
- const active=singingWindows(song.duration,song.activity);
- const gates=[];const notes=song.notes;
- // Fixed lead and trailing animation, with room for microphone latency.
- const lead=1.7, tail=.65;
+ const active=vocalWindows(song),gates=[],notes=song.notes;
+ const rate=2**((song.keyOffset||0)/12);
+ const settle=leadRules.settle*rate, approach=leadRules.approach*rate, tail=leadRules.tail*rate;
+ let last=-Infinity;
  for(const r of active){
-  let last=-Infinity;
-  const ns=notes.filter(n=>n.start>=r.start+.10&&n.end<=r.end-.12);
-  for(const endNote of ns){
-   const end=endNote.end, collision=end+delay;
-   if(collision-lead<r.start+.04||collision+tail>r.end-.04||end-last<3.1)continue;
-   const group=ns.filter(n=>n.end<=end+.00001&&n.start>=Math.max(r.start+.10,end-2.4,last+.02));
-   if(group.length<2||group.reduce((a,n)=>a+n.end-n.start,0)<.70)continue;
-   gates.push({id:gates.length,start:group[0].start,end,ids:group.map(n=>n.id),appear:collision-lead,collision,clear:collision+tail,windowStart:r.start,windowEnd:r.end});
-   last=end;
+  for(const n of notes){
+   if(n.end<=r.start||n.start>=r.end)continue;
+   const collision=Math.min(n.end-.10,r.end-tail-.22*rate);
+   const lyric=song.activity?.find(h=>r.start>=h.start-1e-6&&r.start<h.end);
+   let appear=Math.max(r.start+leadRules.resumed*rate,(lyric?.start??r.start)+settle,collision-2.55*rate);
+   const clear=collision+.22*rate;
+   const events=song.highlightEvents;
+   if(events?.length){
+    const advancingAt=t=>events.some(x=>x>=t-.32&&x<=t)&&events.some(x=>x>=t&&x<=t+.32);
+    if(!advancingAt(appear)){
+     appear=events.find(x=>x>=appear&&x<=collision-approach&&advancingAt(x))??Infinity;
+    }
+   }
+   if(overlapsRest(song,appear,clear)||collision-appear<approach||collision-last<2.8*rate||collision<n.start+.05||clear>r.end-tail+1e-8)continue;
+   // A static highlighted lyric is not enough: need actual observed advancing
+   // highlight near collision, before and after it, where available.
+   if(events?.length&&(!events.some(t=>t>=collision-.48&&t<=collision+.32)||
+       !events.some(t=>t>=collision-.68&&t<=collision)||
+       !events.some(t=>t>=collision&&t<=collision+.48)))continue;
+   // Do not permit a long static-highlight pause anywhere along the approach.
+   if(events?.length){
+    const during=[appear,...events.filter(t=>t>appear&&t<clear),clear];
+    if(during.some((x,i)=>i>0&&x-during[i-1]>.61))continue;
+   }
+   const end=collision-delay-.05*rate,start=Math.max(r.start+leadRules.resumed*rate,appear,end-1.85*rate);
+   const group=notes.filter(x=>x.end>start&&x.start<end);
+   const coverage=group.reduce((sum,x)=>sum+Math.max(0,Math.min(end,x.end)-Math.max(start,x.start)),0);
+   if(end-start<.60*rate||coverage<.50*rate||coverage/(end-start)<.72)continue;
+   gates.push({id:gates.length,start,end,ids:group.map(x=>x.id),appear,collision,clear,windowStart:r.start,windowEnd:r.end,phraseStart:lyric?.start??r.start});
+   last=collision;
   }
  }
  return {...song,activity:active,instrumentals:restWindows(song.duration,active),gates};
+}
+// A delayed frame, a breath, or a note ending before the collision cannot cost a life.
+export function collisionAllowed(song,gate,t){
+ const c=gate.collision??t;
+ if(isRestAt(song,t)||isRestAt(song,c)||overlapsRest(song,gate.appear??gate.start,gate.clear??c+.001))return false;
+ const live=at=>song.notes.some(n=>at>=n.start&&at<n.end)&&!song.instrumentals.some(r=>at>=r.start&&at<r.end);
+ return t>=c&&t-c<=.20&&live(c)&&live(t)&&(!Number.isFinite(gate.clear)||t<gate.clear)&&
+  (!Number.isFinite(gate.windowStart)||t>=gate.windowStart&&t<gate.windowEnd);
+}
+export function canTakeHeart(song,gate,t,{outcome,challenge=true,feedback='idle',recovered=false,stale=false}={}){
+ return outcome==='hit'&&challenge&&!stale&&feedback!=='good'&&!recovered&&collisionAllowed(song,gate,t)&&
+  !song.instrumentals.some(r=>gate.start<r.end&&gate.end>r.start);
 }
 export function visibleGate(gate,t){return !!gate&&t>=gate.appear&&t<gate.clear&&t>=gate.windowStart&&t<gate.windowEnd;}
 export function playerName(value){return String(value||'').replace(/[\u0000-\u001f\u007f]/g,'').trim().slice(0,18)||'PLAYER';}

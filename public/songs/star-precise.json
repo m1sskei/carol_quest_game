@@ -1,0 +1,1 @@
+{"status": "estimated from actual moving highlight pixels; conservative, not manually verified", "fps": 5, "intervals": [{"start": 51.0, "end": 53.0}, {"start": 53.8, "end": 122.2}, {"start": 132.4, "end": 144.6}, {"start": 145.4, "end": 208.8}, {"start": 210.0, "end": 285.4}, {"start": 286.2, "end": 317.0}], "samples": 1646}

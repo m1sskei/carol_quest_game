@@ -378,39 +378,66 @@ function detectPitch(input, sampleRate){
 }
 // Reject a time-aligned copy of the backing track before pitch estimation.
 function removePlaybackEcho(input, reference, rate) {
- if(!reference || reference.length<input.length || !rate) return {signal:input,echo:false};
- const n=input.length, stride=8, end=reference.length-n;
- const first=Math.max(0,end-Math.round(rate*.32));
- let power=0,mean=0; for(let i=0;i<n;i+=stride)mean+=input[i];
- mean/=Math.ceil(n/stride);
- for(let i=0;i<n;i+=stride)power+=(input[i]-mean)**2;
- if(power<1e-7)return {signal:input,echo:false};
- let best=0,at=-1,gain=0,refMean=0;
- function compare(k){
-  let xy=0,yy=0,ym=0;
-  for(let i=0;i<n;i+=stride)ym+=reference[k+i];
-  ym/=Math.ceil(n/stride);
-  for(let i=0;i<n;i+=stride){const y=reference[k+i]-ym;xy+=(input[i]-mean)*y;yy+=y*y;}
-  const corr=yy>1e-8?Math.abs(xy)/Math.sqrt(power*yy):0;
-  if(corr>best){best=corr;at=k;gain=xy/yy;refMean=ym;}
+ if(!reference || reference.length<input.length || !rate) return {signal:input,echo:false,correlation:0};
+ const n=input.length,stride=8,end=reference.length-n,first=Math.max(0,end-Math.round(rate*.32));
+ const signal=Float32Array.from(input);const count=Math.ceil(n/stride);
+ const energy=v=>{let p=0;for(let i=0;i<n;i++)p+=v[i]*v[i];return Math.sqrt(p/n);};
+ const original=energy(signal);if(original<.0015)return {signal,echo:false,correlation:0};
+ let peak=0;const taps=[];
+ // Repeated least-squares subtraction handles several delayed reflections.
+ for(let pass=0;pass<5;pass++){
+  let power=0,mean=0;for(let i=0;i<n;i+=stride)mean+=signal[i];mean/=count;
+  for(let i=0;i<n;i+=stride)power+=(signal[i]-mean)**2;
+  if(power<1e-7)break;
+  let best=0,at=-1,gain=0,refMean=0;
+  function compare(k){let xy=0,yy=0,ym=0;
+   for(let i=0;i<n;i+=stride){const y=reference[k+i];ym+=y;xy+=(signal[i]-mean)*y;yy+=y*y;}
+   yy-=ym*ym/count;ym/=count;
+   const corr=yy>1e-8?Math.abs(xy)/Math.sqrt(power*yy):0;
+   if(corr>best){best=corr;at=k;gain=xy/yy;refMean=ym;}
+  }
+  for(let k=first;k<=end;k+=4)compare(k);
+  const coarse=at;if(at<0)break;
+  for(let k=Math.max(first,coarse-stride);k<=Math.min(end,coarse+stride);k++)compare(k);
+  peak=Math.max(peak,best);
+  if(best<(pass===0?.48:.30))break;
+  if(taps.some(t=>Math.abs(t.at-at)<3))break;
+  taps.push({at,gain,mean:refMean});
+  // Refit all chosen paths together, using the original signal, not only the
+  // current residual. A room can have multiple delayed copies of the same song.
+  let inputMean=0;for(let i=0;i<n;i+=stride)inputMean+=input[i];inputMean/=count;
+  const m=taps.length,mat=Array.from({length:m},()=>new Float64Array(m+1));
+  for(let i=0;i<n;i+=stride){const ys=taps.map(t=>reference[t.at+i]-t.mean);
+   for(let j=0;j<m;j++){mat[j][m]+=ys[j]*(input[i]-inputMean);for(let k=0;k<m;k++)mat[j][k]+=ys[j]*ys[k];}}
+  for(let j=0;j<m;j++)mat[j][j]+=1e-7;
+  for(let j=0;j<m;j++){let p=j;for(let k=j+1;k<m;k++)if(Math.abs(mat[k][j])>Math.abs(mat[p][j]))p=k;
+   [mat[p],mat[j]]=[mat[j],mat[p]];const d=mat[j][j];if(Math.abs(d)<1e-10)continue;
+   for(let k=j;k<=m;k++)mat[j][k]/=d;
+   for(let k=0;k<m;k++)if(k!==j){const w=mat[k][j];for(let z=j;z<=m;z++)mat[k][z]-=w*mat[j][z];}}
+  for(let j=0;j<m;j++)taps[j].gain=mat[j][m];
+  for(let i=0;i<n;i++){let v=input[i]-inputMean;for(const tap of taps)v-=tap.gain*(reference[tap.at+i]-tap.mean);signal[i]=v;}
+  if(energy(signal)<.0015)break;
  }
- for(let k=first;k<=end;k+=stride)compare(k);
- if(at<0)return {signal:input,echo:false};
- const coarse=at;
- for(let k=Math.max(first,coarse-stride);k<=Math.min(end,coarse+stride);k++)compare(k);
- if(best<.66)return {signal:input,echo:false};
- const signal=Float32Array.from(input,(v,i)=>v-mean-gain*(reference[at+i]-refMean));
- let residual=0;for(const v of signal)residual+=v*v;
- // An almost exact copy of the speaker audio is not a singer.
- const echo=best>.94&&Math.sqrt(residual/n)<Math.max(.003,Math.sqrt(power/Math.ceil(n/stride))*.34);
- return {signal,echo,correlation:best};
+ const rms=energy(signal);
+ const echo=peak>=.48&&rms<.0018;
+ return {signal,echo,correlation:peak};
+}
+// Keep the expensive echo correlation and YIN calculation off the animation thread.
+function analyzeMic(input,reference,rate){
+ const cleaned=removePlaybackEcho(input,reference,rate);
+ let power=0;for(const v of cleaned.signal)power+=v*v;
+ const rms=Math.sqrt(power/cleaned.signal.length);
+ if(cleaned.echo||rms<.0015)return {hz:0,confidence:0,rms,echo:cleaned.echo,silent:true};
+ const pitch=detectPitch(cleaned.signal,rate);
+ // No periodic voice is not a matching note. A residual correlated with the backing track is not a singer.
+ return {...pitch,rms,echo:false,silent:!pitch.hz&&rms<.004,correlation:cleaned.correlation??0};
 }
 class BrowserMic{
  constructor(){this.stream=null;this.analyser=null;this.device='';}
  async connect(ctx,device=''){
    this.stop();
    if(!navigator.mediaDevices?.getUserMedia)throw Error('Microphone needs localhost or HTTPS.');
-   this.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:false,autoGainControl:false,...(device?{deviceId:{exact:device}}:{})}});
+   this.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:false,...(device?{deviceId:{exact:device}}:{})}});
    const track=this.stream.getAudioTracks()[0];
     if(/stereo mix|what u hear|wave out mix|loopback|monitor of/i.test(track?.label||'')){this.stop();throw Error('Select a real microphone, not system audio / Stereo Mix.');}
     this.device=device;this.label=track?.label||'Microphone';this.echoCancellation=track?.getSettings?.().echoCancellation;
@@ -419,13 +446,30 @@ class BrowserMic{
  read(reference=null){
   if(!this.analyser||!this.stream?.getAudioTracks().some(t=>t.readyState==='live'&&!t.muted))return {hz:0,confidence:0,unavailable:true};
   this.analyser.getFloatTimeDomainData(this.buffer);
-  const cleaned=removePlaybackEcho(this.buffer,reference,this.rate);
-  let power=0;for(const v of cleaned.signal)power+=v*v;
-  const rms=Math.sqrt(power/cleaned.signal.length);
-  if(cleaned.echo||rms<.0015)return {hz:0,confidence:0,rms,echo:cleaned.echo,silent:true};
-  return {...detectPitch(cleaned.signal,this.rate),rms,echo:false,silent:false,correlation:cleaned.correlation??0};
+  return analyzeMic(this.buffer,reference,this.rate);
  }
- stop(){this.stream?.getTracks().forEach(t=>t.stop());this.source?.disconnect();this.stream=null;this.analyser=null;}
+ readAsync(reference=null){
+  if(!this.analyser||!this.stream?.getAudioTracks().some(t=>t.readyState==='live'&&!t.muted))return {hz:0,confidence:0,unavailable:true};
+  if(this.workerFailed||typeof Worker!=='function')return this.read(reference);
+  if(!this.worker){
+   try{
+    const code=[detectPitch,removePlaybackEcho,analyzeMic].map(fn=>fn.toString()).join('\n')+'\nself.onmessage=({data:m})=>{self.postMessage({...analyzeMic(m.input,m.reference,m.rate),captured:m.captured});};';
+    const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
+    this.worker=new Worker(url);this.workerUrl=url;
+    this.worker.onmessage=({data})=>{if(this.workerUrl){URL.revokeObjectURL(this.workerUrl);this.workerUrl=null;}this.pending=false;this.latest=data;};
+    this.worker.onerror=()=>{if(this.workerUrl){URL.revokeObjectURL(this.workerUrl);this.workerUrl=null;}this.worker?.terminate();this.worker=null;this.pending=false;this.workerFailed=true;};
+   }catch{this.workerFailed=true;return this.read(reference);}
+  }
+  const result=this.latest;this.latest=null;
+  if(!this.pending){
+   this.analyser.getFloatTimeDomainData(this.buffer);
+   const input=this.buffer.slice(),ref=reference?.slice()??null;
+   this.pending=true;this.worker.postMessage({input,reference:ref,rate:this.rate,captured:performance.now()},ref?[input.buffer,ref.buffer]:[input.buffer]);
+  }
+  return result;
+ }
+
+ stop(){if(this.workerUrl){URL.revokeObjectURL(this.workerUrl);this.workerUrl=null;}this.worker?.terminate();this.worker=null;this.pending=false;this.latest=null;this.workerFailed=false;this.stream?.getTracks().forEach(t=>t.stop());this.source?.disconnect();this.stream=null;this.analyser=null;}
 }
 class EspInput{
  constructor(){this.port=null;this.reader=null;this.latest={hz:0,confidence:0};this.at=0;this.ready=false;this.generation=0;this.onButton=null;}
@@ -458,7 +502,9 @@ function pitchMatch(song,t,reading,tolerance,octave=true,window=.13){
  }
  if(reading.confidence<.62)return {state:'unknown',note:primary,error:null};
  const error=n=>{let e=1200*Math.log2(reading.hz/n.freq);return octave?((e+600)%1200+1200)%1200-600:e;};
- const candidates=[primary,...song.notes.filter(n=>n!==primary&&n.start<t+window&&n.end>t-window&&!song.instrumentals.some(r=>n.start<r.end&&n.end>r.start))];
+ const active=song.activity?.find(r=>t>=r.start&&t<r.end);
+ const candidates=[primary,...song.notes.filter(n=>n!==primary&&n.start<t+window&&n.end>t-window&&
+  (active ? n.start<active.end&&n.end>active.start : !song.instrumentals.some(r=>n.start<r.end&&n.end>r.start)))];
  let note=primary,err=error(primary);
  // Only forgive the neighbouring note at a transition, not throughout a phrase.
  for(const n of candidates.slice(1)){const e=error(n);if(Math.abs(e)<Math.abs(err)){note=n;err=e;}}
@@ -466,8 +512,27 @@ function pitchMatch(song,t,reading,tolerance,octave=true,window=.13){
 }
 // Keep chart uncertainty separate from actual absence of singing. A single
 // guessed note or a brief microphone dropout must not cost a heart.
-function gateOutcome(e,provisional=false){
+function gateOutcome(e,provisional=false,requireVoice=false){
  if(!e)return 'safe';
+ if(requireVoice){
+  const voiced=e.good+e.bad, total=voiced+e.missing+e.unknown;
+  // Missing packets and low-confidence notes are NOT evidence of silence.
+  if(total<.40)return 'safe';
+  if(e.good/total>=.60)return 'success';
+  // A genuine matched note or recovery overrides questionable earlier data.
+  if(e.runGood>=.12||e.bestGood>=.22||e.good/Math.max(voiced,.001)>=.28)return 'safe';
+  // Only a sustained, confidently silent phrase or major sustained detuning
+  // can take a life. Uncertain frames break the continuous-error run.
+  if(e.missing>=.45&&e.bestMissing>=.38&&e.missing/total>=.78&&e.runMissing>=.20)return 'hit';
+  // A completely silent challenge can contain brief chart gaps; do not reward
+  // it just because the final sample was a protected breath.
+  if(e.missing>=.85&&e.bestMissing>=.40&&e.missing/total>=.95&&voiced<=.05)return 'hit';
+  const severe=e.severe||0,longest=e.bestSevere||0;
+  if(voiced>=.75&&severe>=.78&&longest>=.70&&e.runSevere>=.32&&
+     severe/Math.max(voiced,.001)>=.78&&severe/total>=.65)return 'hit';
+  return 'safe';
+ }
+
  const voiced=e.good+e.bad, total=voiced+e.missing+e.unknown;
  if(total<.22)return 'safe';
  const known=voiced+e.missing;
@@ -485,16 +550,23 @@ function gateOutcome(e,provisional=false){
  }
  return 'safe';
 }
-function recordGate(e,state,dt){
- dt=Math.max(0,Math.min(.12,dt));if(!['good','bad','unknown','missing'].includes(state))return e;
+function recordGate(e,state,dt,error=null){
+ dt=Math.max(0,Math.min(.12,dt));
+ if(!['good','bad','unknown','missing'].includes(state)){
+  e.runGood=e.runBad=e.runMissing=e.runSevere=0;return e;
+ }
  e[state]+=dt;
+ const severe=state==='bad'&&Number.isFinite(error)&&Math.abs(error)>=220;
+ e.severe=(e.severe||0)+(severe?dt:0);
+ e.runSevere=severe?(e.runSevere||0)+dt:0;
+ e.bestSevere=Math.max(e.bestSevere||0,e.runSevere);
  e.runGood=state==='good'?e.runGood+dt:0;
  e.runBad=state==='bad'?e.runBad+dt:0;
  e.runMissing=state==='missing'?e.runMissing+dt:0;
  e.bestGood=Math.max(e.bestGood,e.runGood);e.bestBad=Math.max(e.bestBad,e.runBad);
  e.bestMissing=Math.max(e.bestMissing,e.runMissing);return e;
 }
-function newGateEvidence(){return {good:0,bad:0,unknown:0,missing:0,runGood:0,runBad:0,runMissing:0,bestGood:0,bestBad:0,bestMissing:0};}
+function newGateEvidence(){return {good:0,bad:0,unknown:0,missing:0,runGood:0,runBad:0,runMissing:0,bestGood:0,bestBad:0,bestMissing:0,severe:0,runSevere:0,bestSevere:0};}
 function performanceScore(e){
  const voiced=e.good+e.bad, known=voiced+e.missing, total=known+e.unknown;
  const pct=(n,d)=>d>0?Math.round(Math.min(1,n/d)*100):0;

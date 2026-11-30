@@ -45,5 +45,5 @@ export class AudioEngine{
  }
  reference(){if(!this.referenceAnalyser||!this.referenceBuffer||!this.songMedia||this.songMedia.paused)return null;this.referenceAnalyser.getFloatTimeDomainData(this.referenceBuffer);return this.referenceBuffer;}
  fanfare(good){if(!this.ctx)return;const t=this.ctx.currentTime+.04;const arr=good?[60,64,67,72,76,79,84]:[67,64,62,60];arr.forEach((n,i)=>{this.bell(n,t+i*.15,.6,.12,this.songNodes);});}
- speak(message){if(!('speechSynthesis'in window)||!this.settings.voice||!this.settings.master)return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(message);const voice=window.speechSynthesis.getVoices().find(v=>v.localService&&v.lang.startsWith('en'));if(!voice)return;u.voice=voice;u.lang='en-US';u.rate=.9;u.pitch=1.05;u.volume=this.settings.voice*this.settings.master/10000;window.speechSynthesis.speak(u);}
+ // Human recordings only. Results use the fanfare and on-screen message.
 }

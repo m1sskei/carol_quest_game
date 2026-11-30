@@ -1,0 +1,1212 @@
+{
+  "version": "3.7",
+  "defaultLatencyMs": 110,
+  "keyOffset": 0,
+  "status": "estimated source-video timing, not human-verified melody",
+  "songs": [
+    {
+      "song": "Silent Night",
+      "id": "silent",
+      "firstAppear": 32.4,
+      "firstCollision": 33.800000000000004,
+      "gateCount": 16,
+      "silentHits": 15,
+      "correctHits": 0,
+      "neutralGates": 1,
+      "gates": [
+        {
+          "id": 0,
+          "appear": 32.4,
+          "collision": 33.800000000000004,
+          "clear": 34.02,
+          "windowStart": 31.4,
+          "windowEnd": 34.2
+        },
+        {
+          "id": 1,
+          "appear": 36,
+          "collision": 37.934,
+          "clear": 38.153999999999996,
+          "windowStart": 34.8,
+          "windowEnd": 38.592
+        },
+        {
+          "id": 2,
+          "appear": 39.963,
+          "collision": 41.232,
+          "clear": 41.452,
+          "windowStart": 38.963,
+          "windowEnd": 42.121
+        },
+        {
+          "id": 3,
+          "appear": 46.8,
+          "collision": 48.801,
+          "clear": 49.021,
+          "windowStart": 45.8,
+          "windowEnd": 49.644
+        },
+        {
+          "id": 4,
+          "appear": 54,
+          "collision": 55.396,
+          "clear": 55.616,
+          "windowStart": 53,
+          "windowEnd": 61.765
+        },
+        {
+          "id": 5,
+          "appear": 56.004000000000005,
+          "collision": 58.554,
+          "clear": 58.774,
+          "windowStart": 53,
+          "windowEnd": 61.765
+        },
+        {
+          "id": 6,
+          "appear": 58.815000000000005,
+          "collision": 61.365,
+          "clear": 61.585,
+          "windowStart": 53,
+          "windowEnd": 61.765
+        },
+        {
+          "id": 7,
+          "appear": 73.075,
+          "collision": 74.55399999999999,
+          "clear": 74.77399999999999,
+          "windowStart": 72.075,
+          "windowEnd": 74.954
+        },
+        {
+          "id": 8,
+          "appear": 79.8,
+          "collision": 81.402,
+          "clear": 81.622,
+          "windowStart": 78.8,
+          "windowEnd": 82
+        },
+        {
+          "id": 9,
+          "appear": 86.821,
+          "collision": 88.83200000000001,
+          "clear": 89.052,
+          "windowStart": 85.821,
+          "windowEnd": 90.697
+        },
+        {
+          "id": 10,
+          "appear": 111.248,
+          "collision": 113.028,
+          "clear": 113.248,
+          "windowStart": 110.248,
+          "windowEnd": 113.6
+        },
+        {
+          "id": 11,
+          "appear": 130.614,
+          "collision": 131.743,
+          "clear": 131.963,
+          "windowStart": 129.614,
+          "windowEnd": 133.4
+        },
+        {
+          "id": 12,
+          "appear": 158.71,
+          "collision": 160.16400000000002,
+          "clear": 160.38400000000001,
+          "windowStart": 157.71,
+          "windowEnd": 160.775
+        },
+        {
+          "id": 13,
+          "appear": 179.84,
+          "collision": 180.969,
+          "clear": 181.189,
+          "windowStart": 178.84,
+          "windowEnd": 181.859
+        },
+        {
+          "id": 14,
+          "appear": 185.784,
+          "collision": 187.006,
+          "clear": 187.226,
+          "windowStart": 184.784,
+          "windowEnd": 187.524
+        },
+        {
+          "id": 15,
+          "appear": 192.472,
+          "collision": 194.39000000000001,
+          "clear": 194.61,
+          "windowStart": 191.472,
+          "windowEnd": 195.884
+        }
+      ]
+    },
+    {
+      "song": "The Twelve Days of Christmas",
+      "id": "twelve",
+      "firstAppear": 28.91,
+      "firstCollision": 30.065,
+      "gateCount": 10,
+      "silentHits": 9,
+      "correctHits": 0,
+      "neutralGates": 1,
+      "gates": [
+        {
+          "id": 0,
+          "appear": 28.91,
+          "collision": 30.065,
+          "clear": 30.285,
+          "windowStart": 27.91,
+          "windowEnd": 30.465
+        },
+        {
+          "id": 1,
+          "appear": 40.52,
+          "collision": 41.696,
+          "clear": 41.916,
+          "windowStart": 39.52,
+          "windowEnd": 42.4
+        },
+        {
+          "id": 2,
+          "appear": 49.298,
+          "collision": 50.519999999999996,
+          "clear": 50.739999999999995,
+          "windowStart": 48.298,
+          "windowEnd": 52.709
+        },
+        {
+          "id": 3,
+          "appear": 67.8,
+          "collision": 68.956,
+          "clear": 69.176,
+          "windowStart": 66.8,
+          "windowEnd": 70
+        },
+        {
+          "id": 4,
+          "appear": 78.09,
+          "collision": 80.287,
+          "clear": 80.507,
+          "windowStart": 77.09,
+          "windowEnd": 81.27
+        },
+        {
+          "id": 5,
+          "appear": 87.796,
+          "collision": 90.19999999999999,
+          "clear": 90.41999999999999,
+          "windowStart": 86.796,
+          "windowEnd": 90.6
+        },
+        {
+          "id": 6,
+          "appear": 114.546,
+          "collision": 115.67500000000001,
+          "clear": 115.89500000000001,
+          "windowStart": 113.546,
+          "windowEnd": 117.539
+        },
+        {
+          "id": 7,
+          "appear": 137.905,
+          "collision": 139.31300000000002,
+          "clear": 139.53300000000002,
+          "windowStart": 136.905,
+          "windowEnd": 140.992
+        },
+        {
+          "id": 8,
+          "appear": 209.283,
+          "collision": 210.391,
+          "clear": 210.611,
+          "windowStart": 208.283,
+          "windowEnd": 210.791
+        },
+        {
+          "id": 9,
+          "appear": 244.345,
+          "collision": 245.66,
+          "clear": 245.88,
+          "windowStart": 243.345,
+          "windowEnd": 247.153
+        }
+      ]
+    },
+    {
+      "song": "Jingle Bells",
+      "id": "jingle",
+      "firstAppear": 22.2,
+      "firstCollision": 23.563000000000002,
+      "gateCount": 14,
+      "silentHits": 13,
+      "correctHits": 0,
+      "neutralGates": 1,
+      "gates": [
+        {
+          "id": 0,
+          "appear": 22.2,
+          "collision": 23.563000000000002,
+          "clear": 23.783,
+          "windowStart": 21.037,
+          "windowEnd": 23.963
+        },
+        {
+          "id": 1,
+          "appear": 28.492,
+          "collision": 29.879,
+          "clear": 30.099,
+          "windowStart": 27.492,
+          "windowEnd": 30.279
+        },
+        {
+          "id": 2,
+          "appear": 33.926,
+          "collision": 35.519,
+          "clear": 35.739,
+          "windowStart": 32.926,
+          "windowEnd": 38.638
+        },
+        {
+          "id": 3,
+          "appear": 42,
+          "collision": 43.507,
+          "clear": 43.727,
+          "windowStart": 41,
+          "windowEnd": 47.601
+        },
+        {
+          "id": 4,
+          "appear": 44.651,
+          "collision": 47.201,
+          "clear": 47.421,
+          "windowStart": 41,
+          "windowEnd": 47.601
+        },
+        {
+          "id": 5,
+          "appear": 48.88,
+          "collision": 51.309,
+          "clear": 51.528999999999996,
+          "windowStart": 47.88,
+          "windowEnd": 54.4
+        },
+        {
+          "id": 6,
+          "appear": 74.375,
+          "collision": 75.622,
+          "clear": 75.842,
+          "windowStart": 73.375,
+          "windowEnd": 76.022
+        },
+        {
+          "id": 7,
+          "appear": 77.765,
+          "collision": 79.31200000000001,
+          "clear": 79.53200000000001,
+          "windowStart": 76.765,
+          "windowEnd": 80.666
+        },
+        {
+          "id": 8,
+          "appear": 82.2,
+          "collision": 83.53800000000001,
+          "clear": 83.75800000000001,
+          "windowStart": 81.084,
+          "windowEnd": 90.976
+        },
+        {
+          "id": 9,
+          "appear": 83.914,
+          "collision": 86.464,
+          "clear": 86.684,
+          "windowStart": 81.084,
+          "windowEnd": 90.976
+        },
+        {
+          "id": 10,
+          "appear": 86.793,
+          "collision": 89.343,
+          "clear": 89.563,
+          "windowStart": 81.084,
+          "windowEnd": 90.976
+        },
+        {
+          "id": 11,
+          "appear": 92.44,
+          "collision": 93.662,
+          "clear": 93.882,
+          "windowStart": 91.44,
+          "windowEnd": 101.518
+        },
+        {
+          "id": 12,
+          "appear": 94.82700000000001,
+          "collision": 97.37700000000001,
+          "clear": 97.59700000000001,
+          "windowStart": 91.44,
+          "windowEnd": 101.518
+        },
+        {
+          "id": 13,
+          "appear": 97.98500000000001,
+          "collision": 100.53500000000001,
+          "clear": 100.75500000000001,
+          "windowStart": 91.44,
+          "windowEnd": 101.518
+        }
+      ]
+    },
+    {
+      "song": "We Wish You a Merry Christmas",
+      "id": "wish",
+      "firstAppear": 15.4,
+      "firstCollision": 16.711,
+      "gateCount": 14,
+      "silentHits": 14,
+      "correctHits": 0,
+      "neutralGates": 0,
+      "gates": [
+        {
+          "id": 0,
+          "appear": 15.4,
+          "collision": 16.711,
+          "clear": 16.930999999999997,
+          "windowStart": 14.4,
+          "windowEnd": 17.276
+        },
+        {
+          "id": 1,
+          "appear": 19.297,
+          "collision": 20.473,
+          "clear": 20.692999999999998,
+          "windowStart": 18.297,
+          "windowEnd": 20.991
+        },
+        {
+          "id": 2,
+          "appear": 26,
+          "collision": 27.278000000000002,
+          "clear": 27.498,
+          "windowStart": 25,
+          "windowEnd": 27.678
+        },
+        {
+          "id": 3,
+          "appear": 32.579,
+          "collision": 34.08,
+          "clear": 34.3,
+          "windowStart": 31.579,
+          "windowEnd": 34.6
+        },
+        {
+          "id": 4,
+          "appear": 43.121,
+          "collision": 44.388999999999996,
+          "clear": 44.608999999999995,
+          "windowStart": 42.121,
+          "windowEnd": 45
+        },
+        {
+          "id": 5,
+          "appear": 46.6,
+          "collision": 48.476,
+          "clear": 48.696,
+          "windowStart": 45.6,
+          "windowEnd": 51.455
+        },
+        {
+          "id": 6,
+          "appear": 56.217,
+          "collision": 57.439,
+          "clear": 57.659,
+          "windowStart": 55.217,
+          "windowEnd": 58.607
+        },
+        {
+          "id": 7,
+          "appear": 60.025,
+          "collision": 61.571999999999996,
+          "clear": 61.791999999999994,
+          "windowStart": 59.025,
+          "windowEnd": 64.273
+        },
+        {
+          "id": 8,
+          "appear": 70.103,
+          "collision": 71.557,
+          "clear": 71.777,
+          "windowStart": 69.103,
+          "windowEnd": 72.307
+        },
+        {
+          "id": 9,
+          "appear": 88.6,
+          "collision": 89.808,
+          "clear": 90.028,
+          "windowStart": 87.6,
+          "windowEnd": 97
+        },
+        {
+          "id": 10,
+          "appear": 90.27600000000001,
+          "collision": 92.82600000000001,
+          "clear": 93.046,
+          "windowStart": 87.6,
+          "windowEnd": 97
+        },
+        {
+          "id": 11,
+          "appear": 93.75900000000001,
+          "collision": 96.30900000000001,
+          "clear": 96.52900000000001,
+          "windowStart": 87.6,
+          "windowEnd": 97
+        },
+        {
+          "id": 12,
+          "appear": 102.703,
+          "collision": 103.92500000000001,
+          "clear": 104.14500000000001,
+          "windowStart": 101.703,
+          "windowEnd": 108.2
+        },
+        {
+          "id": 13,
+          "appear": 104.25500000000001,
+          "collision": 106.805,
+          "clear": 107.025,
+          "windowStart": 101.703,
+          "windowEnd": 108.2
+        }
+      ]
+    },
+    {
+      "song": "Joy to the World",
+      "id": "joy",
+      "firstAppear": 20.133,
+      "firstCollision": 21.634,
+      "gateCount": 17,
+      "silentHits": 17,
+      "correctHits": 0,
+      "neutralGates": 0,
+      "gates": [
+        {
+          "id": 0,
+          "appear": 20.133,
+          "collision": 21.634,
+          "clear": 21.854,
+          "windowStart": 19.133,
+          "windowEnd": 22.384
+        },
+        {
+          "id": 1,
+          "appear": 31.372,
+          "collision": 32.778999999999996,
+          "clear": 32.998999999999995,
+          "windowStart": 30.372,
+          "windowEnd": 33.483
+        },
+        {
+          "id": 2,
+          "appear": 35.2,
+          "collision": 36.68,
+          "clear": 36.9,
+          "windowStart": 33.855,
+          "windowEnd": 46.161
+        },
+        {
+          "id": 3,
+          "appear": 37.2,
+          "collision": 39.699,
+          "clear": 39.919,
+          "windowStart": 33.855,
+          "windowEnd": 46.161
+        },
+        {
+          "id": 4,
+          "appear": 40.586,
+          "collision": 43.135999999999996,
+          "clear": 43.355999999999995,
+          "windowStart": 33.855,
+          "windowEnd": 46.161
+        },
+        {
+          "id": 5,
+          "appear": 51.202,
+          "collision": 52.541000000000004,
+          "clear": 52.761,
+          "windowStart": 50.202,
+          "windowEnd": 52.941
+        },
+        {
+          "id": 6,
+          "appear": 54.313,
+          "collision": 55.628,
+          "clear": 55.848,
+          "windowStart": 53.313,
+          "windowEnd": 67.709
+        },
+        {
+          "id": 7,
+          "appear": 57.2,
+          "collision": 59.157,
+          "clear": 59.376999999999995,
+          "windowStart": 53.313,
+          "windowEnd": 67.709
+        },
+        {
+          "id": 8,
+          "appear": 59.487,
+          "collision": 62.037,
+          "clear": 62.257,
+          "windowStart": 53.313,
+          "windowEnd": 67.709
+        },
+        {
+          "id": 9,
+          "appear": 62.366000000000014,
+          "collision": 64.91600000000001,
+          "clear": 65.13600000000001,
+          "windowStart": 53.313,
+          "windowEnd": 67.709
+        },
+        {
+          "id": 10,
+          "appear": 69.127,
+          "collision": 70.256,
+          "clear": 70.476,
+          "windowStart": 68.127,
+          "windowEnd": 74.722
+        },
+        {
+          "id": 11,
+          "appear": 71.004,
+          "collision": 73.554,
+          "clear": 73.774,
+          "windowStart": 68.127,
+          "windowEnd": 74.722
+        },
+        {
+          "id": 12,
+          "appear": 76.836,
+          "collision": 78.19800000000001,
+          "clear": 78.418,
+          "windowStart": 75.836,
+          "windowEnd": 79.459
+        },
+        {
+          "id": 13,
+          "appear": 81.527,
+          "collision": 82.656,
+          "clear": 82.876,
+          "windowStart": 80.527,
+          "windowEnd": 88.282
+        },
+        {
+          "id": 14,
+          "appear": 82.93900000000001,
+          "collision": 85.489,
+          "clear": 85.709,
+          "windowStart": 80.527,
+          "windowEnd": 88.282
+        },
+        {
+          "id": 15,
+          "appear": 93.183,
+          "collision": 94.545,
+          "clear": 94.765,
+          "windowStart": 92.183,
+          "windowEnd": 96.92
+        },
+        {
+          "id": 16,
+          "appear": 98.199,
+          "collision": 99.467,
+          "clear": 99.687,
+          "windowStart": 97.199,
+          "windowEnd": 101.007
+        }
+      ]
+    },
+    {
+      "song": "Feliz Navidad",
+      "id": "feliz",
+      "firstAppear": 115.242,
+      "firstCollision": 116.69600000000001,
+      "gateCount": 1,
+      "silentHits": 1,
+      "correctHits": 0,
+      "neutralGates": 0,
+      "gates": [
+        {
+          "id": 0,
+          "appear": 115.242,
+          "collision": 116.69600000000001,
+          "clear": 116.91600000000001,
+          "windowStart": 114.242,
+          "windowEnd": 117.864
+        }
+      ]
+    },
+    {
+      "song": "Ang Pasko Ay Sumapit",
+      "id": "pasko",
+      "firstAppear": 12.4,
+      "firstCollision": 13.832,
+      "gateCount": 13,
+      "silentHits": 13,
+      "correctHits": 0,
+      "neutralGates": 0,
+      "gates": [
+        {
+          "id": 0,
+          "appear": 12.4,
+          "collision": 13.832,
+          "clear": 14.052000000000001,
+          "windowStart": 11.4,
+          "windowEnd": 14.675
+        },
+        {
+          "id": 1,
+          "appear": 16.2,
+          "collision": 17.360999999999997,
+          "clear": 17.580999999999996,
+          "windowStart": 14.954,
+          "windowEnd": 19.365
+        },
+        {
+          "id": 2,
+          "appear": 23.384,
+          "collision": 25.023999999999997,
+          "clear": 25.243999999999996,
+          "windowStart": 22.384,
+          "windowEnd": 28.932
+        },
+        {
+          "id": 3,
+          "appear": 25.352999999999998,
+          "collision": 27.903,
+          "clear": 28.122999999999998,
+          "windowStart": 22.384,
+          "windowEnd": 28.932
+        },
+        {
+          "id": 4,
+          "appear": 30.722,
+          "collision": 31.943999999999996,
+          "clear": 32.163999999999994,
+          "windowStart": 29.722,
+          "windowEnd": 38.081
+        },
+        {
+          "id": 5,
+          "appear": 32.505,
+          "collision": 35.055,
+          "clear": 35.275,
+          "windowStart": 29.722,
+          "windowEnd": 38.081
+        },
+        {
+          "id": 6,
+          "appear": 64.90100000000001,
+          "collision": 66.402,
+          "clear": 66.622,
+          "windowStart": 63.901,
+          "windowEnd": 67.384
+        },
+        {
+          "id": 7,
+          "appear": 69.36,
+          "collision": 70.628,
+          "clear": 70.848,
+          "windowStart": 68.36,
+          "windowEnd": 74.257
+        },
+        {
+          "id": 8,
+          "appear": 70.91100000000002,
+          "collision": 73.46100000000001,
+          "clear": 73.68100000000001,
+          "windowStart": 68.36,
+          "windowEnd": 74.257
+        },
+        {
+          "id": 9,
+          "appear": 76.233,
+          "collision": 77.78,
+          "clear": 78,
+          "windowStart": 75.233,
+          "windowEnd": 84.01
+        },
+        {
+          "id": 10,
+          "appear": 78.6,
+          "collision": 80.75200000000001,
+          "clear": 80.97200000000001,
+          "windowStart": 75.233,
+          "windowEnd": 84.01
+        },
+        {
+          "id": 11,
+          "appear": 81.06,
+          "collision": 83.61,
+          "clear": 83.83,
+          "windowStart": 75.233,
+          "windowEnd": 84.01
+        },
+        {
+          "id": 12,
+          "appear": 86.589,
+          "collision": 87.811,
+          "clear": 88.031,
+          "windowStart": 85.589,
+          "windowEnd": 89.443
+        }
+      ]
+    },
+    {
+      "song": "Sa May Bahay ang Aming Bati",
+      "id": "bahay",
+      "firstAppear": 49.251,
+      "firstCollision": 50.659,
+      "gateCount": 1,
+      "silentHits": 1,
+      "correctHits": 0,
+      "neutralGates": 0,
+      "gates": [
+        {
+          "id": 0,
+          "appear": 49.251,
+          "collision": 50.659,
+          "clear": 50.879,
+          "windowStart": 48.251,
+          "windowEnd": 51.6
+        }
+      ]
+    },
+    {
+      "song": "All I Want for Christmas Is You",
+      "id": "all-i-want",
+      "firstAppear": 47.486,
+      "firstCollision": 48.987,
+      "gateCount": 7,
+      "silentHits": 7,
+      "correctHits": 0,
+      "neutralGates": 0,
+      "gates": [
+        {
+          "id": 0,
+          "appear": 47.486,
+          "collision": 48.987,
+          "clear": 49.207,
+          "windowStart": 46.486,
+          "windowEnd": 49.83
+        },
+        {
+          "id": 1,
+          "appear": 54.8,
+          "collision": 55.952999999999996,
+          "clear": 56.172999999999995,
+          "windowStart": 53.8,
+          "windowEnd": 57.2
+        },
+        {
+          "id": 2,
+          "appear": 77.4,
+          "collision": 78.941,
+          "clear": 79.161,
+          "windowStart": 76.4,
+          "windowEnd": 79.459
+        },
+        {
+          "id": 3,
+          "appear": 105.4,
+          "collision": 107.47999999999999,
+          "clear": 107.69999999999999,
+          "windowStart": 104.4,
+          "windowEnd": 107.88
+        },
+        {
+          "id": 4,
+          "appear": 121.8,
+          "collision": 123.362,
+          "clear": 123.582,
+          "windowStart": 120.8,
+          "windowEnd": 123.762
+        },
+        {
+          "id": 5,
+          "appear": 134.6,
+          "collision": 135.808,
+          "clear": 136.028,
+          "windowStart": 133.6,
+          "windowEnd": 136.208
+        },
+        {
+          "id": 6,
+          "appear": 167,
+          "collision": 168.13,
+          "clear": 168.35,
+          "windowStart": 166,
+          "windowEnd": 168.53
+        }
+      ]
+    },
+    {
+      "song": "Star ng Pasko",
+      "id": "star",
+      "firstAppear": 56.403,
+      "firstCollision": 57.6,
+      "gateCount": 24,
+      "silentHits": 22,
+      "correctHits": 0,
+      "neutralGates": 2,
+      "gates": [
+        {
+          "id": 0,
+          "appear": 56.403,
+          "collision": 57.6,
+          "clear": 57.82,
+          "windowStart": 55.403,
+          "windowEnd": 58
+        },
+        {
+          "id": 1,
+          "appear": 59.8,
+          "collision": 61.571999999999996,
+          "clear": 61.791999999999994,
+          "windowStart": 58.8,
+          "windowEnd": 63.483
+        },
+        {
+          "id": 2,
+          "appear": 65.598,
+          "collision": 66.845,
+          "clear": 67.065,
+          "windowStart": 64.598,
+          "windowEnd": 67.245
+        },
+        {
+          "id": 3,
+          "appear": 77.4,
+          "collision": 78.87299999999999,
+          "clear": 79.09299999999999,
+          "windowStart": 76.301,
+          "windowEnd": 79.273
+        },
+        {
+          "id": 4,
+          "appear": 83.849,
+          "collision": 85.024,
+          "clear": 85.244,
+          "windowStart": 82.849,
+          "windowEnd": 85.542
+        },
+        {
+          "id": 5,
+          "appear": 88.818,
+          "collision": 90.319,
+          "clear": 90.539,
+          "windowStart": 87.818,
+          "windowEnd": 94.598
+        },
+        {
+          "id": 6,
+          "appear": 90.97300000000001,
+          "collision": 93.52300000000001,
+          "clear": 93.74300000000001,
+          "windowStart": 87.818,
+          "windowEnd": 94.598
+        },
+        {
+          "id": 7,
+          "appear": 103.028,
+          "collision": 104.20400000000001,
+          "clear": 104.424,
+          "windowStart": 102.028,
+          "windowEnd": 105.558
+        },
+        {
+          "id": 8,
+          "appear": 134.143,
+          "collision": 135.27200000000002,
+          "clear": 135.49200000000002,
+          "windowStart": 133.143,
+          "windowEnd": 140.249
+        },
+        {
+          "id": 9,
+          "appear": 135.88,
+          "collision": 138.43,
+          "clear": 138.65,
+          "windowStart": 133.143,
+          "windowEnd": 140.249
+        },
+        {
+          "id": 10,
+          "appear": 146.4,
+          "collision": 147.625,
+          "clear": 147.845,
+          "windowStart": 145.4,
+          "windowEnd": 148.84
+        },
+        {
+          "id": 11,
+          "appear": 151.837,
+          "collision": 152.99099999999999,
+          "clear": 153.21099999999998,
+          "windowStart": 150.837,
+          "windowEnd": 153.391
+        },
+        {
+          "id": 12,
+          "appear": 156.992,
+          "collision": 158.121,
+          "clear": 158.341,
+          "windowStart": 155.992,
+          "windowEnd": 158.917
+        },
+        {
+          "id": 13,
+          "appear": 166.698,
+          "collision": 167.966,
+          "clear": 168.186,
+          "windowStart": 165.698,
+          "windowEnd": 170.434
+        },
+        {
+          "id": 14,
+          "appear": 183.555,
+          "collision": 185.66,
+          "clear": 185.88,
+          "windowStart": 182.555,
+          "windowEnd": 186.224
+        },
+        {
+          "id": 15,
+          "appear": 190.336,
+          "collision": 191.465,
+          "clear": 191.685,
+          "windowStart": 189.336,
+          "windowEnd": 191.89
+        },
+        {
+          "id": 16,
+          "appear": 211.8,
+          "collision": 213.199,
+          "clear": 213.419,
+          "windowStart": 210.419,
+          "windowEnd": 215.899
+        },
+        {
+          "id": 17,
+          "appear": 222.565,
+          "collision": 224.416,
+          "clear": 224.636,
+          "windowStart": 221.565,
+          "windowEnd": 224.816
+        },
+        {
+          "id": 18,
+          "appear": 226.326,
+          "collision": 227.548,
+          "clear": 227.768,
+          "windowStart": 225.326,
+          "windowEnd": 229.088
+        },
+        {
+          "id": 19,
+          "appear": 234.314,
+          "collision": 235.62900000000002,
+          "clear": 235.84900000000002,
+          "windowStart": 233.314,
+          "windowEnd": 238.562
+        },
+        {
+          "id": 20,
+          "appear": 239.84,
+          "collision": 241.134,
+          "clear": 241.35399999999998,
+          "windowStart": 238.84,
+          "windowEnd": 241.534
+        },
+        {
+          "id": 21,
+          "appear": 248.896,
+          "collision": 250.118,
+          "clear": 250.338,
+          "windowStart": 247.896,
+          "windowEnd": 253.283
+        },
+        {
+          "id": 22,
+          "appear": 254.608,
+          "collision": 255.83,
+          "clear": 256.05,
+          "windowStart": 253.608,
+          "windowEnd": 256.72
+        },
+        {
+          "id": 23,
+          "appear": 314.237,
+          "collision": 315.55199999999996,
+          "clear": 315.772,
+          "windowStart": 313.237,
+          "windowEnd": 317
+        }
+      ]
+    },
+    {
+      "song": "Sana Ngayong Pasko",
+      "id": "sana",
+      "firstAppear": 59.654,
+      "firstCollision": 61.061,
+      "gateCount": 17,
+      "silentHits": 17,
+      "correctHits": 0,
+      "neutralGates": 0,
+      "gates": [
+        {
+          "id": 0,
+          "appear": 59.654,
+          "collision": 61.061,
+          "clear": 61.281,
+          "windowStart": 58.654,
+          "windowEnd": 62.8
+        },
+        {
+          "id": 1,
+          "appear": 70.01,
+          "collision": 71.39999999999999,
+          "clear": 71.61999999999999,
+          "windowStart": 69.01,
+          "windowEnd": 71.8
+        },
+        {
+          "id": 2,
+          "appear": 83.013,
+          "collision": 84.421,
+          "clear": 84.641,
+          "windowStart": 82.013,
+          "windowEnd": 86.2
+        },
+        {
+          "id": 3,
+          "appear": 88.2,
+          "collision": 90.179,
+          "clear": 90.399,
+          "windowStart": 87.2,
+          "windowEnd": 90.697
+        },
+        {
+          "id": 4,
+          "appear": 92.069,
+          "collision": 93.39999999999999,
+          "clear": 93.61999999999999,
+          "windowStart": 91.069,
+          "windowEnd": 93.8
+        },
+        {
+          "id": 5,
+          "appear": 98.2,
+          "collision": 100.39999999999999,
+          "clear": 100.61999999999999,
+          "windowStart": 96.363,
+          "windowEnd": 100.8
+        },
+        {
+          "id": 6,
+          "appear": 120,
+          "collision": 121.108,
+          "clear": 121.328,
+          "windowStart": 119,
+          "windowEnd": 123.159
+        },
+        {
+          "id": 7,
+          "appear": 138.044,
+          "collision": 139.2,
+          "clear": 139.42,
+          "windowStart": 137.044,
+          "windowEnd": 139.6
+        },
+        {
+          "id": 8,
+          "appear": 144.871,
+          "collision": 146.046,
+          "clear": 146.266,
+          "windowStart": 143.871,
+          "windowEnd": 148.4
+        },
+        {
+          "id": 9,
+          "appear": 156.4,
+          "collision": 158.074,
+          "clear": 158.294,
+          "windowStart": 155.4,
+          "windowEnd": 158.592
+        },
+        {
+          "id": 10,
+          "appear": 167.905,
+          "collision": 170.22,
+          "clear": 170.44,
+          "windowStart": 166.905,
+          "windowEnd": 170.62
+        },
+        {
+          "id": 11,
+          "appear": 178.2,
+          "collision": 179.622,
+          "clear": 179.842,
+          "windowStart": 177.2,
+          "windowEnd": 185
+        },
+        {
+          "id": 12,
+          "appear": 179.998,
+          "collision": 182.548,
+          "clear": 182.768,
+          "windowStart": 177.2,
+          "windowEnd": 185
+        },
+        {
+          "id": 13,
+          "appear": 199.113,
+          "collision": 200.381,
+          "clear": 200.601,
+          "windowStart": 198.113,
+          "windowEnd": 201.921
+        },
+        {
+          "id": 14,
+          "appear": 206.357,
+          "collision": 207.558,
+          "clear": 207.778,
+          "windowStart": 205.357,
+          "windowEnd": 207.958
+        },
+        {
+          "id": 15,
+          "appear": 223.169,
+          "collision": 225.2,
+          "clear": 225.42,
+          "windowStart": 222.169,
+          "windowEnd": 225.6
+        },
+        {
+          "id": 16,
+          "appear": 227.673,
+          "collision": 229.79999999999998,
+          "clear": 230.01999999999998,
+          "windowStart": 226.673,
+          "windowEnd": 230.2
+        }
+      ]
+    }
+  ]
+}

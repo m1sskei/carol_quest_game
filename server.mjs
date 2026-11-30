@@ -10,7 +10,7 @@ const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=u
 const server=http.createServer(async(req,res)=>{
  try{
   const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
-  if(pathname!=='/'&&pathname!=='/index.html'&&pathname!=='/chart-tool.html'&&pathname!=='/CHART_WORKSHOP.html'&&pathname!=='/VOICE_WORKSHOP.html'&&pathname!=='/CAROL_QUEST_PLAY.html'&&!/^\/src\/[a-zA-Z0-9_.-]+\.(js|css)$/.test(pathname)&&!/^\/public\/songs\/[a-z0-9-]+\.(mp3|mp4|json|lrc|srt)$/.test(pathname)&&!/^\/public\/voices\/[a-z0-9-]+\.wav$/.test(pathname)){res.writeHead(404);return res.end('Not found');}
+  if(pathname!=='/'&&pathname!=='/index.html'&&pathname!=='/chart-tool.html'&&pathname!=='/CHART_WORKSHOP.html'&&pathname!=='/VOICE_WORKSHOP.html'&&pathname!=='/CAROL_QUEST_PLAY.html'&&!/^\/src\/[a-zA-Z0-9_.-]+\.(js|css)$/.test(pathname)&&!/^\/public\/songs\/[a-z0-9-]+\.(mp3|mp4|json|lrc|srt)$/.test(pathname)&&!/^\/public\/voices\/[a-z0-9-]+\.(wav|mp3)$/.test(pathname)){res.writeHead(404);return res.end('Not found');}
   const file=path.join(root,pathname==='/'?'index.html':pathname.slice(1));
   const info=await stat(file);if(!info.isFile())throw Error('Not a file');
   const size=info.size;

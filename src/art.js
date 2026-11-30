@@ -1,3 +1,5 @@
+import {isRestAt,obstacleVisible} from './arcade.js';
+import {drawAlternateMap,drawMapObstacle,questMaps} from './maps.js';
 export const characters=[
  {id:'santa',name:'Santa Claus',title:'The Christmas Hero',color:'#d64349',emoji:'🎅'},
  {id:'rudolph',name:'Rudolph',title:'The Merry Runner',color:'#bc8352',emoji:'🦌'},
@@ -96,8 +98,13 @@ function skySVG(w=960,h=370){
 function distantTile(){
  return `${`<g transform="translate(190 255) scale(1.30)">${churchSVG(0,0)}</g>`}${palmSVG(67,269)}${palmSVG(354,270,-1)}<path d="M0 268Q80 248 150 267T310 263T480 268V300H0Z" fill="#3b5050"/>`;
 }
-function villageTile(){
- return `${houseSVG(8,280,120,99,0)}${houseSVG(148,280,126,117,1)}${sariSVG(289,280)}${houseSVG(420,280,125,103,2)}${bibingkaSVG(570,280)}${putoSVG(708,280)}<path d="M0 280H840V291H0Z" fill="#716e65"/><path d="M0 284H840" stroke="#b79a79" stroke-width="2"/>`;
+function villageTile(variant=0){
+ const sets=[
+  `${houseSVG(8,280,120,99,0)}${houseSVG(148,280,126,117,1)}${sariSVG(289,280)}${houseSVG(420,280,125,103,2)}${bibingkaSVG(570,280)}${putoSVG(708,280)}`,
+  `${houseSVG(8,280,138,114,2)}${bibingkaSVG(165,280)}${houseSVG(306,280,148,124,1)}${putoSVG(476,280)}${sariSVG(618,280)}${palmSVG(785,275)}`,
+  `${sariSVG(12,280)}${houseSVG(150,280,126,110,0)}${putoSVG(291,280)}${houseSVG(430,280,150,125,2)}${bibingkaSVG(603,280)}${palmSVG(792,275,-1)}`
+ ];
+ return sets[variant%3]+`<path d="M0 280H840V291H0Z" fill="#716e65"/><path d="M0 284H840" stroke="#b79a79" stroke-width="2"/>`;
 }
 export function landscapeSVG(){
  return svgDoc(960,370,`${skySVG()}<g opacity=".78">${distantTile()}<g transform="translate(480 0)">${distantTile()}</g></g><g transform="translate(-15 0)">${villageTile()}<g transform="translate(840 0)">${villageTile()}</g></g><rect y="291" width="960" height="79" fill="#454550"/><path d="M0 299H960" stroke="#8b7a72" stroke-width="4"/><path d="M0 345H960" stroke="#b49b79" stroke-width="2" stroke-dasharray="35 29"/>${buntingSVG(0,94,288)}${buntingSVG(671,94,289)}${parolSVG(74,130,34,'#d95b4b',true)}${parolSVG(192,153,22,'#4f9b70',true)}${parolSVG(767,148,25,'#e69b45',true)}${parolSVG(896,117,36,'#d95848',true)}${childSVG(166,310,0,true)}${childSVG(200,310,1,true)}${childSVG(234,310,2,true)}${familySVG(777,287,true)}`,'landscape pinoy-landscape');
@@ -105,8 +112,8 @@ export function landscapeSVG(){
 let pinoyAssets=null;
 function pinoyImages(){
  if(pinoyAssets)return pinoyAssets;
- const img=(w,h,content)=>{const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svgDoc(w,h,content));return im;};
- pinoyAssets={sky:img(960,370,skySVG()),far:img(480,370,distantTile()),village:img(840,370,villageTile()),flags:img(240,42,buntingSVG(0,3,240)),lanterns:['#d75b48','#55a477','#df9f49'].map(c=>img(60,92,parolSVG(30,40,20,c))),kids:[0,1,2].map(i=>img(40,75,childSVG(20,68,i))),family:[0,1].map(i=>img(164,92,familySVG(82,85,false,i)))};
+ const img=(w,h,content)=>{const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svgDoc(w,h,content).replace(' viewBox=',` width="${w}" height="${h}" viewBox=`));return im;};
+ pinoyAssets={sky:img(960,370,skySVG()),far:img(480,370,distantTile()),village:[0,1,2].map(i=>img(840,370,villageTile(i))),flags:img(240,42,buntingSVG(0,3,240)),lanterns:['#d75b48','#55a477','#df9f49'].map(c=>img(60,92,parolSVG(30,40,20,c))),kids:[0,1,2].map(i=>img(40,75,childSVG(20,68,i))),family:[0,1].map(i=>img(164,92,familySVG(82,85,false,i)))};
  return pinoyAssets;
 }
 function drawPinoyStage(ctx,t,W,H,feedback){
@@ -115,13 +122,14 @@ function drawPinoyStage(ctx,t,W,H,feedback){
  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#171f3d');g.addColorStop(1,'#b77b61');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
  if(ready(a.sky))ctx.drawImage(a.sky,0,0,W,H);
  const tile=(im,w,speed)=>{if(!ready(im))return;const off=(scroll*speed)%w;for(let x=-off;x<W;x+=w)ctx.drawImage(im,x,0,w,H);};
- tile(a.far,480,8);tile(a.village,840,28);
+ tile(a.far,480,8);const villageOffset=scroll*28,first=Math.floor(villageOffset/840);for(let j=-1;j<=Math.ceil(W/840);j++){const im=a.village[((first+j)%3+3)%3];if(ready(im))ctx.drawImage(im,j*840-villageOffset%840,0,840,H);}
  ctx.fillStyle='#665e5c';ctx.fillRect(0,280,W,10);ctx.fillStyle='#bd9d79';ctx.fillRect(0,288,W,3);
  ctx.fillStyle='#41414b';ctx.fillRect(0,291,W,79);ctx.fillStyle='#56515a';ctx.fillRect(0,291,W,12);
  ctx.fillStyle='#88796b';for(let x=-(scroll*75%94);x<W;x+=94)ctx.fillRect(x,341,37,2);
  // Festive background life stays on the sidewalk, behind the playable lane.
- for(let i=-1;i<Math.ceil(W/285)+1;i++){
-  const x=i*285-(scroll*28%285);
+ const origin=Math.floor(scroll*28/285);
+ for(let j=-1;j<Math.ceil(W/285)+1;j++){
+  const i=origin+j,x=j*285-(scroll*28%285);
   if(ready(a.flags))ctx.drawImage(a.flags,x,81,240,42);
   const lan=a.lanterns[((i%3)+3)%3];
   if(ready(lan)){ctx.save();if(feedback==='good'||feedback==='bad'){const glow=ctx.createRadialGradient(x+60,136,4,x+60,136,37);glow.addColorStop(0,feedback==='good'?'#7ff3a64d':'#ff77704d');glow.addColorStop(1,'#ffffff00');ctx.fillStyle=glow;ctx.fillRect(x+23,99,74,74);}ctx.translate(x+60,96);ctx.rotate(Math.sin(now*1.4+i)*.065);ctx.drawImage(lan,-30,0,60,92);ctx.restore();}
@@ -178,43 +186,55 @@ function obstacleArt(ctx,x,y,style){
  }
  ctx.restore();
 }
+const obstacleRaster=new Map();
 export function drawStage(ctx,t,game){
- const canvas=ctx.canvas, rect=canvas.getBoundingClientRect(), dpr=Math.min(2,window.devicePixelRatio||1);
+ const canvas=ctx.canvas, wall=performance.now();if(!game.stageRect||wall-(game.stageRectAt||0)>250){game.stageRect=canvas.getBoundingClientRect();game.stageRectAt=wall;}const rect=game.stageRect,dpr=Math.min(1,window.devicePixelRatio||1);
  const pw=Math.max(1,Math.round(rect.width*dpr)),ph=Math.max(1,Math.round(rect.height*dpr));
  if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph;}
  const H=370,scale=ph/H,W=pw/scale;ctx.setTransform(scale,0,0,scale,0,0);
- drawPinoyStage(ctx,t,W,H,game.feedback);
+ const mapId=game.map?.id||'pinoy';
+ const sceneryTime=game.worldTime??t;
+ if(mapId==='pinoy')drawPinoyStage(ctx,sceneryTime,W,H,game.feedback);else drawAlternateMap(ctx,sceneryTime,W,H,mapId,game.feedback);
+ const drawObstacle=(x,y,id)=>{const map=questMaps.find(m=>m.id===mapId)||questMaps[0],index=id%map.obstacles.length,key=mapId+':'+index;let image=obstacleRaster.get(key);if(!image){image=document.createElement('canvas');image.width=192;image.height=176;const c=image.getContext('2d');if(mapId==='pinoy')obstacleArt(c,96,150,index);else drawMapObstacle(c,96,150,mapId,index);obstacleRaster.set(key,image);}ctx.drawImage(image,x-96,y-150);};
  const visual=game.visual||{},phase=performance.now()/1000;
  const heroX=Math.max(86,Math.min(151,W*.19)),ground=290,delay=game.renderDelay||0;
- const rest=game.song.instrumentals.some(r=>t>=r.start&&t<r.end);
+ const rest=isRestAt(game.song,t);
  const gate=game.song.gates[game.gateIndex];
  const until=gate?gate.end+delay-t:Infinity;
  // One continuous arc per resolved obstacle, independent of flickering pitch.
  const elapsed=phase-(visual.at||0);
- const flight=visual.kind==='success'||visual.kind==='safe';
+ const flight=!rest&&visual.kind==='success';
  const u=Math.max(0,Math.min(1,elapsed/.62));
- const jump=flight&&!rest?Math.sin(Math.PI*u)*91:0;
- const hit=visual.kind==='hit'&&elapsed<.65,bob=jump>0?0:Math.sin(t*14)*2.5;
+ const jump=flight?Math.sin(Math.PI*u)*101:0;
+ const hit=!rest&&visual.kind==='hit'&&elapsed<.65,bob=jump>0?0:Math.sin(sceneryTime*14)*2.5;
  ctx.fillStyle='#292938';ctx.beginPath();ctx.ellipse(heroX,ground+3,29-jump*.15,5,0,0,7);ctx.fill();
  // Obstacles travel at a constant rate instead of piling up at the screen edge.
  const approach=Math.min(3.3,Math.max(1.2,(W-heroX-38)/165));
- if(!rest)for(const obstacle of game.song.gates.slice(game.gateIndex)){
+ if(!rest)for(let gi=game.gateIndex;gi<game.song.gates.length;gi++){const obstacle=game.song.gates[gi];if(obstacle.appear!=null&&t<obstacle.appear)break;
   const delta=(obstacle.collision??obstacle.end+delay)-t;
-  if(obstacle.appear!=null?(t<obstacle.appear||t>=obstacle.collision||t<obstacle.windowStart||t>=obstacle.windowEnd):(delta>approach||delta<-.07))continue;
+  if(obstacle.appear!=null?(!obstacleVisible(game.song,obstacle,t)||t>=obstacle.collision):(delta>approach||delta<-.07))continue;
   const span=obstacle.appear!=null?obstacle.collision-obstacle.appear:approach;
-  const x=heroX+Math.max(0,delta)/span*(W-heroX-65);
+  const x=heroX+Math.max(0,delta)/span*(W-heroX-72);
   // Amber ground marker separates the challenge from the busy barangay scenery.
   ctx.save();ctx.fillStyle='#ffd374';ctx.globalAlpha=.8;ctx.beginPath();ctx.ellipse(x,ground+5,43,5,0,0,7);ctx.fill();ctx.restore();
-  obstacleArt(ctx,x,ground,obstacle.id%5);
+  drawObstacle(x,ground,obstacle.id);
+  // A high-contrast, anchored warning stays visible from the first appearance.
+  const wx=Math.min(W-90,Math.max(85,x)), wy=ground-125;
+  ctx.save();ctx.fillStyle='#202438';ctx.strokeStyle='#ffcf70';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(wx-71,wy-19,142,24,6);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#ffda85';ctx.font='bold 12px system-ui';ctx.textAlign='center';
+  const names=(questMaps.find(m=>m.id===mapId)||questMaps[0]).obstacles;
+  ctx.fillText('! '+names[obstacle.id%names.length].toUpperCase(),wx,wy-3);
+  ctx.fillStyle='#ffcf70';ctx.beginPath();ctx.moveTo(wx-6,wy+6);ctx.lineTo(wx+6,wy+6);ctx.lineTo(wx,wy+13);ctx.fill();
+  ctx.restore();
  }
- if(!rest&&visual.atSong!=null&&elapsed<.58){const prior=visual.gate||game.song.gates[game.gateIndex-1];if(prior&&(!prior.clear||t<prior.clear)&&(!prior.windowEnd||t<prior.windowEnd))obstacleArt(ctx,heroX-Math.max(0,elapsed)*165,ground,prior.id%5);}
+ if(!rest&&visual.atSong!=null&&elapsed<.58){const prior=visual.gate||game.song.gates[game.gateIndex-1];if(prior&&(prior.appear!=null?obstacleVisible(game.song,prior,t):true))drawObstacle(heroX-Math.max(0,elapsed)*165,ground,prior.id);}
  // Player is always rendered above the obstacle art.
  if(!hit||Math.floor(phase*13)%2){
   if(game.sprite?.complete&&game.sprite.naturalWidth){ctx.imageSmoothingEnabled=true;ctx.drawImage(game.sprite,heroX-47,ground-94-jump+bob,94,94);}
   else{ctx.font='58px sans-serif';ctx.fillText(game.character.emoji,heroX-35,ground-9-jump);}
  }
  if(!rest&&visual.kind&&elapsed<.9){
-  const message=visual.kind==='success'?'NICE DODGE!':visual.kind==='safe'?'SAFE!':'−1 LIFE';
+  const message=visual.kind==='success'?'NICE DODGE!':visual.kind==='safe'?'NOT SCORED':'−1 LIFE';
   ctx.save();ctx.font='bold 21px system-ui';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#173448';
   ctx.strokeText(message,heroX,ground-118-jump);ctx.fillStyle=visual.kind==='hit'?'#ffb1a3':visual.kind==='success'?'#aaf5b9':'#ffe4a6';ctx.fillText(message,heroX,ground-118-jump);ctx.restore();
  }
