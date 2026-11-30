@@ -1,0 +1,2 @@
+# Batch 1 recordings\n\nAll eleven MP3s were supplied by the user for local testing. Original filenames and estimated key/duration are in `batch-report.json`. No license or redistribution permission has been independently verified. Do not publicly distribute these files without permission.\n
+Menu music (`menu-christmas.mp3`): newly synthesized original instrumental arrangement of the public-domain Jingle Bells melody, using General MIDI instruments; not one of the 11 selectable tracks.

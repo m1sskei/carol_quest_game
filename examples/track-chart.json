@@ -1,0 +1,28 @@
+{
+  "bpm": 100,
+  "lines": [
+    {
+      "lyric": "Example phrase",
+      "notes": [
+        {
+          "start": 2.0,
+          "end": 2.5,
+          "midi": 69,
+          "word": "Ex-"
+        },
+        {
+          "start": 2.5,
+          "end": 3.0,
+          "midi": 71,
+          "word": "am-"
+        },
+        {
+          "start": 3.0,
+          "end": 4.0,
+          "midi": 72,
+          "word": "ple"
+        }
+      ]
+    }
+  ]
+}

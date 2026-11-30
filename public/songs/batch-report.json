@@ -1,0 +1,207 @@
+{
+  "silent": {
+    "videoDuration": 229.669,
+    "originalMP3Duration": 229.669,
+    "vocalDuration": 214.632,
+    "chartStatus": "provisional",
+    "alignmentCost": 0.122,
+    "candidateNoteCount": 240,
+    "obstacleCount": 40,
+    "estimatedVocalIntervals": [
+      {
+        "start": 23.0,
+        "end": 66.6
+      },
+      {
+        "start": 71.0,
+        "end": 114.2
+      },
+      {
+        "start": 118.6,
+        "end": 162.0
+      },
+      {
+        "start": 166.4,
+        "end": 215.6
+      }
+    ]
+  },
+  "twelve": {
+    "videoDuration": 270.768,
+    "originalMP3Duration": 270.759,
+    "vocalDuration": 266.214,
+    "chartStatus": "provisional",
+    "alignmentCost": 0.099,
+    "candidateNoteCount": 346,
+    "obstacleCount": 52,
+    "estimatedVocalIntervals": [
+      {
+        "start": 14.8,
+        "end": 253.6
+      }
+    ]
+  },
+  "jingle": {
+    "videoDuration": 118.584,
+    "originalMP3Duration": 118.622,
+    "vocalDuration": 105.744,
+    "chartStatus": "provisional",
+    "alignmentCost": 0.143,
+    "candidateNoteCount": 167,
+    "obstacleCount": 18,
+    "estimatedVocalIntervals": [
+      {
+        "start": 17.2,
+        "end": 55.2
+      },
+      {
+        "start": 58.6,
+        "end": 103.2
+      }
+    ]
+  },
+  "wish": {
+    "videoDuration": 125.295,
+    "originalMP3Duration": 125.283,
+    "vocalDuration": 121.025,
+    "chartStatus": "provisional",
+    "alignmentCost": 0.138,
+    "candidateNoteCount": 189,
+    "obstacleCount": 22,
+    "estimatedVocalIntervals": [
+      {
+        "start": 13.6,
+        "end": 109.4
+      }
+    ]
+  },
+  "joy": {
+    "videoDuration": 124.157,
+    "originalMP3Duration": 124.186,
+    "vocalDuration": 129.84,
+    "chartStatus": "provisional",
+    "alignmentCost": 0.107,
+    "candidateNoteCount": 158,
+    "obstacleCount": 20,
+    "estimatedVocalIntervals": [
+      {
+        "start": 12.8,
+        "end": 103.0
+      }
+    ]
+  },
+  "feliz": {
+    "videoDuration": 205.473,
+    "originalMP3Duration": 205.44,
+    "vocalDuration": 181.891,
+    "chartStatus": "provisional",
+    "alignmentCost": 0.074,
+    "candidateNoteCount": 251,
+    "obstacleCount": 36,
+    "estimatedVocalIntervals": [
+      {
+        "start": 21.4,
+        "end": 190.6
+      }
+    ]
+  },
+  "all-i-want": {
+    "videoDuration": 271.163,
+    "originalMP3Duration": 234.188,
+    "vocalDuration": 239.256,
+    "chartStatus": "provisional",
+    "alignmentCost": 0.106,
+    "candidateNoteCount": 249,
+    "obstacleCount": 45,
+    "estimatedVocalIntervals": [
+      {
+        "start": 19.2,
+        "end": 153.0
+      },
+      {
+        "start": 155.6,
+        "end": 251.6
+      }
+    ]
+  },
+  "star": {
+    "videoDuration": 329.259,
+    "originalMP3Duration": 329.378,
+    "vocalDuration": 288.792,
+    "chartStatus": "provisional",
+    "alignmentCost": 0.048,
+    "candidateNoteCount": 412,
+    "obstacleCount": 57,
+    "estimatedVocalIntervals": [
+      {
+        "start": 25.0,
+        "end": 34.6
+      },
+      {
+        "start": 37.0,
+        "end": 39.0
+      },
+      {
+        "start": 50.4,
+        "end": 123.2
+      },
+      {
+        "start": 132.2,
+        "end": 320.2
+      }
+    ]
+  },
+  "sana": {
+    "videoDuration": 239.282,
+    "originalMP3Duration": 239.28,
+    "vocalDuration": 233.326,
+    "chartStatus": "provisional",
+    "alignmentCost": 0.055,
+    "candidateNoteCount": 300,
+    "obstacleCount": 41,
+    "estimatedVocalIntervals": [
+      {
+        "start": 34.6,
+        "end": 214.6
+      },
+      {
+        "start": 217.2,
+        "end": 218.2
+      },
+      {
+        "start": 221.6,
+        "end": 230.2
+      }
+    ]
+  },
+  "pasko": {
+    "videoDuration": 124.947,
+    "originalMP3Duration": 124.996,
+    "vocalDuration": 159.216,
+    "chartStatus": "provisional",
+    "alignmentCost": 0.191,
+    "candidateNoteCount": 143,
+    "obstacleCount": 20,
+    "estimatedVocalIntervals": [
+      {
+        "start": 10.4,
+        "end": 101.2
+      }
+    ]
+  },
+  "bahay": {
+    "videoDuration": 95.388,
+    "originalMP3Duration": 95.425,
+    "vocalDuration": 176.196,
+    "chartStatus": "provisional",
+    "alignmentCost": 0.165,
+    "candidateNoteCount": 69,
+    "obstacleCount": 9,
+    "estimatedVocalIntervals": [
+      {
+        "start": 14.0,
+        "end": 73.2
+      }
+    ]
+  }
+}

@@ -1,0 +1,1618 @@
+{
+ "id": "joy",
+ "method": "chroma-DTW and harmonic melody candidates, not validated for singing",
+ "alignmentCost": 0.107,
+ "transpose": 0,
+ "duration": 124.157,
+ "candidateCoverage": 0.87,
+ "notes": [
+  {
+   "start": 1.486,
+   "end": 1.904,
+   "midi": 50,
+   "confidence": 1.0
+  },
+  {
+   "start": 1.997,
+   "end": 2.461,
+   "midi": 55,
+   "confidence": 0.9
+  },
+  {
+   "start": 2.461,
+   "end": 2.972,
+   "midi": 56,
+   "confidence": 1.0
+  },
+  {
+   "start": 3.019,
+   "end": 3.344,
+   "midi": 45,
+   "confidence": 1.0
+  },
+  {
+   "start": 3.344,
+   "end": 3.529,
+   "midi": 57,
+   "confidence": 1.0
+  },
+  {
+   "start": 3.529,
+   "end": 3.762,
+   "midi": 56,
+   "confidence": 1.0
+  },
+  {
+   "start": 3.762,
+   "end": 4.087,
+   "midi": 55,
+   "confidence": 1.0
+  },
+  {
+   "start": 4.087,
+   "end": 4.226,
+   "midi": 57,
+   "confidence": 1.0
+  },
+  {
+   "start": 4.226,
+   "end": 4.412,
+   "midi": 56,
+   "confidence": 1.0
+  },
+  {
+   "start": 4.412,
+   "end": 5.062,
+   "midi": 55,
+   "confidence": 0.86
+  },
+  {
+   "start": 5.062,
+   "end": 5.341,
+   "midi": 56,
+   "confidence": 0.83
+  },
+  {
+   "start": 5.387,
+   "end": 5.759,
+   "midi": 45,
+   "confidence": 1.0
+  },
+  {
+   "start": 5.759,
+   "end": 5.991,
+   "midi": 57,
+   "confidence": 0.8
+  },
+  {
+   "start": 5.991,
+   "end": 6.409,
+   "midi": 55,
+   "confidence": 1.0
+  },
+  {
+   "start": 6.409,
+   "end": 6.594,
+   "midi": 56,
+   "confidence": 1.0
+  },
+  {
+   "start": 6.594,
+   "end": 7.245,
+   "midi": 55,
+   "confidence": 0.86
+  },
+  {
+   "start": 7.245,
+   "end": 7.57,
+   "midi": 56,
+   "confidence": 1.0
+  },
+  {
+   "start": 7.616,
+   "end": 8.127,
+   "midi": 45,
+   "confidence": 1.0
+  },
+  {
+   "start": 8.22,
+   "end": 8.359,
+   "midi": 56,
+   "confidence": 1.0
+  },
+  {
+   "start": 8.359,
+   "end": 8.545,
+   "midi": 54,
+   "confidence": 1.0
+  },
+  {
+   "start": 8.545,
+   "end": 8.777,
+   "midi": 55,
+   "confidence": 1.0
+  },
+  {
+   "start": 8.777,
+   "end": 8.916,
+   "midi": 77,
+   "confidence": 1.0
+  },
+  {
+   "start": 8.916,
+   "end": 9.102,
+   "midi": 45,
+   "confidence": 1.0
+  },
+  {
+   "start": 9.102,
+   "end": 9.242,
+   "midi": 47,
+   "confidence": 1.0
+  },
+  {
+   "start": 9.242,
+   "end": 9.66,
+   "midi": 72,
+   "confidence": 1.0
+  },
+  {
+   "start": 9.66,
+   "end": 9.799,
+   "midi": 76,
+   "confidence": 1.0
+  },
+  {
+   "start": 9.799,
+   "end": 9.938,
+   "midi": 81,
+   "confidence": 1.0
+  },
+  {
+   "start": 9.938,
+   "end": 10.077,
+   "midi": 69,
+   "confidence": 0.67
+  },
+  {
+   "start": 10.077,
+   "end": 10.542,
+   "midi": 67,
+   "confidence": 1.0
+  },
+  {
+   "start": 10.542,
+   "end": 10.681,
+   "midi": 65,
+   "confidence": 1.0
+  },
+  {
+   "start": 10.681,
+   "end": 10.867,
+   "midi": 64,
+   "confidence": 0.75
+  },
+  {
+   "start": 10.867,
+   "end": 11.192,
+   "midi": 65,
+   "confidence": 1.0
+  },
+  {
+   "start": 11.192,
+   "end": 11.378,
+   "midi": 64,
+   "confidence": 1.0
+  },
+  {
+   "start": 11.378,
+   "end": 11.703,
+   "midi": 67,
+   "confidence": 1.0
+  },
+  {
+   "start": 11.703,
+   "end": 12.26,
+   "midi": 65,
+   "confidence": 0.92
+  },
+  {
+   "start": 12.26,
+   "end": 13.375,
+   "midi": 64,
+   "confidence": 1.0
+  },
+  {
+   "start": 13.421,
+   "end": 13.932,
+   "midi": 72,
+   "confidence": 1.0
+  },
+  {
+   "start": 13.932,
+   "end": 14.35,
+   "midi": 71,
+   "confidence": 1.0
+  },
+  {
+   "start": 14.35,
+   "end": 14.536,
+   "midi": 50,
+   "confidence": 1.0
+  },
+  {
+   "start": 14.536,
+   "end": 15.0,
+   "midi": 52,
+   "confidence": 1.0
+  },
+  {
+   "start": 15.0,
+   "end": 15.279,
+   "midi": 55,
+   "confidence": 1.0
+  },
+  {
+   "start": 15.279,
+   "end": 15.511,
+   "midi": 53,
+   "confidence": 1.0
+  },
+  {
+   "start": 15.604,
+   "end": 16.115,
+   "midi": 64,
+   "confidence": 1.0
+  },
+  {
+   "start": 16.208,
+   "end": 16.672,
+   "midi": 55,
+   "confidence": 1.0
+  },
+  {
+   "start": 16.672,
+   "end": 17.461,
+   "midi": 48,
+   "confidence": 1.0
+  },
+  {
+   "start": 17.461,
+   "end": 17.601,
+   "midi": 67,
+   "confidence": 1.0
+  },
+  {
+   "start": 17.601,
+   "end": 17.74,
+   "midi": 79,
+   "confidence": 1.0
+  },
+  {
+   "start": 17.74,
+   "end": 18.344,
+   "midi": 69,
+   "confidence": 1.0
+  },
+  {
+   "start": 18.344,
+   "end": 18.669,
+   "midi": 53,
+   "confidence": 1.0
+  },
+  {
+   "start": 18.669,
+   "end": 18.855,
+   "midi": 69,
+   "confidence": 1.0
+  },
+  {
+   "start": 18.855,
+   "end": 19.969,
+   "midi": 47,
+   "confidence": 0.92
+  },
+  {
+   "start": 19.969,
+   "end": 20.294,
+   "midi": 48,
+   "confidence": 1.0
+  },
+  {
+   "start": 20.294,
+   "end": 21.223,
+   "midi": 72,
+   "confidence": 1.0
+  },
+  {
+   "start": 21.223,
+   "end": 21.548,
+   "midi": 60,
+   "confidence": 1.0
+  },
+  {
+   "start": 21.548,
+   "end": 21.92,
+   "midi": 48,
+   "confidence": 1.0
+  },
+  {
+   "start": 21.92,
+   "end": 22.198,
+   "midi": 72,
+   "confidence": 1.0
+  },
+  {
+   "start": 22.198,
+   "end": 22.756,
+   "midi": 52,
+   "confidence": 1.0
+  },
+  {
+   "start": 22.756,
+   "end": 23.266,
+   "midi": 53,
+   "confidence": 1.0
+  },
+  {
+   "start": 23.266,
+   "end": 23.824,
+   "midi": 55,
+   "confidence": 1.0
+  },
+  {
+   "start": 23.824,
+   "end": 24.381,
+   "midi": 48,
+   "confidence": 1.0
+  },
+  {
+   "start": 24.381,
+   "end": 24.938,
+   "midi": 52,
+   "confidence": 1.0
+  },
+  {
+   "start": 25.031,
+   "end": 25.217,
+   "midi": 65,
+   "confidence": 1.0
+  },
+  {
+   "start": 25.217,
+   "end": 25.449,
+   "midi": 67,
+   "confidence": 1.0
+  },
+  {
+   "start": 25.449,
+   "end": 26.053,
+   "midi": 47,
+   "confidence": 1.0
+  },
+  {
+   "start": 26.053,
+   "end": 26.703,
+   "midi": 48,
+   "confidence": 1.0
+  },
+  {
+   "start": 26.703,
+   "end": 27.4,
+   "midi": 55,
+   "confidence": 0.93
+  },
+  {
+   "start": 27.492,
+   "end": 27.632,
+   "midi": 48,
+   "confidence": 1.0
+  },
+  {
+   "start": 27.632,
+   "end": 27.771,
+   "midi": 50,
+   "confidence": 1.0
+  },
+  {
+   "start": 27.771,
+   "end": 28.746,
+   "midi": 52,
+   "confidence": 1.0
+  },
+  {
+   "start": 28.793,
+   "end": 29.768,
+   "midi": 50,
+   "confidence": 1.0
+  },
+  {
+   "start": 29.768,
+   "end": 29.954,
+   "midi": 45,
+   "confidence": 1.0
+  },
+  {
+   "start": 29.954,
+   "end": 30.79,
+   "midi": 47,
+   "confidence": 1.0
+  },
+  {
+   "start": 30.79,
+   "end": 30.929,
+   "midi": 64,
+   "confidence": 1.0
+  },
+  {
+   "start": 30.929,
+   "end": 31.068,
+   "midi": 62,
+   "confidence": 1.0
+  },
+  {
+   "start": 31.068,
+   "end": 31.254,
+   "midi": 60,
+   "confidence": 1.0
+  },
+  {
+   "start": 31.254,
+   "end": 31.858,
+   "midi": 48,
+   "confidence": 1.0
+  },
+  {
+   "start": 31.858,
+   "end": 31.997,
+   "midi": 81,
+   "confidence": 1.0
+  },
+  {
+   "start": 32.09,
+   "end": 32.508,
+   "midi": 67,
+   "confidence": 1.0
+  },
+  {
+   "start": 32.508,
+   "end": 32.647,
+   "midi": 65,
+   "confidence": 1.0
+  },
+  {
+   "start": 32.647,
+   "end": 32.879,
+   "midi": 64,
+   "confidence": 1.0
+  },
+  {
+   "start": 32.879,
+   "end": 33.158,
+   "midi": 65,
+   "confidence": 1.0
+  },
+  {
+   "start": 33.158,
+   "end": 33.437,
+   "midi": 64,
+   "confidence": 1.0
+  },
+  {
+   "start": 33.437,
+   "end": 33.855,
+   "midi": 55,
+   "confidence": 1.0
+  },
+  {
+   "start": 33.855,
+   "end": 34.04,
+   "midi": 62,
+   "confidence": 1.0
+  },
+  {
+   "start": 34.04,
+   "end": 34.273,
+   "midi": 50,
+   "confidence": 1.0
+  },
+  {
+   "start": 34.273,
+   "end": 34.783,
+   "midi": 48,
+   "confidence": 1.0
+  },
+  {
+   "start": 34.783,
+   "end": 35.387,
+   "midi": 60,
+   "confidence": 1.0
+  },
+  {
+   "start": 35.387,
+   "end": 35.991,
+   "midi": 48,
+   "confidence": 1.0
+  },
+  {
+   "start": 35.991,
+   "end": 36.362,
+   "midi": 71,
+   "confidence": 1.0
+  },
+  {
+   "start": 36.362,
+   "end": 36.502,
+   "midi": 50,
+   "confidence": 1.0
+  },
+  {
+   "start": 36.502,
+   "end": 37.384,
+   "midi": 52,
+   "confidence": 1.0
+  },
+  {
+   "start": 37.384,
+   "end": 37.57,
+   "midi": 53,
+   "confidence": 1.0
+  },
+  {
+   "start": 37.57,
+   "end": 37.849,
+   "midi": 45,
+   "confidence": 1.0
+  },
+  {
+   "start": 37.849,
+   "end": 38.127,
+   "midi": 57,
+   "confidence": 1.0
+  },
+  {
+   "start": 38.127,
+   "end": 38.684,
+   "midi": 55,
+   "confidence": 1.0
+  },
+  {
+   "start": 38.684,
+   "end": 39.288,
+   "midi": 53,
+   "confidence": 1.0
+  },
+  {
+   "start": 39.288,
+   "end": 39.52,
+   "midi": 52,
+   "confidence": 1.0
+  },
+  {
+   "start": 39.52,
+   "end": 39.753,
+   "midi": 67,
+   "confidence": 1.0
+  },
+  {
+   "start": 39.799,
+   "end": 40.217,
+   "midi": 53,
+   "confidence": 1.0
+  },
+  {
+   "start": 40.217,
+   "end": 40.914,
+   "midi": 69,
+   "confidence": 1.0
+  },
+  {
+   "start": 40.914,
+   "end": 42.028,
+   "midi": 71,
+   "confidence": 0.92
+  },
+  {
+   "start": 42.028,
+   "end": 43.236,
+   "midi": 72,
+   "confidence": 0.96
+  },
+  {
+   "start": 43.236,
+   "end": 44.164,
+   "midi": 68,
+   "confidence": 1.0
+  },
+  {
+   "start": 44.164,
+   "end": 44.304,
+   "midi": 64,
+   "confidence": 1.0
+  },
+  {
+   "start": 44.304,
+   "end": 44.489,
+   "midi": 72,
+   "confidence": 1.0
+  },
+  {
+   "start": 44.489,
+   "end": 44.722,
+   "midi": 71,
+   "confidence": 1.0
+  },
+  {
+   "start": 44.722,
+   "end": 45.279,
+   "midi": 50,
+   "confidence": 1.0
+  },
+  {
+   "start": 45.279,
+   "end": 46.161,
+   "midi": 52,
+   "confidence": 1.0
+  },
+  {
+   "start": 46.161,
+   "end": 46.301,
+   "midi": 50,
+   "confidence": 1.0
+  },
+  {
+   "start": 46.393,
+   "end": 47.554,
+   "midi": 45,
+   "confidence": 1.0
+  },
+  {
+   "start": 47.554,
+   "end": 48.483,
+   "midi": 52,
+   "confidence": 1.0
+  },
+  {
+   "start": 48.483,
+   "end": 48.669,
+   "midi": 53,
+   "confidence": 1.0
+  },
+  {
+   "start": 48.669,
+   "end": 49.412,
+   "midi": 55,
+   "confidence": 1.0
+  },
+  {
+   "start": 49.412,
+   "end": 49.737,
+   "midi": 45,
+   "confidence": 0.86
+  },
+  {
+   "start": 49.737,
+   "end": 49.923,
+   "midi": 46,
+   "confidence": 1.0
+  },
+  {
+   "start": 49.923,
+   "end": 50.202,
+   "midi": 58,
+   "confidence": 1.0
+  },
+  {
+   "start": 50.202,
+   "end": 50.759,
+   "midi": 46,
+   "confidence": 1.0
+  },
+  {
+   "start": 50.759,
+   "end": 50.991,
+   "midi": 45,
+   "confidence": 1.0
+  },
+  {
+   "start": 50.991,
+   "end": 51.316,
+   "midi": 57,
+   "confidence": 1.0
+  },
+  {
+   "start": 51.316,
+   "end": 51.548,
+   "midi": 45,
+   "confidence": 1.0
+  },
+  {
+   "start": 51.548,
+   "end": 51.78,
+   "midi": 57,
+   "confidence": 1.0
+  },
+  {
+   "start": 51.78,
+   "end": 51.966,
+   "midi": 45,
+   "confidence": 1.0
+  },
+  {
+   "start": 51.966,
+   "end": 52.802,
+   "midi": 56,
+   "confidence": 1.0
+  },
+  {
+   "start": 52.802,
+   "end": 52.941,
+   "midi": 64,
+   "confidence": 1.0
+  },
+  {
+   "start": 52.941,
+   "end": 53.081,
+   "midi": 65,
+   "confidence": 1.0
+  },
+  {
+   "start": 53.174,
+   "end": 53.313,
+   "midi": 55,
+   "confidence": 1.0
+  },
+  {
+   "start": 53.313,
+   "end": 53.824,
+   "midi": 67,
+   "confidence": 0.91
+  },
+  {
+   "start": 53.824,
+   "end": 54.102,
+   "midi": 69,
+   "confidence": 1.0
+  },
+  {
+   "start": 54.102,
+   "end": 54.52,
+   "midi": 67,
+   "confidence": 1.0
+  },
+  {
+   "start": 54.52,
+   "end": 54.706,
+   "midi": 65,
+   "confidence": 1.0
+  },
+  {
+   "start": 54.753,
+   "end": 54.938,
+   "midi": 52,
+   "confidence": 1.0
+  },
+  {
+   "start": 54.938,
+   "end": 55.171,
+   "midi": 65,
+   "confidence": 1.0
+  },
+  {
+   "start": 55.171,
+   "end": 55.774,
+   "midi": 45,
+   "confidence": 1.0
+  },
+  {
+   "start": 55.774,
+   "end": 55.914,
+   "midi": 62,
+   "confidence": 1.0
+  },
+  {
+   "start": 55.914,
+   "end": 56.285,
+   "midi": 59,
+   "confidence": 1.0
+  },
+  {
+   "start": 56.285,
+   "end": 57.307,
+   "midi": 60,
+   "confidence": 1.0
+  },
+  {
+   "start": 57.307,
+   "end": 57.864,
+   "midi": 72,
+   "confidence": 1.0
+  },
+  {
+   "start": 57.864,
+   "end": 58.282,
+   "midi": 71,
+   "confidence": 1.0
+  },
+  {
+   "start": 58.514,
+   "end": 59.257,
+   "midi": 67,
+   "confidence": 1.0
+  },
+  {
+   "start": 59.257,
+   "end": 59.397,
+   "midi": 65,
+   "confidence": 1.0
+  },
+  {
+   "start": 59.397,
+   "end": 59.629,
+   "midi": 53,
+   "confidence": 0.8
+  },
+  {
+   "start": 59.629,
+   "end": 60.093,
+   "midi": 64,
+   "confidence": 1.0
+  },
+  {
+   "start": 60.093,
+   "end": 60.233,
+   "midi": 62,
+   "confidence": 1.0
+  },
+  {
+   "start": 60.233,
+   "end": 60.651,
+   "midi": 55,
+   "confidence": 1.0
+  },
+  {
+   "start": 60.743,
+   "end": 61.208,
+   "midi": 60,
+   "confidence": 1.0
+  },
+  {
+   "start": 61.208,
+   "end": 61.486,
+   "midi": 48,
+   "confidence": 1.0
+  },
+  {
+   "start": 61.486,
+   "end": 61.765,
+   "midi": 67,
+   "confidence": 1.0
+  },
+  {
+   "start": 61.765,
+   "end": 62.926,
+   "midi": 69,
+   "confidence": 1.0
+  },
+  {
+   "start": 62.926,
+   "end": 63.808,
+   "midi": 47,
+   "confidence": 0.95
+  },
+  {
+   "start": 63.808,
+   "end": 63.994,
+   "midi": 59,
+   "confidence": 1.0
+  },
+  {
+   "start": 63.994,
+   "end": 64.226,
+   "midi": 48,
+   "confidence": 1.0
+  },
+  {
+   "start": 64.226,
+   "end": 64.784,
+   "midi": 72,
+   "confidence": 1.0
+  },
+  {
+   "start": 64.784,
+   "end": 65.016,
+   "midi": 60,
+   "confidence": 1.0
+  },
+  {
+   "start": 65.016,
+   "end": 65.434,
+   "midi": 72,
+   "confidence": 1.0
+  },
+  {
+   "start": 65.434,
+   "end": 65.898,
+   "midi": 60,
+   "confidence": 1.0
+  },
+  {
+   "start": 65.898,
+   "end": 66.456,
+   "midi": 72,
+   "confidence": 1.0
+  },
+  {
+   "start": 66.456,
+   "end": 66.781,
+   "midi": 52,
+   "confidence": 1.0
+  },
+  {
+   "start": 66.781,
+   "end": 67.013,
+   "midi": 53,
+   "confidence": 1.0
+  },
+  {
+   "start": 67.013,
+   "end": 67.709,
+   "midi": 67,
+   "confidence": 1.0
+  },
+  {
+   "start": 67.895,
+   "end": 68.406,
+   "midi": 48,
+   "confidence": 1.0
+  },
+  {
+   "start": 68.406,
+   "end": 68.685,
+   "midi": 72,
+   "confidence": 1.0
+  },
+  {
+   "start": 68.685,
+   "end": 68.963,
+   "midi": 52,
+   "confidence": 1.0
+  },
+  {
+   "start": 68.963,
+   "end": 69.242,
+   "midi": 69,
+   "confidence": 1.0
+  },
+  {
+   "start": 69.242,
+   "end": 69.939,
+   "midi": 67,
+   "confidence": 0.93
+  },
+  {
+   "start": 69.939,
+   "end": 70.124,
+   "midi": 65,
+   "confidence": 1.0
+  },
+  {
+   "start": 70.124,
+   "end": 70.589,
+   "midi": 55,
+   "confidence": 1.0
+  },
+  {
+   "start": 70.589,
+   "end": 71.564,
+   "midi": 64,
+   "confidence": 1.0
+  },
+  {
+   "start": 71.75,
+   "end": 71.935,
+   "midi": 67,
+   "confidence": 1.0
+  },
+  {
+   "start": 71.935,
+   "end": 72.632,
+   "midi": 64,
+   "confidence": 1.0
+  },
+  {
+   "start": 72.632,
+   "end": 72.864,
+   "midi": 65,
+   "confidence": 1.0
+  },
+  {
+   "start": 72.864,
+   "end": 73.654,
+   "midi": 62,
+   "confidence": 1.0
+  },
+  {
+   "start": 73.654,
+   "end": 73.886,
+   "midi": 59,
+   "confidence": 1.0
+  },
+  {
+   "start": 73.979,
+   "end": 74.397,
+   "midi": 65,
+   "confidence": 1.0
+  },
+  {
+   "start": 74.49,
+   "end": 74.722,
+   "midi": 47,
+   "confidence": 1.0
+  },
+  {
+   "start": 74.815,
+   "end": 74.954,
+   "midi": 64,
+   "confidence": 1.0
+  },
+  {
+   "start": 74.954,
+   "end": 75.093,
+   "midi": 65,
+   "confidence": 1.0
+  },
+  {
+   "start": 75.093,
+   "end": 75.279,
+   "midi": 60,
+   "confidence": 1.0
+  },
+  {
+   "start": 75.279,
+   "end": 75.883,
+   "midi": 48,
+   "confidence": 1.0
+  },
+  {
+   "start": 75.883,
+   "end": 76.069,
+   "midi": 69,
+   "confidence": 1.0
+  },
+  {
+   "start": 76.069,
+   "end": 76.579,
+   "midi": 67,
+   "confidence": 1.0
+  },
+  {
+   "start": 76.579,
+   "end": 76.904,
+   "midi": 64,
+   "confidence": 1.0
+  },
+  {
+   "start": 76.904,
+   "end": 77.183,
+   "midi": 65,
+   "confidence": 1.0
+  },
+  {
+   "start": 77.183,
+   "end": 77.601,
+   "midi": 64,
+   "confidence": 1.0
+  },
+  {
+   "start": 77.601,
+   "end": 77.74,
+   "midi": 60,
+   "confidence": 1.0
+  },
+  {
+   "start": 77.74,
+   "end": 77.926,
+   "midi": 62,
+   "confidence": 1.0
+  },
+  {
+   "start": 77.926,
+   "end": 78.298,
+   "midi": 59,
+   "confidence": 1.0
+  },
+  {
+   "start": 78.298,
+   "end": 79.412,
+   "midi": 60,
+   "confidence": 1.0
+  },
+  {
+   "start": 79.412,
+   "end": 79.784,
+   "midi": 48,
+   "confidence": 1.0
+  },
+  {
+   "start": 79.784,
+   "end": 80.016,
+   "midi": 60,
+   "confidence": 1.0
+  },
+  {
+   "start": 80.016,
+   "end": 80.295,
+   "midi": 59,
+   "confidence": 1.0
+  },
+  {
+   "start": 80.295,
+   "end": 80.434,
+   "midi": 48,
+   "confidence": 1.0
+  },
+  {
+   "start": 80.62,
+   "end": 81.038,
+   "midi": 67,
+   "confidence": 1.0
+  },
+  {
+   "start": 81.131,
+   "end": 81.409,
+   "midi": 52,
+   "confidence": 1.0
+  },
+  {
+   "start": 81.409,
+   "end": 81.595,
+   "midi": 53,
+   "confidence": 1.0
+  },
+  {
+   "start": 81.595,
+   "end": 81.781,
+   "midi": 45,
+   "confidence": 1.0
+  },
+  {
+   "start": 81.781,
+   "end": 82.245,
+   "midi": 57,
+   "confidence": 1.0
+  },
+  {
+   "start": 82.245,
+   "end": 82.756,
+   "midi": 55,
+   "confidence": 1.0
+  },
+  {
+   "start": 82.756,
+   "end": 83.035,
+   "midi": 53,
+   "confidence": 1.0
+  },
+  {
+   "start": 83.035,
+   "end": 83.406,
+   "midi": 65,
+   "confidence": 1.0
+  },
+  {
+   "start": 83.406,
+   "end": 83.638,
+   "midi": 67,
+   "confidence": 1.0
+  },
+  {
+   "start": 83.638,
+   "end": 83.87,
+   "midi": 64,
+   "confidence": 0.8
+  },
+  {
+   "start": 83.917,
+   "end": 84.149,
+   "midi": 69,
+   "confidence": 1.0
+  },
+  {
+   "start": 84.149,
+   "end": 84.939,
+   "midi": 65,
+   "confidence": 1.0
+  },
+  {
+   "start": 85.124,
+   "end": 85.357,
+   "midi": 59,
+   "confidence": 1.0
+  },
+  {
+   "start": 85.357,
+   "end": 85.589,
+   "midi": 71,
+   "confidence": 1.0
+  },
+  {
+   "start": 85.589,
+   "end": 86.053,
+   "midi": 68,
+   "confidence": 1.0
+  },
+  {
+   "start": 86.053,
+   "end": 86.657,
+   "midi": 69,
+   "confidence": 1.0
+  },
+  {
+   "start": 86.657,
+   "end": 86.982,
+   "midi": 45,
+   "confidence": 1.0
+  },
+  {
+   "start": 86.982,
+   "end": 87.214,
+   "midi": 69,
+   "confidence": 1.0
+  },
+  {
+   "start": 87.214,
+   "end": 87.725,
+   "midi": 56,
+   "confidence": 1.0
+  },
+  {
+   "start": 87.725,
+   "end": 88.282,
+   "midi": 60,
+   "confidence": 1.0
+  },
+  {
+   "start": 88.282,
+   "end": 88.468,
+   "midi": 72,
+   "confidence": 1.0
+  },
+  {
+   "start": 88.468,
+   "end": 88.7,
+   "midi": 71,
+   "confidence": 1.0
+  },
+  {
+   "start": 88.7,
+   "end": 89.025,
+   "midi": 69,
+   "confidence": 1.0
+  },
+  {
+   "start": 89.025,
+   "end": 89.397,
+   "midi": 55,
+   "confidence": 1.0
+  },
+  {
+   "start": 89.397,
+   "end": 90.186,
+   "midi": 52,
+   "confidence": 1.0
+  },
+  {
+   "start": 90.186,
+   "end": 90.326,
+   "midi": 50,
+   "confidence": 1.0
+  },
+  {
+   "start": 90.326,
+   "end": 90.465,
+   "midi": 48,
+   "confidence": 1.0
+  },
+  {
+   "start": 90.465,
+   "end": 91.58,
+   "midi": 45,
+   "confidence": 1.0
+  },
+  {
+   "start": 91.58,
+   "end": 91.858,
+   "midi": 67,
+   "confidence": 1.0
+  },
+  {
+   "start": 91.858,
+   "end": 92.555,
+   "midi": 52,
+   "confidence": 1.0
+  },
+  {
+   "start": 92.648,
+   "end": 92.787,
+   "midi": 55,
+   "confidence": 1.0
+  },
+  {
+   "start": 92.787,
+   "end": 94.691,
+   "midi": 67,
+   "confidence": 1.0
+  },
+  {
+   "start": 94.691,
+   "end": 95.806,
+   "midi": 66,
+   "confidence": 0.92
+  },
+  {
+   "start": 95.806,
+   "end": 96.827,
+   "midi": 56,
+   "confidence": 1.0
+  },
+  {
+   "start": 96.827,
+   "end": 97.199,
+   "midi": 55,
+   "confidence": 0.88
+  },
+  {
+   "start": 97.199,
+   "end": 97.524,
+   "midi": 67,
+   "confidence": 1.0
+  },
+  {
+   "start": 97.524,
+   "end": 97.71,
+   "midi": 55,
+   "confidence": 1.0
+  },
+  {
+   "start": 97.71,
+   "end": 97.942,
+   "midi": 65,
+   "confidence": 1.0
+  },
+  {
+   "start": 97.942,
+   "end": 98.453,
+   "midi": 67,
+   "confidence": 1.0
+  },
+  {
+   "start": 98.499,
+   "end": 98.778,
+   "midi": 64,
+   "confidence": 1.0
+  },
+  {
+   "start": 98.778,
+   "end": 99.056,
+   "midi": 65,
+   "confidence": 1.0
+  },
+  {
+   "start": 99.056,
+   "end": 99.335,
+   "midi": 64,
+   "confidence": 1.0
+  },
+  {
+   "start": 99.335,
+   "end": 99.614,
+   "midi": 45,
+   "confidence": 1.0
+  },
+  {
+   "start": 99.614,
+   "end": 99.799,
+   "midi": 67,
+   "confidence": 1.0
+  },
+  {
+   "start": 99.799,
+   "end": 100.078,
+   "midi": 59,
+   "confidence": 1.0
+  },
+  {
+   "start": 100.078,
+   "end": 101.007,
+   "midi": 60,
+   "confidence": 0.95
+  },
+  {
+   "start": 101.007,
+   "end": 101.146,
+   "midi": 72,
+   "confidence": 1.0
+  },
+  {
+   "start": 101.146,
+   "end": 101.332,
+   "midi": 84,
+   "confidence": 1.0
+  },
+  {
+   "start": 101.332,
+   "end": 103.468,
+   "midi": 67,
+   "confidence": 1.0
+  },
+  {
+   "start": 103.468,
+   "end": 104.072,
+   "midi": 45,
+   "confidence": 1.0
+  },
+  {
+   "start": 104.072,
+   "end": 104.629,
+   "midi": 72,
+   "confidence": 1.0
+  },
+  {
+   "start": 104.629,
+   "end": 104.768,
+   "midi": 68,
+   "confidence": 1.0
+  },
+  {
+   "start": 104.768,
+   "end": 105.001,
+   "midi": 65,
+   "confidence": 1.0
+  },
+  {
+   "start": 105.001,
+   "end": 105.186,
+   "midi": 68,
+   "confidence": 1.0
+  },
+  {
+   "start": 105.186,
+   "end": 105.465,
+   "midi": 65,
+   "confidence": 1.0
+  },
+  {
+   "start": 105.465,
+   "end": 105.604,
+   "midi": 67,
+   "confidence": 1.0
+  },
+  {
+   "start": 105.604,
+   "end": 105.744,
+   "midi": 74,
+   "confidence": 1.0
+  },
+  {
+   "start": 105.744,
+   "end": 106.487,
+   "midi": 72,
+   "confidence": 0.94
+  },
+  {
+   "start": 106.487,
+   "end": 106.626,
+   "midi": 81,
+   "confidence": 1.0
+  },
+  {
+   "start": 106.719,
+   "end": 107.183,
+   "midi": 67,
+   "confidence": 0.9
+  },
+  {
+   "start": 107.183,
+   "end": 107.369,
+   "midi": 65,
+   "confidence": 1.0
+  },
+  {
+   "start": 107.369,
+   "end": 107.555,
+   "midi": 64,
+   "confidence": 1.0
+  },
+  {
+   "start": 107.555,
+   "end": 107.787,
+   "midi": 65,
+   "confidence": 1.0
+  },
+  {
+   "start": 107.787,
+   "end": 107.973,
+   "midi": 52,
+   "confidence": 1.0
+  },
+  {
+   "start": 107.973,
+   "end": 108.159,
+   "midi": 76,
+   "confidence": 1.0
+  },
+  {
+   "start": 108.159,
+   "end": 108.298,
+   "midi": 64,
+   "confidence": 0.67
+  },
+  {
+   "start": 110.155,
+   "end": 110.295,
+   "midi": 65,
+   "confidence": 1.0
+  },
+  {
+   "start": 110.481,
+   "end": 110.713,
+   "midi": 65,
+   "confidence": 1.0
+  },
+  {
+   "start": 110.713,
+   "end": 110.852,
+   "midi": 64,
+   "confidence": 1.0
+  },
+  {
+   "start": 110.852,
+   "end": 111.131,
+   "midi": 67,
+   "confidence": 1.0
+  },
+  {
+   "start": 111.131,
+   "end": 111.502,
+   "midi": 65,
+   "confidence": 1.0
+  },
+  {
+   "start": 111.502,
+   "end": 112.617,
+   "midi": 64,
+   "confidence": 1.0
+  },
+  {
+   "start": 112.663,
+   "end": 113.174,
+   "midi": 72,
+   "confidence": 1.0
+  },
+  {
+   "start": 113.174,
+   "end": 113.592,
+   "midi": 71,
+   "confidence": 1.0
+  },
+  {
+   "start": 113.592,
+   "end": 113.778,
+   "midi": 50,
+   "confidence": 1.0
+  },
+  {
+   "start": 113.778,
+   "end": 114.242,
+   "midi": 52,
+   "confidence": 1.0
+  },
+  {
+   "start": 114.242,
+   "end": 114.521,
+   "midi": 55,
+   "confidence": 1.0
+  }
+ ]
+}

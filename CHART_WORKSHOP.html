@@ -1,0 +1,551 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Carol Quest | Chart Workshop</title><style>
+*{box-sizing:border-box}body{margin:0;background:#14243a;color:#f4eddd;font:15px system-ui}main{max-width:950px;margin:30px auto;padding:18px}h1,h2{color:#ffd17a}section{background:#20344c;border:1px solid #60738a;padding:16px;margin:12px 0}label{display:block;margin:8px 0}input,select,button,textarea{font:inherit;background:#101f35;color:#fff;border:1px solid #7989a0;padding:8px}button{background:#416750;cursor:pointer;margin:3px}textarea{width:100%;min-height:260px}audio{width:100%}small{color:#b9cce0} .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+</style><main><h1>Chart Workshop</h1><p>Author a melody chart for the exact karaoke arrangement. Review every note against the recording before saving. A missing note is treated as a rest.</p>
+<section><h2>1. Backing track</h2><label>Song <select id="song"></select></label><label>Or load a local backing MP3 <input type="file" id="backing" accept="audio/*"></label><audio id="player" controls preload="metadata"></audio><div class="row"><button id="back">−1 s</button><button id="forward">+1 s</button><button id="slow">½ speed</button><button id="normal">Normal speed</button><strong id="clock">0.000 s</strong></div></section>
+<section><h2>2. Karaoke lyric timing</h2><p>Import a matching LRC, SRT or timed JSON file, or paste lyric lines you have permission to use and tap their start and end while the backing track plays. A blank gap is instrumental.</p><div class="row"><input type="file" id="lyricFile" accept=".lrc,.srt,.json"><button id="loadLyricFile">Import timed lyrics</button></div><textarea id="lyricText" style="min-height:120px" placeholder="One lyric phrase per line"></textarea><div class="row"><button id="tapReset">Start marking</button><button id="tapStart">Mark line start (Enter)</button><button id="tapEnd">Mark line end</button><button id="tapUndo">Undo</button></div><p id="tapStatus"></p><textarea id="lyricJSON" style="min-height:130px" placeholder="Timed lyrics JSON"></textarea><div class="row"><button id="saveLyrics">Save lyrics to game</button><button id="exportLyrics">Download lyrics JSON</button></div></section>
+<section><h2>3. Notes and lyrics</h2><p>Mark each sung note, then enter its MIDI note number (A4 = 69, C4 = 60). Add one line per vocal phrase; leave actual instrumental passages empty. Use lyrics you have permission to use.</p><div class="row"><button id="markStart">Mark start</button><input id="start" type="number" step=".001" min="0" placeholder="Start seconds"><button id="markEnd">Mark end</button><input id="end" type="number" step=".001" min="0" placeholder="End seconds"></div><div class="row"><input id="midi" type="number" min="36" max="96" value="69" aria-label="MIDI note"><input id="word" placeholder="Lyric syllable"><button id="listen">Hear note</button><button id="add">Add note</button><button id="newLine">Finish lyric line</button></div>
+<label>Phrase text <input id="lyric" placeholder="Optional full line"></label><div id="pending"></div></section>
+<section><h2>4. Optional reference voice analysis</h2><p>Choose an isolated vocal or single-note melody guide synchronized to the backing recording. The tool estimates note segments; these are suggestions, not verified lyrics or pitch targets. Do not use a full instrumental or mixed vocal track for this step.</p><label>Reference <input id="reference" type="file" accept="audio/*"></label><label>Reference start offset (seconds; positive if voice starts later in backing) <input id="offset" type="number" step=".01" value="0"></label><button id="analyse">Estimate notes</button><p id="status"></p></section>
+<section><h2>5. Review and export</h2><p>Edit the JSON below to correct note boundaries, remove false notes and add lyrics. Save as <code>public/songs/&lt;song-id&gt;.json</code>. A chart must pass validation and be verified by listening before use.</p><textarea id="chart" spellcheck="false"></textarea><div class="row"><button id="validate">Validate format</button><button id="download">Download chart JSON</button><button id="saveChart">Save chart to game</button><label>Load existing chart <input id="existing" type="file" accept=".json"></label></div><p id="result"></p></section><a href="/" style="color:#ffd17a">Return to game</a></main>
+<script type="module">\nconst hz = midi => 440 * 2 ** ((midi - 69) / 12);
+const noteName = midi => ['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'][((midi%12)+12)%12] + (Math.floor(midi/12)-1);
+const defs = [
+ {id:'jingle',title:'Jingle Bells',difficulty:'Easy',bpm:112,tolerance:90,pass:.48,key:60,icon:'🔔',
+ lines:[
+ ['Jin-gle bells, jin-gle bells,',[[64,1,'Jin-'],[64,1,'gle'],[64,2,'bells,'],[64,1,'jin-'],[64,1,'gle'],[64,2,'bells,']]],
+ ['Jin-gle all the way!',[[64,1,'Jin-'],[67,1,'gle'],[60,1.5,'all'],[62,.5,'the'],[64,4,'way!']]],
+ ['Oh what fun it is to ride',[[65,1,'Oh'],[65,1,'what'],[65,1,'fun'],[65,1,'it'],[65,1,'is'],[64,1,'to'],[64,2,'ride']]],
+ ['In a one-horse open sleigh, hey!',[[64,.5,'in'],[64,.5,'a'],[64,1,'one-'],[62,1,'horse'],[62,1,'o-'],[64,1,'pen'],[62,2,'sleigh,'],[67,1,'hey!']]],
+ ['Jin-gle bells, jin-gle bells,',[[64,1,'Jin-'],[64,1,'gle'],[64,2,'bells,'],[64,1,'jin-'],[64,1,'gle'],[64,2,'bells,']]],
+ ['Jin-gle all the way!',[[64,1,'Jin-'],[67,1,'gle'],[60,1.5,'all'],[62,.5,'the'],[64,4,'way!']]],
+ ['Oh what fun it is to ride',[[65,1,'Oh'],[65,1,'what'],[65,1,'fun'],[65,1,'it'],[65,1,'is'],[64,1,'to'],[64,2,'ride']]],
+ ['In a one-horse open sleigh!',[[64,.5,'in'],[64,.5,'a'],[67,1,'one-'],[67,1,'horse'],[65,1,'o-'],[62,1,'pen'],[60,3,'sleigh!']]]]},
+ {id:'silent',title:'Silent Night',difficulty:'Medium',bpm:84,tolerance:65,pass:.57,key:60,icon:'🌟',
+ lines:[
+ ['Silent night, holy night',[[67,1.5,'Si-'],[69,.5,'lent'],[67,1,''],[64,3,'night,'],[67,1.5,'ho-'],[69,.5,'ly'],[67,1,''],[64,3,'night']]],
+ ['All is calm, all is bright',[[74,2,'All'],[74,1,'is'],[71,3,'calm,'],[72,2,'all'],[72,1,'is'],[67,3,'bright']]],
+ ['Round yon virgin, mother and child',[[69,2,'Round'],[69,1,'yon'],[72,1.5,'vir-'],[71,.5,'gin,'],[69,1,''],[67,1.5,'moth-'],[69,.5,'er'],[67,1,'and'],[64,3,'child']]],
+ ['Holy infant, so tender and mild',[[69,2,'Ho-'],[69,1,'ly'],[72,1.5,'in-'],[71,.5,'fant,'],[69,1,''],[67,1.5,'so'],[69,.5,'ten-'],[67,1,'der and'],[64,3,'mild']]],
+ ['Sleep in heavenly peace',[[74,2,'Sleep'],[74,1,'in'],[77,1.5,'heav-'],[74,.5,'en-'],[71,1,'ly'],[72,3,'peace'],[76,3,'']]],
+ ['Sleep in heavenly peace',[[72,1.5,'Sleep'],[67,.5,'in'],[64,1,'heav-'],[67,1.5,'en-'],[65,.5,'ly'],[62,1,''],[60,6,'peace']]]]},
+ {id:'wish',title:'We Wish You a Merry Christmas',difficulty:'Hard',bpm:138,tolerance:45,pass:.65,key:67,icon:'🎁',
+ lines:[
+ ['We wish you a merry Christmas',[[62,1,'We'],[67,1,'wish'],[67,.5,'you'],[69,.5,'a'],[67,.5,'mer-'],[66,.5,'ry'],[64,1,'Christ-'],[64,1,'mas']]],
+ ['We wish you a merry Christmas',[[64,1,'We'],[69,1,'wish'],[69,.5,'you'],[71,.5,'a'],[69,.5,'mer-'],[67,.5,'ry'],[66,1,'Christ-'],[62,1,'mas']]],
+ ['We wish you a merry Christmas',[[62,1,'We'],[71,1,'wish'],[71,.5,'you'],[72,.5,'a'],[71,.5,'mer-'],[69,.5,'ry'],[67,1,'Christ-'],[64,1,'mas']]],
+ ['And a happy New Year!',[[62,.5,'And'],[62,.5,'a'],[64,1,'hap-'],[69,1,'py'],[66,1,'New'],[67,2,'Year!']]],
+ ['Good tidings we bring',[[62,1,'Good'],[67,1,'ti-'],[67,1,'dings'],[67,1,'we'],[66,2,'bring']]],
+ ['To you and your kin',[[66,1,'To'],[67,1,'you'],[66,1,'and'],[64,1,'your'],[62,2,'kin']]],
+ ['Good tidings for Christmas',[[69,1,'Good'],[71,1,'ti-'],[69,1,'dings'],[67,1,'for'],[74,1,'Christ-'],[62,1,'mas']]],
+ ['And a happy New Year!',[[62,.5,'And'],[62,.5,'a'],[64,1,'hap-'],[69,1,'py'],[66,1,'New'],[67,2,'Year!']]]]}
+];
+function compile(d){
+ const beat=60/d.bpm, notes=[], lines=[], gates=[], instrumentals=[];
+ let time=0;
+ const rest=(beats,label)=>{instrumentals.push({start:time,end:time+beats*beat,label});time+=beats*beat;};
+ rest(8,'Intro');
+ d.lines.forEach(([lyric,items],lineIndex)=>{
+   if(lineIndex===Math.floor(d.lines.length/2)) rest(8,'Instrumental break');
+   const start=time, ids=[];
+   for(const [midi,duration,word] of items){
+     const n={id:notes.length,line:lineIndex,midi,freq:hz(midi),word,start:time,end:time+duration*beat};
+     notes.push(n);ids.push(n.id);time=n.end;
+   }
+   lines.push({lyric,start,end:time,ids});
+   // One obstacle per lyric phrase. Every note contributes to that obstacle.
+   gates.push({id:gates.length,start,end:time,ids});
+ });
+ rest(6,'Outro');
+ return {...d,beat,notes,lines,gates,instrumentals,duration:time};
+}
+const songs=defs.map(compile);
+function activeNote(song,t){return song.notes.find(n=>t>=n.start&&t<n.end);}
+function centsError(actual,target,octave=true){
+ if(!Number.isFinite(actual)||actual<=0||!Number.isFinite(target)||target<=0)return null;
+ let cents=1200*Math.log2(actual/target);
+ if(octave)cents=((cents+600)%1200+1200)%1200-600;
+ return cents;
+}
+function scoreNotes(stats){return Math.round(100*stats.reduce((sum,s)=>sum+(s.total?s.points/s.total:0),0)/Math.max(1,stats.length));}
+
+const songCatalog = [
+  {
+    "id": "silent",
+    "title": "Silent Night",
+    "difficulty": "Easy",
+    "language": "English",
+    "artist": ""
+  },
+  {
+    "id": "twelve",
+    "title": "The Twelve Days of Christmas",
+    "difficulty": "Medium",
+    "language": "English",
+    "artist": ""
+  },
+  {
+    "id": "jingle",
+    "title": "Jingle Bells",
+    "difficulty": "Easy",
+    "language": "English",
+    "artist": ""
+  },
+  {
+    "id": "wish",
+    "title": "We Wish You a Merry Christmas",
+    "difficulty": "Medium",
+    "language": "English",
+    "artist": ""
+  },
+  {
+    "id": "joy",
+    "title": "Joy to the World",
+    "difficulty": "Medium",
+    "language": "English",
+    "artist": ""
+  },
+  {
+    "id": "deck",
+    "title": "Deck the Halls",
+    "difficulty": "Medium",
+    "language": "English",
+    "artist": ""
+  },
+  {
+    "id": "holy",
+    "title": "O Holy Night",
+    "difficulty": "Hard",
+    "language": "English",
+    "artist": ""
+  },
+  {
+    "id": "feliz",
+    "title": "Feliz Navidad",
+    "difficulty": "Easy",
+    "language": "English",
+    "artist": ""
+  },
+  {
+    "id": "rudolph",
+    "title": "Rudolph the Red-Nosed Reindeer",
+    "difficulty": "Medium",
+    "language": "English",
+    "artist": ""
+  },
+  {
+    "id": "santa-town",
+    "title": "Santa Claus Is Coming to Town",
+    "difficulty": "Medium",
+    "language": "English",
+    "artist": ""
+  },
+  {
+    "id": "rock",
+    "title": "Jingle Bell Rock",
+    "difficulty": "Hard",
+    "language": "English",
+    "artist": ""
+  },
+  {
+    "id": "frosty",
+    "title": "Frosty the Snowman",
+    "difficulty": "Medium",
+    "language": "English",
+    "artist": ""
+  },
+  {
+    "id": "hark",
+    "title": "Hark! The Herald Angels Sing",
+    "difficulty": "Hard",
+    "language": "English",
+    "artist": ""
+  },
+  {
+    "id": "faithful",
+    "title": "O Come, All Ye Faithful",
+    "difficulty": "Medium",
+    "language": "English",
+    "artist": ""
+  },
+  {
+    "id": "noel",
+    "title": "The First Noel",
+    "difficulty": "Medium",
+    "language": "English",
+    "artist": ""
+  },
+  {
+    "id": "manger",
+    "title": "Away in a Manger",
+    "difficulty": "Easy",
+    "language": "English",
+    "artist": ""
+  },
+  {
+    "id": "drummer",
+    "title": "Little Drummer Boy",
+    "difficulty": "Medium",
+    "language": "English",
+    "artist": ""
+  },
+  {
+    "id": "winter",
+    "title": "Winter Wonderland",
+    "difficulty": "Hard",
+    "language": "English",
+    "artist": ""
+  },
+  {
+    "id": "housetop",
+    "title": "Up on the Housetop",
+    "difficulty": "Easy",
+    "language": "English",
+    "artist": ""
+  },
+  {
+    "id": "here-santa",
+    "title": "Here Comes Santa Claus",
+    "difficulty": "Medium",
+    "language": "English",
+    "artist": ""
+  },
+  {
+    "id": "bethlehem",
+    "title": "O Little Town of Bethlehem",
+    "difficulty": "Medium",
+    "language": "English",
+    "artist": ""
+  },
+  {
+    "id": "angels",
+    "title": "Angels We Have Heard on High",
+    "difficulty": "Hard",
+    "language": "English",
+    "artist": ""
+  },
+  {
+    "id": "pasko",
+    "title": "Ang Pasko Ay Sumapit",
+    "difficulty": "Medium",
+    "language": "Filipino",
+    "artist": ""
+  },
+  {
+    "id": "bahay",
+    "title": "Sa May Bahay ang Aming Bati",
+    "difficulty": "Easy",
+    "language": "Filipino",
+    "artist": ""
+  },
+  {
+    "id": "naman",
+    "title": "Pasko Na Naman",
+    "difficulty": "Medium",
+    "language": "Filipino",
+    "artist": ""
+  },
+  {
+    "id": "noche",
+    "title": "Noche Buena",
+    "difficulty": "Medium",
+    "language": "Filipino",
+    "artist": ""
+  },
+  {
+    "id": "himig",
+    "title": "Himig ng Pasko",
+    "difficulty": "Medium",
+    "language": "Filipino",
+    "artist": ""
+  },
+  {
+    "id": "kutitap",
+    "title": "Kumukutikutitap",
+    "difficulty": "Hard",
+    "language": "Filipino",
+    "artist": ""
+  },
+  {
+    "id": "payapa",
+    "title": "Payapang Daigdig",
+    "difficulty": "Hard",
+    "language": "Filipino",
+    "artist": ""
+  },
+  {
+    "id": "hearts",
+    "title": "Christmas in Our Hearts",
+    "difficulty": "Hard",
+    "language": "Filipino",
+    "artist": "Jose Mari Chan"
+  }
+  ,{"id":"all-i-want","title":"All I Want for Christmas Is You","difficulty":"Hard","language":"English","artist":"Mariah Carey"},
+  {"id":"star","title":"Star ng Pasko","difficulty":"Hard","language":"Filipino","artist":"ABS-CBN"},
+  {"id":"sana","title":"Sana Ngayong Pasko","difficulty":"Medium","language":"Filipino","artist":"Ariel Rivera"}
+].map(entry=>{
+ const built=songs.find(s=>s.id===entry.id);
+ return {...entry,...(built||{}),ready:!!built,source:built?'demo':'pending'};
+});
+// Imported charts must match the exact recording, including key and vocal timing.
+function makeImportedSong(entry,chart,audioBuffer){
+ const length=audioBuffer.duration;
+ if(!Number.isFinite(length)||length<=0||length>1200||!Array.isArray(chart.lines)||!chart.lines.length)throw Error('Chart must contain lyric lines; audio must be 20 minutes or less.');
+ const difficulty=entry.difficulty, rules={Easy:[90,.48],Medium:[65,.57],Hard:[45,.65]};
+ const [tolerance,pass]=rules[difficulty]||rules.Medium;
+ const notes=[],lines=[],gates=[],instrumentals=[];
+ let end=0;
+ const addRest=(a,b,label)=>{if(b-a>.55)instrumentals.push({start:a,end:b,label});};
+ for(const line of chart.lines){
+  if(!Array.isArray(line.notes)||!line.notes.length)throw Error('Each lyric line needs timed melody notes.');
+  const ids=[];
+  let first;
+  for(const item of line.notes){
+   const {start, end:stop,midi}=item;
+   if(![start,stop,midi].every(Number.isFinite)||start<end-.00001||stop<=start||stop>length+.02||!Number.isInteger(midi)||midi<36||midi>96)throw Error('Notes must be chronological, non-overlapping, within the audio duration, and MIDI 36–96.');
+   if(first===undefined){first=start;addRest(end,start,notes.length?'Instrumental break':'Intro');}
+   else addRest(end,start,'Instrumental break');
+   const id=notes.length;notes.push({id,line:lines.length,start,end:stop,midi,freq:hz(midi),word:String(item.word??'').slice(0,100)});ids.push(id);end=stop;
+  }
+  const lyric=String(line.lyric??'').slice(0,400);
+  lines.push({lyric,start:first,end,ids});
+  // Split obstacle gates at significant breaks so gates never span an instrumental.
+  let group=[];
+  for(const id of ids){if(group.length&&notes[id].start-notes[group.at(-1)].end>.55){gates.push({id:gates.length,start:notes[group[0]].start,end:notes[group.at(-1)].end,ids:group});group=[];}group.push(id);}
+  if(group.length)gates.push({id:gates.length,start:notes[group[0]].start,end:notes[group.at(-1)].end,ids:group});
+ }
+ addRest(end,length,'Outro');
+ return {...entry,ready:true,source:'imported',audioBuffer,notes,lines,gates,instrumentals,duration:length,tolerance,pass,bpm:Number(chart.bpm)||120};
+}
+
+const bundledTracks={"silent": 229.669, "twelve": 270.768, "jingle": 118.584, "wish": 125.295, "joy": 124.157, "feliz": 205.473, "all-i-want": 271.163, "star": 329.259, "sana": 239.282, "pasko": 124.947, "bahay": 95.388};
+for(let i=songCatalog.length-1;i>=0;i--){
+ const entry=songCatalog[i];
+ if(!bundledTracks[entry.id])songCatalog.splice(i,1);
+ else songCatalog[i]={id:entry.id,title:entry.title,difficulty:entry.difficulty,language:entry.language,artist:entry.artist,recording:true,recordingDuration:bundledTracks[entry.id],ready:false,source:'pending'};
+}
+function parseTimedLyrics(text,duration){
+ const rows=[],clean=s=>s.replace(/<[^>]+>/g,'').trim();
+ const time=s=>{const p=s.replace(',','.').split(':').map(Number);return p.reduce((a,b)=>a*60+b,0)};
+ if(text.trim().startsWith('[')&&!/^\s*\[\d+:/.test(text)){
+  try{const a=JSON.parse(text);if(Array.isArray(a))return normalizeLyrics(a,duration);}catch{}
+ }
+ const srt=/([\d:. ,]+)\s*-->\s*([\d:. ,]+)[^\n]*\n([\s\S]*?)(?=\n\s*\n|$)/g;
+ for(const m of text.replace(/\r/g,'').matchAll(srt)){rows.push({start:time(m[1].trim()),end:time(m[2].trim()),text:clean(m[3].replace(/\n/g,' '))});}
+ if(rows.length)return normalizeLyrics(rows,duration);
+ for(const line of text.split(/\r?\n/)){
+  const marks=[...line.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g)];
+  const lyric=clean(line.replace(/\[[^\]]*\]/g,''));
+  for(const m of marks)rows.push({start:Number(m[1])*60+Number(m[2]),text:lyric});
+ }
+ return normalizeLyrics(rows,duration);
+}
+function normalizeLyrics(rows,duration){
+ const valid=rows.filter(x=>Number.isFinite(x.start)&&x.start>=0&&x.start<duration&&typeof x.text==='string').sort((a,b)=>a.start-b.start);
+ return valid.map((x,i)=>({start:x.start,end:Math.min(duration,valid[i+1]?.start??duration,Number.isFinite(x.end)?x.end:valid[i+1]?.start??duration),text:x.text.trim()})).filter(x=>x.end>x.start&&x.text);
+}
+function lyricAt(rows,t){return rows?.find(x=>t>=x.start&&t<x.end);}
+
+
+// Octave-equivalent pitch matching and optional semitone transposition.
+function keyRatio(semitones=0){return 2**(Math.max(-5,Math.min(5,Number(semitones)||0))/12);}
+function transposeSong(song,semitones=0){
+ const offset=Math.max(-5,Math.min(5,Math.round(Number(semitones)||0)));
+ return {...song,keyOffset:offset,notes:song.notes.map(n=>({...n,midi:n.midi+offset,freq:hz(n.midi+offset)}))};
+}
+\n\n// YIN-style cumulative mean normalized difference; pitch depends on periodicity,
+// not amplitude. RMS only rejects silence / noise below a small signal floor.
+function detectPitch(input, sampleRate){
+ const stride=Math.max(1,Math.floor(sampleRate/12000)), rate=sampleRate/stride;
+ const n=Math.floor(input.length/stride), data=new Float32Array(n);
+ let mean=0;
+ for(let i=0;i<n;i++){let s=0;for(let j=0;j<stride;j++)s+=input[i*stride+j];data[i]=s/stride;mean+=data[i];}
+ mean/=n;let power=0;for(let i=0;i<n;i++){data[i]-=mean;power+=data[i]*data[i];}
+ if(Math.sqrt(power/n)<.0015)return {hz:0,confidence:0};
+ const min=Math.max(2,Math.floor(rate/1000)), max=Math.min(Math.floor(rate/65),Math.floor(n/2)-2);
+ if(max<=min)return {hz:0,confidence:0};
+ const diff=new Float32Array(max+2);let sum=0,chosen=0,best=1,bestLag=0;
+ for(let lag=1;lag<=max;lag++){
+   let v=0;for(let j=0;j<n-max;j++){const delta=data[j]-data[j+lag];v+=delta*delta;}
+   sum+=v;diff[lag]=sum? v*lag/sum:1;
+   if(lag>=min&&diff[lag]<best){best=diff[lag];bestLag=lag;}
+ }
+ for(let lag=min;lag<max;lag++){if(diff[lag]<.16){while(lag<max-1&&diff[lag+1]<diff[lag])lag++;chosen=lag;break;}}
+ if(!chosen&&best<.25)chosen=bestLag;
+ if(!chosen)return {hz:0,confidence:0};
+ const a=diff[chosen-1],b=diff[chosen],c=diff[chosen+1],den=a-2*b+c;
+ const refined=chosen+(chosen>1&&chosen<max&&Math.abs(den)>1e-8?Math.max(-.5,Math.min(.5,(a-c)/(2*den))):0);
+ return {hz:rate/refined,confidence:1-b};
+}
+// Reject a time-aligned copy of the backing track before pitch estimation.
+function removePlaybackEcho(input, reference, rate) {
+ if(!reference || reference.length<input.length || !rate) return {signal:input,echo:false};
+ const n=input.length, stride=8, end=reference.length-n;
+ const first=Math.max(0,end-Math.round(rate*.32));
+ let power=0,mean=0; for(let i=0;i<n;i+=stride)mean+=input[i];
+ mean/=Math.ceil(n/stride);
+ for(let i=0;i<n;i+=stride)power+=(input[i]-mean)**2;
+ if(power<1e-7)return {signal:input,echo:false};
+ let best=0,at=-1,gain=0,refMean=0;
+ function compare(k){
+  let xy=0,yy=0,ym=0;
+  for(let i=0;i<n;i+=stride)ym+=reference[k+i];
+  ym/=Math.ceil(n/stride);
+  for(let i=0;i<n;i+=stride){const y=reference[k+i]-ym;xy+=(input[i]-mean)*y;yy+=y*y;}
+  const corr=yy>1e-8?Math.abs(xy)/Math.sqrt(power*yy):0;
+  if(corr>best){best=corr;at=k;gain=xy/yy;refMean=ym;}
+ }
+ for(let k=first;k<=end;k+=stride)compare(k);
+ if(at<0)return {signal:input,echo:false};
+ const coarse=at;
+ for(let k=Math.max(first,coarse-stride);k<=Math.min(end,coarse+stride);k++)compare(k);
+ if(best<.66)return {signal:input,echo:false};
+ const signal=Float32Array.from(input,(v,i)=>v-mean-gain*(reference[at+i]-refMean));
+ let residual=0;for(const v of signal)residual+=v*v;
+ // An almost exact copy of the speaker audio is not a singer.
+ const echo=best>.94&&Math.sqrt(residual/n)<Math.max(.003,Math.sqrt(power/Math.ceil(n/stride))*.34);
+ return {signal,echo,correlation:best};
+}
+class BrowserMic{
+ constructor(){this.stream=null;this.analyser=null;this.device='';}
+ async connect(ctx,device=''){
+   this.stop();
+   if(!navigator.mediaDevices?.getUserMedia)throw Error('Microphone needs localhost or HTTPS.');
+   this.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:false,autoGainControl:false,...(device?{deviceId:{exact:device}}:{})}});
+   const track=this.stream.getAudioTracks()[0];
+    if(/stereo mix|what u hear|wave out mix|loopback|monitor of/i.test(track?.label||'')){this.stop();throw Error('Select a real microphone, not system audio / Stereo Mix.');}
+    this.device=device;this.label=track?.label||'Microphone';this.echoCancellation=track?.getSettings?.().echoCancellation;
+    this.source=ctx.createMediaStreamSource(this.stream);this.analyser=ctx.createAnalyser();this.analyser.fftSize=4096;this.buffer=new Float32Array(4096);this.source.connect(this.analyser);this.rate=ctx.sampleRate;
+ }
+ read(reference=null){
+  if(!this.analyser||!this.stream?.getAudioTracks().some(t=>t.readyState==='live'&&!t.muted))return {hz:0,confidence:0,unavailable:true};
+  this.analyser.getFloatTimeDomainData(this.buffer);
+  const cleaned=removePlaybackEcho(this.buffer,reference,this.rate);
+  let power=0;for(const v of cleaned.signal)power+=v*v;
+  const rms=Math.sqrt(power/cleaned.signal.length);
+  if(cleaned.echo||rms<.0015)return {hz:0,confidence:0,rms,echo:cleaned.echo,silent:true};
+  return {...detectPitch(cleaned.signal,this.rate),rms,echo:false,silent:false,correlation:cleaned.correlation??0};
+ }
+ stop(){this.stream?.getTracks().forEach(t=>t.stop());this.source?.disconnect();this.stream=null;this.analyser=null;}
+}
+class EspInput{
+ constructor(){this.port=null;this.reader=null;this.latest={hz:0,confidence:0};this.at=0;this.ready=false;this.generation=0;this.onButton=null;}
+ async connect(){
+   if(!navigator.serial)throw Error('Use Chrome or Edge on localhost for ESP USB serial.');
+   if(this.port)await this.close();const token=++this.generation;
+   this.port=await navigator.serial.requestPort();
+   await this.port.open({baudRate:115200});this.ready=false;
+   this.reader=this.port.readable.getReader();this.loop(token,this.reader);
+ }
+ async loop(token,reader){
+   const decoder=new TextDecoder();let buffer='';
+   try{while(token===this.generation){const {value,done}=await reader.read();if(done)break;buffer+=decoder.decode(value,{stream:true});
+   let newline;while((newline=buffer.indexOf('\n'))>=0){const line=buffer.slice(0,newline);buffer=buffer.slice(newline+1);try{const msg=JSON.parse(line);if(msg.type==='button'&&['UP','DOWN','OK'].includes(msg.key))this.onButton?.(msg.key);if(msg.type==='pitch'&&Number.isFinite(msg.hz)&&Number.isFinite(msg.confidence)&&msg.hz>=0&&msg.hz<=2000&&msg.confidence>=0&&msg.confidence<=1){this.ready=true;this.latest={hz:msg.hz,confidence:msg.confidence};this.at=performance.now();}}catch{}}if(buffer.length>8192)buffer='';}}
+   catch{}finally{try{reader.releaseLock();}catch{}if(token===this.generation){this.ready=false;this.reader=null;try{await this.port?.close();}catch{}this.port=null;}}
+ }
+ read(){return this.ready&&performance.now()-this.at<400?this.latest:{hz:0,confidence:0,unavailable:true};}
+ async send(event){if(!this.port?.writable||this.port.writable.locked)return;const writer=this.port.writable.getWriter();try{await writer.write(new TextEncoder().encode(event+'\n'));}catch{}finally{writer.releaseLock();}}
+ async close(){++this.generation;this.ready=false;this.at=0;if(this.reader){try{await this.reader.cancel();}catch{}this.reader=null;}if(this.port){try{await this.port.close();}catch{}this.port=null;}}
+}
+
+/* Octave-aware judging; rest and unavailable inputs are distinct from missing vocals. */
+function pitchMatch(song,t,reading,tolerance,octave=true,window=.13){
+ const primary=song.notes.find(n=>t>=n.start&&t<n.end);
+ if(!primary||song.instrumentals.some(r=>t>=r.start&&t<r.end))return {state:'rest',note:null,error:null};
+ if(reading.unavailable)return {state:'unavailable',note:primary,error:null};
+ if(reading.silent||reading.echo)return {state:'missing',note:primary,error:null};
+ if(!Number.isFinite(reading.hz)||reading.hz<=0){
+  return {state:reading.silent===false||reading.rms>=.0015?'unknown':'missing',note:primary,error:null};
+ }
+ if(reading.confidence<.62)return {state:'unknown',note:primary,error:null};
+ const error=n=>{let e=1200*Math.log2(reading.hz/n.freq);return octave?((e+600)%1200+1200)%1200-600:e;};
+ const candidates=[primary,...song.notes.filter(n=>n!==primary&&n.start<t+window&&n.end>t-window&&!song.instrumentals.some(r=>n.start<r.end&&n.end>r.start))];
+ let note=primary,err=error(primary);
+ // Only forgive the neighbouring note at a transition, not throughout a phrase.
+ for(const n of candidates.slice(1)){const e=error(n);if(Math.abs(e)<Math.abs(err)){note=n;err=e;}}
+ return {state:Math.abs(err)<=tolerance?'good':'bad',note,error:err,primary};
+}
+// Keep chart uncertainty separate from actual absence of singing. A single
+// guessed note or a brief microphone dropout must not cost a heart.
+function gateOutcome(e,provisional=false){
+ if(!e)return 'safe';
+ const voiced=e.good+e.bad, total=voiced+e.missing+e.unknown;
+ if(total<.22)return 'safe';
+ const known=voiced+e.missing;
+ if(e.good/total>=.60)return 'success';
+ // Genuine sustained silence is still a miss, not a free pass.
+ if(e.missing>=.30&&e.missing/total>=.55&&e.bestMissing>=.25)return 'hit';
+ if(provisional){
+  // Protect a recovered in-tune phrase; require substantial, reliable mismatch.
+  if(e.runGood>=.15||e.good/Math.max(voiced,.001)>=.40)return 'safe';
+  if(e.bad>=.40&&e.bad/total>=.60&&e.bad/Math.max(voiced,.001)>=.75
+    &&e.bestBad>=.25&&e.runBad>=.15)return 'hit';
+ }else{
+  if(e.runGood>=.15)return 'safe';
+  if(e.bad>=.28&&e.bad/total>=.50&&e.bestBad>=.15&&e.runBad>=.10)return 'hit';
+ }
+ return 'safe';
+}
+function recordGate(e,state,dt){
+ dt=Math.max(0,Math.min(.12,dt));if(!['good','bad','unknown','missing'].includes(state))return e;
+ e[state]+=dt;
+ e.runGood=state==='good'?e.runGood+dt:0;
+ e.runBad=state==='bad'?e.runBad+dt:0;
+ e.runMissing=state==='missing'?e.runMissing+dt:0;
+ e.bestGood=Math.max(e.bestGood,e.runGood);e.bestBad=Math.max(e.bestBad,e.runBad);
+ e.bestMissing=Math.max(e.bestMissing,e.runMissing);return e;
+}
+function newGateEvidence(){return {good:0,bad:0,unknown:0,missing:0,runGood:0,runBad:0,runMissing:0,bestGood:0,bestBad:0,bestMissing:0};}
+function performanceScore(e){
+ const voiced=e.good+e.bad, known=voiced+e.missing, total=known+e.unknown;
+ const pct=(n,d)=>d>0?Math.round(Math.min(1,n/d)*100):0;
+ // Unknown readings are not automatically counted as wrong notes.
+ // Silence is included in the denominator; low certainty runs are not ranked.
+ return {score:pct(e.good,known),accuracy:pct(e.good,voiced),participation:pct(voiced,total),certainty:pct(known,total),seconds:total};
+}
+\nconst $=id=>document.getElementById(id),p=$('player');let current=[],ctx,objectUrl;
+$('song').innerHTML=songCatalog.filter(s=>bundledTracks[s.id]).map(s=>`<option value="${s.id}">${s.title}</option>`).join('');
+const initial=()=>{$('chart').value=JSON.stringify({lines:[]},null,2);current=[];pending();};
+function select(){if(objectUrl)URL.revokeObjectURL(objectUrl);p.src='./public/songs/'+$('song').value+'.mp3';initial();loadSaved();}
+$('song').onchange=select;
+$('backing').onchange=()=>{if(objectUrl)URL.revokeObjectURL(objectUrl);if($('backing').files[0]){objectUrl=URL.createObjectURL($('backing').files[0]);p.src=objectUrl;}};
+setInterval(()=>$('clock').textContent=p.currentTime.toFixed(3)+' s',80);
+$('back').onclick=()=>p.currentTime=Math.max(0,p.currentTime-1);$('forward').onclick=()=>p.currentTime=Math.min(p.duration||0,p.currentTime+1);
+$('slow').onclick=()=>p.playbackRate=.5;$('normal').onclick=()=>p.playbackRate=1;
+$('markStart').onclick=()=>$('start').value=p.currentTime.toFixed(3);$('markEnd').onclick=()=>$('end').value=p.currentTime.toFixed(3);
+function pending(){$('pending').textContent=current.length+' notes in current phrase';}
+function read(){return JSON.parse($('chart').value)}function write(c){$('chart').value=JSON.stringify(c,null,2)}
+$('add').onclick=()=>{const start=Number($('start').value),end=Number($('end').value),midi=Number($('midi').value);if(!$('start').value||!$('end').value||end<=start||midi<36||midi>96||!Number.isInteger(midi)){alert('Check start, end and MIDI note.');return;}current.push({start,end,midi,word:$('word').value});$('word').value='';pending();};
+$('newLine').onclick=()=>{if(!current.length)return;try{const c=read();c.lines.push({lyric:$('lyric').value,notes:current});write(c);current=[];$('lyric').value='';pending();}catch(e){alert(e.message)}};
+$('listen').onclick=async()=>{ctx??=new AudioContext();await ctx.resume();const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=hz(Number($('midi').value));g.gain.value=.15;o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.65);};
+$('analyse').onclick=async()=>{const file=$('reference').files[0];if(!file)return;const status=$('status');try{ctx??=new AudioContext();const b=await ctx.decodeAudioData(await file.arrayBuffer());const off=Number($('offset').value)||0;const data=b.getChannelData(0),sr=b.sampleRate,hop=Math.round(sr*.04),size=Math.round(sr*.085);let segments=[],active=null;
+for(let i=0;i+size<data.length;i+=hop){const r=detectPitch(data.subarray(i,i+size),sr),m=r.confidence>=.80&&r.hz>0?Math.round(69+12*Math.log2(r.hz/440)):null;const time=(i+size/2)/sr+off;const valid=m!==null&&m>=36&&m<=96;if(active&&(!valid||m!==active.midi)){if(active.end-active.start>=.12)segments.push(active);active=null;}if(valid){if(!active)active={start:Math.max(0,time-.02),end:time+.02,midi:m,word:''};else active.end=time+.02;}if(i%(hop*150)===0){status.textContent='Analysing '+Math.round(100*i/data.length)+'%';await new Promise(r=>setTimeout(r,0));}}
+if(active&&active.end-active.start>=.12)segments.push(active);
+segments=segments.filter(n=>n.end>n.start&&n.start>=0&&(!Number.isFinite(p.duration)||n.end<=p.duration)).map(n=>({...n,start:+n.start.toFixed(3),end:+n.end.toFixed(3)}));for(let i=1;i<segments.length;i++)segments[i].start=Math.max(segments[i].start,segments[i-1].end);
+const lines=[];for(const n of segments){let line=lines.at(-1);if(!line||n.start-line.notes.at(-1).end>.7||line.notes.length>=14){line={lyric:'',notes:[]};lines.push(line);}line.notes.push(n);}write({lines});status.textContent=segments.length+' candidate notes. Review each one before using.';}catch(e){status.textContent=e.message;}};
+function validate(){const c=read();if(current.length)throw Error('Finish the current lyric line first.');if(!Number.isFinite(p.duration))throw Error('Load the backing track first.');makeImportedSong(songCatalog.find(s=>s.id===$('song').value),c,{duration:p.duration});return c;}
+$('validate').onclick=()=>{try{validate();$('result').textContent='Format valid. Musical accuracy still requires listening.';}catch(e){$('result').textContent=e.message;}};
+$('download').onclick=()=>{try{const c=validate(),a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(c,null,2)],{type:'application/json'}));a.href=url;a.download=$('song').value+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('result').textContent='Save beside the matching MP3.';}catch(e){$('result').textContent=e.message;}};
+$('existing').onchange=async()=>{if($('existing').files[0])$('chart').value=await $('existing').files[0].text();};
+
+let tapLines=[],tapIndex=0,tapRows=[],tapOpen=null;
+const key=type=>'cq-'+type+'-'+$('song').value;
+function loadSaved(){
+ const lyric=localStorage.getItem(key('lyrics')), chart=localStorage.getItem(key('chart'));
+ $('lyricJSON').value=lyric||'[]';$('lyricText').value='';tapLines=[];tapRows=[];tapIndex=0;tapOpen=null;$('tapStatus').textContent='';
+ if(chart)$('chart').value=chart;
+}
+function lyricRows(){if(!Number.isFinite(p.duration))throw Error('Wait for the MP3 metadata.');const rows=parseTimedLyrics($('lyricJSON').value,p.duration);if(!rows.length)throw Error('No valid lyric cues.');return rows;}
+function saveLyrics(){const rows=lyricRows();localStorage.setItem(key('lyrics'),JSON.stringify(rows));$('tapStatus').textContent=rows.length+' lyric cues saved. Return to the game and reselect the song.';}
+$('loadLyricFile').onclick=async()=>{try{const f=$('lyricFile').files[0];if(!f)throw Error('Choose a file.');const rows=parseTimedLyrics(await f.text(),p.duration);if(!rows.length)throw Error('No valid timed lines found.');$('lyricJSON').value=JSON.stringify(rows,null,2);$('tapStatus').textContent=rows.length+' cues loaded. Review them before saving.';}catch(e){$('tapStatus').textContent=e.message;}};
+function renderTap(){ $('tapStatus').textContent=tapIndex>=tapLines.length?'All lines marked. Review the timestamps.':(tapOpen===null?'Next: ':'Playing: ')+tapLines[tapIndex];$('lyricJSON').value=JSON.stringify(tapRows,null,2); }
+$('tapReset').onclick=()=>{tapLines=$('lyricText').value.split(/\\r?\\n/).map(l=>l.trim()).filter(Boolean);tapIndex=0;tapRows=[];tapOpen=null;p.currentTime=0;renderTap();};
+function markEnd(){if(tapOpen===null||p.currentTime<=tapOpen)return;tapRows.push({start:tapOpen,end:p.currentTime,text:tapLines[tapIndex++]});tapOpen=null;renderTap();}
+function markStart(){if(tapOpen!==null)markEnd();if(tapIndex>=tapLines.length)return;tapOpen=p.currentTime;renderTap();}
+$('tapStart').onclick=markStart;$('tapEnd').onclick=markEnd;
+$('tapUndo').onclick=()=>{if(tapOpen!==null)tapOpen=null;else if(tapRows.length){tapIndex--;tapRows.pop();}renderTap();};
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.repeat&&!e.target.matches('input,textarea,button,select')&&tapLines.length){e.preventDefault();markStart();}});
+$('saveLyrics').onclick=()=>{try{saveLyrics();}catch(e){$('tapStatus').textContent=e.message;}};
+$('exportLyrics').onclick=()=>{try{const rows=lyricRows(),a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(rows,null,2)],{type:'application/json'}));a.href=url;a.download=$('song').value+'-lyrics.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(e){$('tapStatus').textContent=e.message;}};
+$('saveChart').onclick=()=>{try{const c=validate();if(!confirm('Have you checked the reference notes and instrumental gaps against this exact MP3?'))return;localStorage.setItem(key('chart'),JSON.stringify(c));$('result').textContent='Pitch chart saved. Return to the game and reselect the song.';}catch(e){$('result').textContent=e.message;}};
+select();
+</script></html>

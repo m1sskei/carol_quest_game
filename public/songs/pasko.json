@@ -1,0 +1,985 @@
+{
+ "status": "provisional",
+ "method": "chroma time alignment, two harmonic estimators agree on pitch class, visual lyric-highlight activity; not human-verified",
+ "alignmentCost": 0.191,
+ "transpose": 0,
+ "duration": 124.947,
+ "lines": [
+  {
+   "lyric": "",
+   "notes": [
+    {
+     "start": 10.403,
+     "end": 10.588,
+     "midi": 74,
+     "word": ""
+    },
+    {
+     "start": 10.588,
+     "end": 10.82,
+     "midi": 69,
+     "word": ""
+    },
+    {
+     "start": 11.192,
+     "end": 11.424,
+     "midi": 57,
+     "word": ""
+    },
+    {
+     "start": 11.424,
+     "end": 12.214,
+     "midi": 72,
+     "word": ""
+    },
+    {
+     "start": 12.214,
+     "end": 12.539,
+     "midi": 69,
+     "word": ""
+    },
+    {
+     "start": 12.539,
+     "end": 12.771,
+     "midi": 71,
+     "word": ""
+    },
+    {
+     "start": 12.771,
+     "end": 13.189,
+     "midi": 72,
+     "word": ""
+    },
+    {
+     "start": 13.189,
+     "end": 13.932,
+     "midi": 59,
+     "word": ""
+    },
+    {
+     "start": 13.978,
+     "end": 14.164,
+     "midi": 69,
+     "word": ""
+    },
+    {
+     "start": 14.164,
+     "end": 14.443,
+     "midi": 67,
+     "word": ""
+    },
+    {
+     "start": 14.443,
+     "end": 14.675,
+     "midi": 69,
+     "word": ""
+    }
+   ]
+  },
+  {
+   "lyric": "",
+   "notes": [
+    {
+     "start": 14.954,
+     "end": 15.232,
+     "midi": 72,
+     "word": ""
+    },
+    {
+     "start": 15.232,
+     "end": 15.557,
+     "midi": 57,
+     "word": ""
+    },
+    {
+     "start": 15.557,
+     "end": 16.208,
+     "midi": 59,
+     "word": ""
+    },
+    {
+     "start": 16.208,
+     "end": 16.718,
+     "midi": 79,
+     "word": ""
+    },
+    {
+     "start": 16.718,
+     "end": 17.09,
+     "midi": 78,
+     "word": ""
+    },
+    {
+     "start": 17.09,
+     "end": 17.461,
+     "midi": 76,
+     "word": ""
+    },
+    {
+     "start": 17.461,
+     "end": 17.879,
+     "midi": 88,
+     "word": ""
+    },
+    {
+     "start": 17.879,
+     "end": 18.112,
+     "midi": 76,
+     "word": ""
+    },
+    {
+     "start": 18.112,
+     "end": 18.39,
+     "midi": 47,
+     "word": ""
+    },
+    {
+     "start": 18.53,
+     "end": 19.087,
+     "midi": 66,
+     "word": ""
+    },
+    {
+     "start": 19.18,
+     "end": 19.365,
+     "midi": 59,
+     "word": ""
+    }
+   ]
+  },
+  {
+   "lyric": "",
+   "notes": [
+    {
+     "start": 19.83,
+     "end": 20.526,
+     "midi": 59,
+     "word": ""
+    },
+    {
+     "start": 20.759,
+     "end": 20.991,
+     "midi": 67,
+     "word": ""
+    },
+    {
+     "start": 22.384,
+     "end": 23.638,
+     "midi": 67,
+     "word": ""
+    }
+   ]
+  },
+  {
+   "lyric": "",
+   "notes": [
+    {
+     "start": 23.638,
+     "end": 24.567,
+     "midi": 66,
+     "word": ""
+    },
+    {
+     "start": 24.567,
+     "end": 25.124,
+     "midi": 59,
+     "word": ""
+    },
+    {
+     "start": 25.356,
+     "end": 25.588,
+     "midi": 59,
+     "word": ""
+    },
+    {
+     "start": 25.588,
+     "end": 25.821,
+     "midi": 60,
+     "word": ""
+    },
+    {
+     "start": 25.821,
+     "end": 26.099,
+     "midi": 59,
+     "word": ""
+    },
+    {
+     "start": 26.099,
+     "end": 26.331,
+     "midi": 57,
+     "word": ""
+    },
+    {
+     "start": 26.378,
+     "end": 26.564,
+     "midi": 59,
+     "word": ""
+    },
+    {
+     "start": 26.564,
+     "end": 26.889,
+     "midi": 47,
+     "word": ""
+    },
+    {
+     "start": 26.889,
+     "end": 27.585,
+     "midi": 66,
+     "word": ""
+    },
+    {
+     "start": 27.585,
+     "end": 27.818,
+     "midi": 47,
+     "word": ""
+    },
+    {
+     "start": 27.818,
+     "end": 28.003,
+     "midi": 63,
+     "word": ""
+    }
+   ]
+  },
+  {
+   "lyric": "",
+   "notes": [
+    {
+     "start": 28.003,
+     "end": 28.468,
+     "midi": 66,
+     "word": ""
+    },
+    {
+     "start": 28.468,
+     "end": 28.7,
+     "midi": 54,
+     "word": ""
+    },
+    {
+     "start": 28.7,
+     "end": 28.932,
+     "midi": 66,
+     "word": ""
+    },
+    {
+     "start": 29.722,
+     "end": 30.186,
+     "midi": 52,
+     "word": ""
+    },
+    {
+     "start": 30.186,
+     "end": 30.65,
+     "midi": 64,
+     "word": ""
+    },
+    {
+     "start": 30.65,
+     "end": 30.929,
+     "midi": 47,
+     "word": ""
+    },
+    {
+     "start": 30.929,
+     "end": 31.672,
+     "midi": 66,
+     "word": ""
+    },
+    {
+     "start": 31.672,
+     "end": 32.044,
+     "midi": 67,
+     "word": ""
+    }
+   ]
+  },
+  {
+   "lyric": "",
+   "notes": [
+    {
+     "start": 32.136,
+     "end": 33.158,
+     "midi": 59,
+     "word": ""
+    },
+    {
+     "start": 33.158,
+     "end": 33.901,
+     "midi": 47,
+     "word": ""
+    },
+    {
+     "start": 33.901,
+     "end": 34.551,
+     "midi": 67,
+     "word": ""
+    },
+    {
+     "start": 34.551,
+     "end": 35.155,
+     "midi": 64,
+     "word": ""
+    },
+    {
+     "start": 35.155,
+     "end": 35.387,
+     "midi": 47,
+     "word": ""
+    },
+    {
+     "start": 35.387,
+     "end": 35.619,
+     "midi": 59,
+     "word": ""
+    },
+    {
+     "start": 35.619,
+     "end": 36.084,
+     "midi": 64,
+     "word": ""
+    }
+   ]
+  },
+  {
+   "lyric": "",
+   "notes": [
+    {
+     "start": 36.084,
+     "end": 37.105,
+     "midi": 59,
+     "word": ""
+    },
+    {
+     "start": 37.105,
+     "end": 37.57,
+     "midi": 47,
+     "word": ""
+    },
+    {
+     "start": 37.57,
+     "end": 38.081,
+     "midi": 45,
+     "word": ""
+    },
+    {
+     "start": 38.359,
+     "end": 38.963,
+     "midi": 60,
+     "word": ""
+    },
+    {
+     "start": 39.056,
+     "end": 39.799,
+     "midi": 45,
+     "word": ""
+    }
+   ]
+  },
+  {
+   "lyric": "",
+   "notes": [
+    {
+     "start": 42.167,
+     "end": 42.678,
+     "midi": 59,
+     "word": ""
+    },
+    {
+     "start": 43.282,
+     "end": 43.746,
+     "midi": 45,
+     "word": ""
+    },
+    {
+     "start": 43.746,
+     "end": 44.164,
+     "midi": 62,
+     "word": ""
+    },
+    {
+     "start": 44.397,
+     "end": 44.722,
+     "midi": 45,
+     "word": ""
+    },
+    {
+     "start": 44.722,
+     "end": 45.186,
+     "midi": 55,
+     "word": ""
+    },
+    {
+     "start": 45.186,
+     "end": 46.115,
+     "midi": 67,
+     "word": ""
+    },
+    {
+     "start": 46.115,
+     "end": 46.44,
+     "midi": 71,
+     "word": ""
+    },
+    {
+     "start": 46.44,
+     "end": 46.672,
+     "midi": 67,
+     "word": ""
+    }
+   ]
+  },
+  {
+   "lyric": "",
+   "notes": [
+    {
+     "start": 52.245,
+     "end": 52.616,
+     "midi": 47,
+     "word": ""
+    },
+    {
+     "start": 52.616,
+     "end": 52.849,
+     "midi": 59,
+     "word": ""
+    },
+    {
+     "start": 53.87,
+     "end": 54.149,
+     "midi": 66,
+     "word": ""
+    },
+    {
+     "start": 54.149,
+     "end": 54.985,
+     "midi": 47,
+     "word": ""
+    },
+    {
+     "start": 54.985,
+     "end": 55.217,
+     "midi": 59,
+     "word": ""
+    },
+    {
+     "start": 55.217,
+     "end": 55.728,
+     "midi": 47,
+     "word": ""
+    },
+    {
+     "start": 55.728,
+     "end": 55.96,
+     "midi": 54,
+     "word": ""
+    },
+    {
+     "start": 55.96,
+     "end": 56.146,
+     "midi": 66,
+     "word": ""
+    },
+    {
+     "start": 56.146,
+     "end": 56.332,
+     "midi": 47,
+     "word": ""
+    }
+   ]
+  },
+  {
+   "lyric": "",
+   "notes": [
+    {
+     "start": 56.935,
+     "end": 57.26,
+     "midi": 64,
+     "word": ""
+    },
+    {
+     "start": 57.353,
+     "end": 57.771,
+     "midi": 64,
+     "word": ""
+    },
+    {
+     "start": 58.607,
+     "end": 58.886,
+     "midi": 76,
+     "word": ""
+    },
+    {
+     "start": 58.886,
+     "end": 59.35,
+     "midi": 64,
+     "word": ""
+    },
+    {
+     "start": 59.629,
+     "end": 60.093,
+     "midi": 59,
+     "word": ""
+    }
+   ]
+  },
+  {
+   "lyric": "",
+   "notes": [
+    {
+     "start": 60.093,
+     "end": 61.626,
+     "midi": 47,
+     "word": ""
+    },
+    {
+     "start": 61.626,
+     "end": 61.858,
+     "midi": 59,
+     "word": ""
+    },
+    {
+     "start": 61.858,
+     "end": 62.137,
+     "midi": 64,
+     "word": ""
+    },
+    {
+     "start": 62.137,
+     "end": 62.601,
+     "midi": 47,
+     "word": ""
+    },
+    {
+     "start": 62.601,
+     "end": 62.833,
+     "midi": 64,
+     "word": ""
+    },
+    {
+     "start": 62.833,
+     "end": 63.344,
+     "midi": 68,
+     "word": ""
+    },
+    {
+     "start": 63.901,
+     "end": 64.226,
+     "midi": 47,
+     "word": ""
+    },
+    {
+     "start": 64.226,
+     "end": 64.412,
+     "midi": 59,
+     "word": ""
+    }
+   ]
+  },
+  {
+   "lyric": "",
+   "notes": [
+    {
+     "start": 64.412,
+     "end": 64.737,
+     "midi": 60,
+     "word": ""
+    },
+    {
+     "start": 64.877,
+     "end": 65.434,
+     "midi": 60,
+     "word": ""
+    },
+    {
+     "start": 65.434,
+     "end": 65.666,
+     "midi": 59,
+     "word": ""
+    },
+    {
+     "start": 65.666,
+     "end": 65.898,
+     "midi": 72,
+     "word": ""
+    },
+    {
+     "start": 65.898,
+     "end": 66.502,
+     "midi": 45,
+     "word": ""
+    },
+    {
+     "start": 66.502,
+     "end": 66.827,
+     "midi": 57,
+     "word": ""
+    },
+    {
+     "start": 66.827,
+     "end": 67.384,
+     "midi": 60,
+     "word": ""
+    },
+    {
+     "start": 67.709,
+     "end": 67.895,
+     "midi": 60,
+     "word": ""
+    },
+    {
+     "start": 68.36,
+     "end": 68.592,
+     "midi": 59,
+     "word": ""
+    },
+    {
+     "start": 68.592,
+     "end": 68.824,
+     "midi": 55,
+     "word": ""
+    }
+   ]
+  },
+  {
+   "lyric": "",
+   "notes": [
+    {
+     "start": 69.056,
+     "end": 69.335,
+     "midi": 55,
+     "word": ""
+    },
+    {
+     "start": 69.335,
+     "end": 69.613,
+     "midi": 59,
+     "word": ""
+    },
+    {
+     "start": 69.613,
+     "end": 69.799,
+     "midi": 55,
+     "word": ""
+    },
+    {
+     "start": 69.799,
+     "end": 70.728,
+     "midi": 47,
+     "word": ""
+    },
+    {
+     "start": 70.728,
+     "end": 70.96,
+     "midi": 66,
+     "word": ""
+    },
+    {
+     "start": 70.96,
+     "end": 71.425,
+     "midi": 55,
+     "word": ""
+    },
+    {
+     "start": 71.425,
+     "end": 71.935,
+     "midi": 66,
+     "word": ""
+    },
+    {
+     "start": 71.935,
+     "end": 73.282,
+     "midi": 64,
+     "word": ""
+    },
+    {
+     "start": 73.282,
+     "end": 73.561,
+     "midi": 47,
+     "word": ""
+    }
+   ]
+  },
+  {
+   "lyric": "",
+   "notes": [
+    {
+     "start": 73.7,
+     "end": 73.932,
+     "midi": 55,
+     "word": ""
+    },
+    {
+     "start": 74.025,
+     "end": 74.257,
+     "midi": 69,
+     "word": ""
+    },
+    {
+     "start": 75.233,
+     "end": 75.465,
+     "midi": 61,
+     "word": ""
+    },
+    {
+     "start": 75.558,
+     "end": 75.743,
+     "midi": 57,
+     "word": ""
+    },
+    {
+     "start": 75.743,
+     "end": 76.719,
+     "midi": 55,
+     "word": ""
+    },
+    {
+     "start": 76.858,
+     "end": 77.183,
+     "midi": 71,
+     "word": ""
+    },
+    {
+     "start": 77.183,
+     "end": 77.369,
+     "midi": 59,
+     "word": ""
+    },
+    {
+     "start": 77.369,
+     "end": 77.88,
+     "midi": 47,
+     "word": ""
+    }
+   ]
+  },
+  {
+   "lyric": "",
+   "notes": [
+    {
+     "start": 77.88,
+     "end": 78.344,
+     "midi": 54,
+     "word": ""
+    },
+    {
+     "start": 78.344,
+     "end": 78.809,
+     "midi": 47,
+     "word": ""
+    },
+    {
+     "start": 78.948,
+     "end": 79.319,
+     "midi": 66,
+     "word": ""
+    },
+    {
+     "start": 79.319,
+     "end": 79.552,
+     "midi": 47,
+     "word": ""
+    },
+    {
+     "start": 79.552,
+     "end": 80.852,
+     "midi": 55,
+     "word": ""
+    },
+    {
+     "start": 80.852,
+     "end": 81.131,
+     "midi": 72,
+     "word": ""
+    }
+   ]
+  },
+  {
+   "lyric": "",
+   "notes": [
+    {
+     "start": 81.27,
+     "end": 82.57,
+     "midi": 72,
+     "word": ""
+    },
+    {
+     "start": 82.57,
+     "end": 82.942,
+     "midi": 60,
+     "word": ""
+    },
+    {
+     "start": 82.942,
+     "end": 83.127,
+     "midi": 59,
+     "word": ""
+    },
+    {
+     "start": 83.127,
+     "end": 84.01,
+     "midi": 55,
+     "word": ""
+    }
+   ]
+  },
+  {
+   "lyric": "",
+   "notes": [
+    {
+     "start": 85.589,
+     "end": 85.96,
+     "midi": 54,
+     "word": ""
+    },
+    {
+     "start": 85.96,
+     "end": 87.493,
+     "midi": 66,
+     "word": ""
+    },
+    {
+     "start": 87.632,
+     "end": 87.911,
+     "midi": 55,
+     "word": ""
+    },
+    {
+     "start": 87.957,
+     "end": 88.143,
+     "midi": 66,
+     "word": ""
+    },
+    {
+     "start": 88.143,
+     "end": 88.375,
+     "midi": 67,
+     "word": ""
+    },
+    {
+     "start": 88.468,
+     "end": 88.84,
+     "midi": 67,
+     "word": ""
+    },
+    {
+     "start": 88.979,
+     "end": 89.165,
+     "midi": 60,
+     "word": ""
+    },
+    {
+     "start": 89.165,
+     "end": 89.443,
+     "midi": 55,
+     "word": ""
+    }
+   ]
+  },
+  {
+   "lyric": "",
+   "notes": [
+    {
+     "start": 90.511,
+     "end": 90.697,
+     "midi": 67,
+     "word": ""
+    },
+    {
+     "start": 90.697,
+     "end": 90.929,
+     "midi": 55,
+     "word": ""
+    },
+    {
+     "start": 90.929,
+     "end": 91.162,
+     "midi": 59,
+     "word": ""
+    },
+    {
+     "start": 91.162,
+     "end": 91.858,
+     "midi": 55,
+     "word": ""
+    }
+   ]
+  },
+  {
+   "lyric": "",
+   "notes": [
+    {
+     "start": 95.016,
+     "end": 95.713,
+     "midi": 64,
+     "word": ""
+    },
+    {
+     "start": 95.713,
+     "end": 96.177,
+     "midi": 47,
+     "word": ""
+    },
+    {
+     "start": 96.177,
+     "end": 96.874,
+     "midi": 57,
+     "word": ""
+    },
+    {
+     "start": 96.874,
+     "end": 97.199,
+     "midi": 62,
+     "word": ""
+    },
+    {
+     "start": 97.245,
+     "end": 97.431,
+     "midi": 59,
+     "word": ""
+    }
+   ]
+  },
+  {
+   "lyric": "",
+   "notes": [
+    {
+     "start": 97.71,
+     "end": 99.66,
+     "midi": 57,
+     "word": ""
+    },
+    {
+     "start": 99.66,
+     "end": 99.892,
+     "midi": 45,
+     "word": ""
+    },
+    {
+     "start": 99.892,
+     "end": 100.217,
+     "midi": 64,
+     "word": ""
+    }
+   ]
+  }
+ ],
+ "instrumentals": [
+  {
+   "start": 0,
+   "end": 10.4,
+   "label": "Intro"
+  },
+  {
+   "start": 101.2,
+   "end": 124.947,
+   "label": "Outro"
+  }
+ ],
+ "activity": [
+  {
+   "start": 10.4,
+   "end": 101.2
+  }
+ ]
+}

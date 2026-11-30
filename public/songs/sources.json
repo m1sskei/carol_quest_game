@@ -1,0 +1,57 @@
+{
+  "pasko": {
+    "filename": "ANG PASKO AY SUMAPIT - Christmas Carol (karaoke version).mp3",
+    "local": "public/songs/pasko.mp3",
+    "license": "user-supplied; not independently verified"
+  },
+  "sana": {
+    "filename": "Ariel Rivera - Sana Ngayong Pasko (Karaoke Version).mp3",
+    "local": "public/songs/sana.mp3",
+    "license": "user-supplied; not independently verified"
+  },
+  "twelve": {
+    "filename": "Christmas Carols - 12 Days of Christmas (Karaoke Version).mp3",
+    "local": "public/songs/twelve.mp3",
+    "license": "user-supplied; not independently verified"
+  },
+  "jingle": {
+    "filename": "Christmas Carols - Jingle Bells (Karaoke Version).mp3",
+    "local": "public/songs/jingle.mp3",
+    "license": "user-supplied; not independently verified"
+  },
+  "joy": {
+    "filename": "Christmas Carols - Joy to the World (Karaoke Version).mp3",
+    "local": "public/songs/joy.mp3",
+    "license": "user-supplied; not independently verified"
+  },
+  "silent": {
+    "filename": "Christmas Carols - Silent Night (Karaoke Version).mp3",
+    "local": "public/songs/silent.mp3",
+    "license": "user-supplied; not independently verified"
+  },
+  "wish": {
+    "filename": "Christmas Carols - We Wish You A Merry Christmas (Karaoke Version).mp3",
+    "local": "public/songs/wish.mp3",
+    "license": "user-supplied; not independently verified"
+  },
+  "feliz": {
+    "filename": "Jos\u00e9 Feliciano - Feliz Navidad (Karaoke Version).mp3",
+    "local": "public/songs/feliz.mp3",
+    "license": "user-supplied; not independently verified"
+  },
+  "all-i-want": {
+    "filename": "Mariah Carey - All I Want For Christmas Is You (Karaoke Version).mp3",
+    "local": "public/songs/all-i-want.mp3",
+    "license": "user-supplied; not independently verified"
+  },
+  "star": {
+    "filename": "STAR NG PASKO - 2009 ABS CBN Christmas ID (KARAOKE VERSION).mp3",
+    "local": "public/songs/star.mp3",
+    "license": "user-supplied; not independently verified"
+  },
+  "bahay": {
+    "filename": "Sa May Bahay We Wish You A Merry Christmas (Karaoke Acoustic Version).mp3",
+    "local": "public/songs/bahay.mp3",
+    "license": "user-supplied; not independently verified"
+  }
+}
