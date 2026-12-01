@@ -1,0 +1,7 @@
+Carol Quest v5.10.0
+
+- Audio completion now follows the decoded media element duration, not only the provisional chart duration.
+- If the browser reports an ended event before the decoded recording end, playback resumes from the current playhead (bounded retries).
+- Get Ready screen simplified to one prominent microphone readout, one large connect/demo action, larger mode controls, and fewer small diagnostic labels.
+- Existing mic/device selection and pitch check behavior are retained.
+- Automated regression suite: 86 tests.

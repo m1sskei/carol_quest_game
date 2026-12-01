@@ -14,11 +14,173 @@ export const characters=[
 const pixelSprites={"santa": ["........RRRR........", ".......RRRRRR.......", "......RRRRRRRR.W....", ".....RRRRRRRRRWW....", ".....WWWWWWWWW......", ".....WSSSSSSSW......", ".....WSKSSKSSW......", ".....WWSSSSWWW......", "......WWWWWWWW......", "....RRRWWWWRRRR.....", "...RRRRRWWRRRRRR....", "...RRRRRRRRRRRRR....", "...WRRRRRRRRRRRW....", "....RRKKYYKKRRR.....", ".....RRRRRRRRR......", ".....RRRRRRRRR......", ".....KKK...KKK......", "....KKKK...KKKK....."], "rudolph": ["....Y.Y.....Y.Y.....", "....YYY.....YYY.....", ".....Y.......Y......", ".....Y.......Y......", "...BBB.......BBB....", "...BBBBBBBBBBBBB....", ".....BBBBBBBBB......", ".....BSKBBKSBB......", ".....BSSSSSSBB......", "......SSRRSSB.......", ".......SSSSB........", ".....GGGGGGG........", "....BBBBYBBBBB......", "...BBBBBBBBBBBB.....", "...BBBBBBBBBBBB.....", "....BB.....BB.......", "....KK.....KK.......", "...KKK.....KKK......"], "elf": [".........Y..........", "........GGG.........", ".......GGGGG........", "......GGGGGGG.......", ".....GGGGGGGGG......", "....RRRRRRRRRRR.....", "..SSSSSSSSSSSSSS....", "...SSKSSSSKSSS......", "....SSSSSSSSS.......", ".....SSKKSSS........", "....GGGWWGGGG.......", "...GGGGGGGGGGG......", "...SGGGGGGGGGS......", "....GGKKYYKGG.......", ".....GGGGGGG........", ".....RR...RR........", ".....RR...RR........", "...KKKK...KKKK......"], "frosty": ["......KKKKKKK.......", "......KKKKKKK.......", "......KKKKKKK.......", "......RRRRRRR.......", "....KKKKKKKKKKK.....", ".....WWWWWWWWW......", "....WWWKWWKWWWW.....", "....WWWWWWYYYWW.....", ".....WWKKKKWWW......", "......WWWWWWW.......", "...Y..RRRRRRR..Y....", "....YWWRRWWWWYY.....", ".....WWRRKWWWW......", "....WWWWRKWWWWW.....", "....WWWWWWWWWWW.....", "....WWWWWKWWWWW.....", ".....WWWWWWWWW......", "......WWWWWWW......."], "ginger": [".......BBBBB........", ".....BBBBBBBBB......", "....BBWWWWWBBBB.....", "....BBBBBBBBBBB.....", "....BBKBBBBKBBB.....", "....BBBBBBBBBBB.....", ".....BBWKWBBB.......", "......BBBBBB........", "...BBBBGGGBBBBB.....", "..BBBBBGBGBBBBBB....", "..WBBBBBBBBBBBBW....", "...WBBBBRBBBBBW.....", ".....BBBBBBBB.......", ".....BBBRBBBB.......", ".....BBBBBBBB.......", ".....BBB.BBBB.......", ".....BWB.BWBB.......", "....BBBB.BBBBB......"], "nutcracker": ["......KKKKKKK.......", "......KKKYKKK.......", "......KKYYYKK.......", "......KKKYKKK.......", "......YYYYYYY.......", ".....KKKKKKKKK......", ".....SSSSSSSSS......", ".....SKSSSKSSS......", ".....WWKSSKWWW......", ".....SSKKKKSSS......", "....RYRRRRRYRRR.....", "...RRRYYYYYRRRR.....", "...RRRRRRRRRRRR.....", "...KRRYYYYYRRRK.....", ".....KKKKKKKK.......", ".....KKK..KKK.......", ".....KKK..KKK.......", "....KKKK..KKKK......"]};
 Object.assign(pixelSprites,{"tala": [".......KKKKK........", "......KKKKKKK.......", ".....KKKKKKKKK......", ".....KMMMMMMMK......", ".....KMKMMKMKK......", ".....KMMMMMMKK......", ".....KKMWWMKKK..Y...", "....KKKKMMKKKK.YYY..", "....K..GGGG..KYYYYY.", ".......GWWG...YYYYY.", "......GGWWGG.M.YYY..", ".....MGGWWGGMM..Y...", ".....M.GGGG.....Y...", ".......GGGG.........", "......GGGGGG........", "......KK..KK........", "......MM..MM........", ".....BBB..BBB......."], "junjun": [".......KKKKK........", "......KKKKKKKK......", ".....KKKKKKKKK......", ".....KMMMMMMMK......", ".....MMKMMKMMM......", ".....MMMMMMMMM......", "......MMWWMM........", ".......MMMM.........", "......RRRRRR........", "...YY.RRWWRRR.......", "..YWWYRRWWRRRM......", "..YWWYMRRRRRRM......", "...YY..RRRRR........", "......DDDDDD........", "......DDD.DDD.......", "......MM...MM.......", "......MM...MM.......", ".....BBB...BBB......"], "belen": ["........KKKK........", ".......KKKKKK.......", "......KKKKKKKK......", ".....KKKKKKKKKK.....", ".....KMMMMMMMK......", ".....KMKMMKMK.......", ".....KMMMMMMK.......", "......MMWWMM........", "......RRRRRR........", ".....RRWWWWRR.......", "....MRRWWWWRRM......", "...MMWWWWWWWWMM.....", "...BBBBBBBBBBBBB....", "...BGYYGYYGYYGBB....", "....BBBBBBBBBBB.....", "......RRRRRR........", "......KK..KK........", ".....BBB..BBB......."]});
 const pixelColors={"R": "#e34841", "W": "#fff0d3", "S": "#e8a473", "K": "#25253d", "Y": "#ffd05b", "G": "#3f9a70", "B": "#b96d47","M":"#b87950","D":"#57748d"};
+
+let mascotSerial=0;
 export function characterSVG(id){
- const c=characters.find(x=>x.id===id)||characters[0], grid=pixelSprites[c.id];
- let blocks='';
- grid.forEach((line,y)=>[...line].forEach((ch,x)=>{if(ch!=='.')blocks+=`<rect x="${x}" y="${y}" width="1" height="1" fill="${pixelColors[ch]}"/>`;}));
- return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" shape-rendering="crispEdges" role="img" aria-label="${c.name}"><g>${blocks}</g></svg>`;
+ const c=characters.find(x=>x.id===id)||characters[0], uid=`cq-mascot-${++mascotSerial}`;
+ const skin='#c98561', skinLight='#e8aa7f', dark='#25253d';
+ const figures={
+  tala:`<g>
+   <path d="M58 104Q48 65 68 39Q84 18 112 25Q143 29 151 60Q158 90 139 123L129 147H67Z" fill="#241d2c"/>
+   <path d="M67 76Q67 43 97 39Q127 35 137 65L137 102Q130 123 103 125Q76 121 67 101Z" fill="${skin}"/>
+   <path d="M63 76Q63 36 91 27Q122 17 145 48Q127 40 113 47Q93 56 69 92Z" fill="#241d2c"/>
+   <path d="M69 104Q56 81 59 64Q47 93 63 121L77 137Z M135 97Q151 82 147 57Q165 90 142 127L128 137Z" fill="#241d2c"/>
+   <path d="M82 83q6 -5 12 0M113 83q6 -5 12 0" fill="none" stroke="#33242a" stroke-width="3.5" stroke-linecap="round"/>
+   <ellipse cx="91" cy="91" rx="3.2" ry="4.3" fill="#241d2c"/><ellipse cx="118" cy="91" rx="3.2" ry="4.3" fill="#241d2c"/>
+   <path d="M98 108q7 6 14 0" fill="none" stroke="#8b3f4b" stroke-width="3" stroke-linecap="round"/>
+   <path d="M87 119v13h28v-13" fill="${skin}"/>
+   <path d="M60 145Q76 128 101 132Q128 128 145 147L158 190H43Z" fill="#c74d4f"/>
+   <path d="M77 137L101 158L126 137L137 190H65Z" fill="#e3b85e"/>
+   <path d="M51 162L30 185L42 193L68 174M151 162L173 183L162 193L137 174" fill="#c98561"/>
+   <path d="M72 185H132L141 210H63Z" fill="#28765f"/>
+   <path d="M92 157L101 166L110 157L107 184H95Z" fill="#fff0ce"/>
+   <g transform="translate(164 118)">
+    <path d="M0 -34L9 -13L31 -9L14 5L18 28L0 16L-18 28L-14 5L-31 -9L-9 -13Z" fill="#f6c85f" stroke="#fff0b6" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M0 -24V24M-23 -8H23" stroke="#fff3c8" stroke-width="2" opacity=".8"/>
+    <circle r="5" fill="#fff5d1"/>
+   </g>
+  </g>`,
+  junjun:`<g>
+   <path d="M62 93Q51 53 76 32Q96 13 124 32Q151 50 140 102L132 127H69Z" fill="#242331"/>
+   <path d="M69 68Q72 37 102 36Q132 36 137 69L133 105Q124 125 101 125Q77 122 68 101Z" fill="${skin}"/>
+   <path d="M67 72Q72 34 101 28Q129 25 145 57L132 56L121 45L108 57L93 44L77 63Z" fill="#242331"/>
+   <path d="M83 82q7 -5 13 0M111 82q7 -5 13 0" fill="none" stroke="#3b2a29" stroke-width="3" stroke-linecap="round"/>
+   <ellipse cx="92" cy="91" rx="3" ry="4" fill="#242331"/><ellipse cx="117" cy="91" rx="3" ry="4" fill="#242331"/>
+   <path d="M94 108q8 7 16 0" fill="none" stroke="#8b4245" stroke-width="3" stroke-linecap="round"/>
+   <path d="M86 119v15h29v-15" fill="${skin}"/>
+   <path d="M59 148Q78 129 102 132Q128 129 145 148L157 196H44Z" fill="#277b69"/>
+   <path d="M76 139L101 160L127 139L135 195H67Z" fill="#3d9d82"/>
+   <path d="M57 157L33 184L44 194L70 174M147 157L167 183L157 194L133 174" fill="${skin}"/>
+   <path d="M91 143L102 156L113 143L119 170L102 182L85 170Z" fill="#c84d4d"/>
+   <path d="M72 192H132L140 212H64Z" fill="#34415b"/>
+   <g transform="translate(158 154) rotate(-8)">
+    <rect x="-19" y="-25" width="38" height="49" rx="5" fill="#f1d9a4" stroke="#9d704b" stroke-width="3"/>
+    <path d="M-9 -11H9M-9 -2H9M-9 7H5" stroke="#98714f" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M0 -30V-23" stroke="#d6a95e" stroke-width="4" stroke-linecap="round"/>
+   </g>
+  </g>`,
+  belen:`<g>
+   <path d="M62 99Q53 61 75 38Q94 18 119 29Q147 40 143 91L132 126H67Z" fill="#54413e"/>
+   <path d="M72 73Q76 42 103 42Q132 42 136 76L131 107Q123 127 101 128Q79 125 70 105Z" fill="#d79a76"/>
+   <path d="M70 67Q75 34 103 32Q129 30 143 61L134 60Q122 49 105 53Q87 58 72 78Z" fill="#eee0c9"/>
+   <path d="M75 49Q64 30 83 22Q98 16 109 30Q124 15 138 28Q151 40 136 56Q122 43 108 48Q91 43 75 49Z" fill="#f1e5d4"/>
+   <path d="M85 84q7 -4 13 0M111 84q7 -4 13 0" fill="none" stroke="#513d38" stroke-width="3" stroke-linecap="round"/>
+   <ellipse cx="94" cy="92" rx="3" ry="4" fill="#403039"/><ellipse cx="117" cy="92" rx="3" ry="4" fill="#403039"/>
+   <path d="M95 108q7 5 14 0" fill="none" stroke="#9d5652" stroke-width="3" stroke-linecap="round"/>
+   <path d="M87 122v14h28v-14" fill="#d79a76"/>
+   <path d="M57 148Q77 130 101 132Q128 129 146 148L160 194H42Z" fill="#9e454b"/>
+   <path d="M69 140Q101 163 133 140L146 194H56Z" fill="#f0dfc5"/>
+   <path d="M58 161L34 181L45 194L74 174M145 160L165 180L156 194L132 174" fill="#d79a76"/>
+   <path d="M74 191H129L137 212H66Z" fill="#55413e"/>
+   <g transform="translate(158 177)">
+    <path d="M-34 0Q0 -16 34 0L27 11H-27Z" fill="#8c5c3e" stroke="#d3a66c" stroke-width="3"/>
+    <path d="M-27 -4Q-21 -27 -8 -18Q0 -34 10 -17Q24 -25 27 -4Z" fill="#e8b46c" stroke="#a46b3e" stroke-width="2"/>
+    <circle cx="-8" cy="-17" r="3" fill="#fff0c8"/><circle cx="12" cy="-13" r="3" fill="#fff0c8"/>
+   </g>
+  </g>`,
+  santa:`<g>
+   <path d="M62 87Q58 49 101 40Q145 44 143 90L133 127H67Z" fill="#f0e6d8"/>
+   <ellipse cx="102" cy="83" rx="39" ry="43" fill="#e9ae86"/>
+   <path d="M63 70Q70 27 111 30Q145 34 148 76L134 66L122 49L106 60L91 48L74 68Z" fill="#f5efe4"/>
+   <path d="M67 51Q87 4 126 24Q150 36 140 60L120 48L100 51L80 65Z" fill="#c83e49"/>
+   <path d="M70 51Q100 42 139 58L142 69Q104 58 66 69Z" fill="#fff1dc"/>
+   <circle cx="132" cy="28" r="12" fill="#fff3df"/>
+   <path d="M83 84q7 -5 14 0M111 84q7 -5 14 0" fill="none" stroke="#463139" stroke-width="3" stroke-linecap="round"/>
+   <ellipse cx="94" cy="93" rx="3" ry="4" fill="#352a34"/><ellipse cx="117" cy="93" rx="3" ry="4" fill="#352a34"/>
+   <path d="M98 106q7 6 14 0" fill="none" stroke="#a84d4c" stroke-width="3" stroke-linecap="round"/>
+   <path d="M65 103Q73 125 102 130Q130 125 139 102Q147 129 125 148Q101 166 78 147Q57 129 65 103Z" fill="#fff1e3"/>
+   <path d="M58 153Q78 133 102 136Q130 133 148 153L161 198H42Z" fill="#c83e49"/>
+   <path d="M83 139L102 158L121 139L130 198H74Z" fill="#fff1dc"/>
+   <path d="M57 166L35 187L47 198L74 177M147 166L169 187L157 198L131 177" fill="#e9ae86"/>
+   <path d="M76 193H128L136 213H67Z" fill="#3a4057"/>
+   <path d="M85 152H119" stroke="#e8c477" stroke-width="5"/>
+   <g transform="translate(158 164)"><rect x="-17" y="-24" width="34" height="42" rx="8" fill="#7a4a3c"/><path d="M-12 -14H12" stroke="#e7bd71" stroke-width="4"/><path d="M-7 -24Q0 -37 7 -24" fill="none" stroke="#e7bd71" stroke-width="4"/></g>
+  </g>`,
+  rudolph:`<g>
+   <path d="M69 79L50 31Q46 20 58 23L87 59M132 79L153 31Q157 20 145 23L114 59" fill="none" stroke="#9a603e" stroke-width="10" stroke-linecap="round"/>
+   <path d="M75 55Q100 31 126 55Q150 80 135 123Q122 150 101 151Q79 147 66 121Q53 81 75 55Z" fill="#b9774e"/>
+   <path d="M70 93Q53 96 53 118Q59 141 85 137L92 115Z M132 93Q150 96 150 118Q144 141 118 137L111 115Z" fill="#e4b58a"/>
+   <ellipse cx="88" cy="91" rx="4" ry="5" fill="#2b2937"/><ellipse cx="115" cy="91" rx="4" ry="5" fill="#2b2937"/>
+   <ellipse cx="102" cy="118" rx="13" ry="11" fill="#c83e49" stroke="#f3a3a0" stroke-width="3"/>
+   <path d="M93 132q9 6 18 0" stroke="#754331" stroke-width="3" fill="none" stroke-linecap="round"/>
+   <path d="M62 152Q100 134 140 152L158 201H43Z" fill="#98613f"/>
+   <path d="M76 148L101 168L126 148" fill="none" stroke="#e9c78b" stroke-width="5"/>
+   <path d="M72 195H132L140 214H64Z" fill="#4b3a3a"/>
+   <path d="M88 65Q100 51 113 65" fill="none" stroke="#e8c69a" stroke-width="3"/>
+  </g>`,
+  elf:`<g>
+   <path d="M61 86L25 65Q16 59 28 52L76 54Q90 24 120 36Q146 47 143 89L132 126H69Z" fill="#27634f"/>
+   <path d="M70 73Q75 39 103 40Q132 41 136 75L131 107Q123 127 102 128Q79 124 70 105Z" fill="${skin}"/>
+   <path d="M66 65Q76 25 108 27Q140 30 146 62L128 51L112 61L95 45L77 66Z" fill="#1f6e55"/>
+   <path d="M24 64Q13 54 17 42Q30 48 42 52L71 62L65 77Z" fill="#2c8b66"/>
+   <circle cx="21" cy="43" r="8" fill="#e9c87b"/>
+   <path d="M83 84q7 -5 13 0M111 84q7 -5 13 0" fill="none" stroke="#3a302f" stroke-width="3" stroke-linecap="round"/>
+   <ellipse cx="94" cy="92" rx="3" ry="4" fill="#272b36"/><ellipse cx="117" cy="92" rx="3" ry="4" fill="#272b36"/>
+   <path d="M96 108q7 6 14 0" fill="none" stroke="#a54f50" stroke-width="3" stroke-linecap="round"/>
+   <path d="M87 122v14h28v-14" fill="${skin}"/>
+   <path d="M57 148Q77 130 102 132Q129 130 147 148L158 197H44Z" fill="#23805e"/>
+   <path d="M69 140L101 159L133 140L138 197H64Z" fill="#2f9c72"/>
+   <path d="M83 147H120" stroke="#e5c16d" stroke-width="5"/>
+   <rect x="91" y="145" width="20" height="12" rx="3" fill="#e7bd69"/>
+   <path d="M58 162L33 184L45 194L72 174M147 162L169 183L157 194L132 174" fill="${skin}"/>
+   <path d="M74 193H129L137 213H66Z" fill="#35415a"/>
+  </g>`,
+  frosty:`<g>
+   <circle cx="102" cy="70" r="35" fill="#eaf5fa" stroke="#a9d0e1" stroke-width="3"/>
+   <circle cx="102" cy="135" r="48" fill="#f2f8fb" stroke="#b8d6e2" stroke-width="3"/>
+   <circle cx="91" cy="66" r="4" fill="#25364b"/><circle cx="114" cy="66" r="4" fill="#25364b"/>
+   <path d="M99 78L128 83L100 88Z" fill="#e78e4c"/>
+   <path d="M91 96q11 9 22 0" fill="none" stroke="#8d6470" stroke-width="3" stroke-linecap="round"/>
+   <path d="M69 44Q76 15 104 15Q132 15 138 44Z" fill="#2e3c58"/>
+   <rect x="67" y="40" width="73" height="10" rx="5" fill="#465a77"/>
+   <path d="M60 110Q101 128 143 108L148 126Q102 145 55 126Z" fill="#b84b56"/>
+   <path d="M117 124L131 177L112 178L102 135Z" fill="#d45d63"/>
+   <circle cx="91" cy="128" r="4" fill="#d3e5ee"/><circle cx="111" cy="150" r="4" fill="#d3e5ee"/><circle cx="94" cy="164" r="4" fill="#d3e5ee"/>
+   <path d="M57 132L31 153M145 132L171 153" stroke="#8e654c" stroke-width="7" stroke-linecap="round"/>
+  </g>`,
+  ginger:`<g>
+   <path d="M75 56Q63 40 51 52Q39 65 57 79L50 99Q34 113 47 128L58 137L55 169Q54 188 72 189H131Q150 187 146 168L143 137L157 126Q169 111 152 98L146 79Q164 62 149 51Q134 40 122 56Q101 43 75 56Z" fill="#b97848" stroke="#8e4e34" stroke-width="4"/>
+   <path d="M72 74Q101 59 130 74" stroke="#f7e7c7" stroke-width="6" fill="none" stroke-linecap="round"/>
+   <circle cx="82" cy="94" r="5" fill="#fff4df"/><circle cx="120" cy="94" r="5" fill="#fff4df"/>
+   <circle cx="83" cy="94" r="2.3" fill="#3b2b35"/><circle cx="120" cy="94" r="2.3" fill="#3b2b35"/>
+   <path d="M91 112q10 10 20 0" fill="none" stroke="#fff1d9" stroke-width="5" stroke-linecap="round"/>
+   <path d="M77 131Q101 142 126 131" fill="none" stroke="#f8e8c8" stroke-width="5" stroke-linecap="round"/>
+   <circle cx="68" cy="145" r="7" fill="#f4c66f"/><circle cx="136" cy="145" r="7" fill="#f4c66f"/>
+   <path d="M74 177L69 207M128 177L134 207" stroke="#9a5d3d" stroke-width="13" stroke-linecap="round"/>
+   <path d="M60 210H80M125 210H145" stroke="#4d3a3a" stroke-width="8" stroke-linecap="round"/>
+  </g>`,
+  nutcracker:`<g>
+   <path d="M63 82Q66 42 101 39Q139 40 140 82L134 123H68Z" fill="#e2b48a"/>
+   <path d="M59 55H143V71H59Z" fill="#273b59" stroke="#d8b66f" stroke-width="3"/>
+   <path d="M73 55L77 25H125L131 55Z" fill="#b8424d" stroke="#e4c37a" stroke-width="3"/>
+   <path d="M88 25V13H112V25" fill="#e8c77e"/><circle cx="100" cy="13" r="6" fill="#e8c77e"/>
+   <path d="M82 82q7 -5 13 0M108 82q7 -5 13 0" fill="none" stroke="#342c35" stroke-width="3" stroke-linecap="round"/>
+   <ellipse cx="93" cy="91" rx="3" ry="4" fill="#302d38"/><ellipse cx="115" cy="91" rx="3" ry="4" fill="#302d38"/>
+   <path d="M78 103H124L117 117H85Z" fill="#3b2935"/>
+   <path d="M84 105L100 112L116 105" stroke="#f4e1c4" stroke-width="3" fill="none"/>
+   <path d="M87 119H115V135H87Z" fill="#e2b48a"/>
+   <path d="M56 148Q77 130 101 132Q128 130 147 148L158 196H43Z" fill="#b9434e"/>
+   <path d="M73 139L101 163L130 139L138 196H64Z" fill="#304c6d"/>
+   <path d="M93 143H109V191H93Z" fill="#e7c476"/>
+   <circle cx="101" cy="155" r="4" fill="#fff0c4"/><circle cx="101" cy="174" r="4" fill="#fff0c4"/>
+   <path d="M58 160L33 184L45 194L72 174M146 160L169 184L157 194L132 174" fill="#e2b48a"/>
+   <path d="M74 193H129L137 213H66Z" fill="#27364d"/>
+  </g>`
+ };
+ const glow={santa:'#f2c16c',rudolph:'#d98458',elf:'#69c6a0',frosty:'#b9e4f5',ginger:'#d99a61',nutcracker:'#d76d76',tala:'#f2c86a',junjun:'#70c9a8',belen:'#e6a17c'}[c.id]||'#e9c17b';
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 220" role="img" aria-label="${c.name}" preserveAspectRatio="xMidYMid meet">
+  <defs>
+   <radialGradient id="${uid}-halo"><stop offset="0" stop-color="${glow}" stop-opacity=".27"/><stop offset="1" stop-color="${glow}" stop-opacity="0"/></radialGradient>
+   <linearGradient id="${uid}-rim" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff1ce" stop-opacity=".72"/><stop offset="1" stop-color="${glow}" stop-opacity=".08"/></linearGradient>
+   <filter id="${uid}-shadow" x="-30%" y="-20%" width="160%" height="160%"><feDropShadow dx="0" dy="7" stdDeviation="5" flood-color="#07111e" flood-opacity=".36"/></filter>
+  </defs>
+  <circle cx="100" cy="106" r="92" fill="url(#${uid}-halo)"/>
+  <circle cx="100" cy="106" r="75" fill="none" stroke="url(#${uid}-rim)" stroke-width="1.5" opacity=".65"/>
+  <path d="M30 174Q100 191 170 174" fill="none" stroke="${glow}" stroke-opacity=".2" stroke-width="2"/>
+  <circle cx="37" cy="58" r="2.5" fill="#fff0c8" opacity=".8"/><circle cx="164" cy="49" r="2" fill="#fff0c8" opacity=".7"/>
+  <path d="M36 91l3 7 7 3-7 3-3 7-3-7-7-3 7-3Z M164 124l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z" fill="${glow}" opacity=".72"/>
+  <g filter="url(#${uid}-shadow)">${figures[c.id]||figures.santa}</g>
+ </svg>`;
 }
 
 // Paskong Pinoy: original offline vector scenery, built in layers.
@@ -116,11 +278,13 @@ function pinoyImages(){
  pinoyAssets={sky:img(960,370,skySVG()),far:img(480,370,distantTile()),village:[0,1,2].map(i=>img(840,370,villageTile(i))),flags:img(240,42,buntingSVG(0,3,240)),lanterns:['#d75b48','#55a477','#df9f49'].map(c=>img(60,92,parolSVG(30,40,20,c))),kids:[0,1,2].map(i=>img(40,75,childSVG(20,68,i))),family:[0,1].map(i=>img(164,92,familySVG(82,85,false,i)))};
  return pinoyAssets;
 }
-function drawPinoyStage(ctx,t,W,H,feedback){
+function drawPinoyStage(ctx,t,W,H,feedback,mapId='pinoy'){
  const a=pinoyImages(),motion=typeof matchMedia==='function'&&!matchMedia('(prefers-reduced-motion: reduce)').matches, now=motion?performance.now()/1000:0,scroll=Math.max(0,t);
  const ready=im=>im?.complete&&im.naturalWidth;
  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#171f3d');g.addColorStop(1,'#b77b61');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
  if(ready(a.sky))ctx.drawImage(a.sky,0,0,W,H);
+ const skyTint={snow:'#8abbe0',workshop:'#b08ab0',candy:'#e6a4bb',city:'#6b86bf',plaza:'#e4b57c',coast:'#67b3c0',forest:'#6ca18a'}[mapId];
+ if(skyTint){ctx.save();ctx.globalAlpha=.20;ctx.fillStyle=skyTint;ctx.fillRect(0,0,W,250);ctx.restore();}
  const tile=(im,w,speed)=>{if(!ready(im))return;const off=(scroll*speed)%w;for(let x=-off;x<W;x+=w)ctx.drawImage(im,x,0,w,H);};
  tile(a.far,480,8);const villageOffset=scroll*28,first=Math.floor(villageOffset/840);for(let j=-1;j<=Math.ceil(W/840);j++){const im=a.village[((first+j)%3+3)%3];if(ready(im))ctx.drawImage(im,j*840-villageOffset%840,0,840,H);}
  ctx.fillStyle='#665e5c';ctx.fillRect(0,280,W,10);ctx.fillStyle='#bd9d79';ctx.fillRect(0,288,W,3);
@@ -194,7 +358,7 @@ export function drawStage(ctx,t,game){
  const H=370,scale=ph/H,W=pw/scale;ctx.setTransform(scale,0,0,scale,0,0);
  const mapId=game.map?.id||'pinoy';
  const sceneryTime=game.worldTime??t;
- if(mapId==='pinoy')drawPinoyStage(ctx,sceneryTime,W,H,game.feedback);else drawAlternateMap(ctx,sceneryTime,W,H,mapId,game.feedback);
+ if(mapId==='pinoy')drawPinoyStage(ctx,sceneryTime,W,H,game.feedback,mapId);else drawAlternateMap(ctx,sceneryTime,W,H,mapId,game.feedback);
  const drawObstacle=(x,y,id)=>{const map=questMaps.find(m=>m.id===mapId)||questMaps[0],index=id%map.obstacles.length,key=mapId+':'+index;let image=obstacleRaster.get(key);if(!image){image=document.createElement('canvas');image.width=192;image.height=176;const c=image.getContext('2d');if(mapId==='pinoy')obstacleArt(c,96,150,index);else drawMapObstacle(c,96,150,mapId,index);obstacleRaster.set(key,image);}ctx.drawImage(image,x-96,y-150);};
  const visual=game.visual||{},phase=performance.now()/1000;
  const heroX=Math.max(86,Math.min(151,W*.19)),ground=290,delay=game.renderDelay||0;

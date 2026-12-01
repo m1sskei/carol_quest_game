@@ -1,0 +1,21 @@
+CAROL QUEST v5.0 — AURORA ARCADE
+
+VISUAL
+- Replaced the old blocky arcade styling with a modern aurora/neon glass interface.
+- Reworked the home hero, selection reel, ready screen, gameplay HUD, melody lane, karaoke rail, results and leaderboard.
+- Corrected the gameplay score font and reserved HUD height to prevent the score/hearts from clipping.
+- Kept game-world and lyric canvases aspect-safe.
+
+AUDIO
+- Replaced public/songs/menu-christmas.mp3 with a newly composed original festive synth, bells, bass and light percussion loop.
+- Existing menu music controls and volume settings are retained.
+
+KARAOKE / LAUNCHER
+- Preserved all 11 karaoke MP4 files.
+- PowerShell, Python and Node local servers support HTTP byte-range requests for MP4 playback and seeking.
+- Retained the PowerShell launcher path fix; the launcher no longer relies on an empty $PSScriptRoot when run with -EncodedCommand.
+
+VALIDATION
+- 47 automated tests passed.
+- Node server returned HTTP 206 with Content-Range for a karaoke MP4 request.
+- The Windows launcher and actual browser/microphone session still require testing on a Windows PC.

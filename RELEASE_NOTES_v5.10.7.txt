@@ -1,0 +1,4 @@
+v5.10.7
+Top HUD End Quest with modal confirmation; confirmed exit discards score and returns home.
+Synchronous karaoke extraction; original synchronized video is visible when extraction cannot render reliable bands. No fallback text. Card fits grid.
+93 automated tests passed. Browser navigation blocked by environment; full visual playback not verified.

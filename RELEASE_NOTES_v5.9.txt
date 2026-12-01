@@ -1,0 +1,37 @@
+CAROL QUEST v5.9 — KARAOKE RELIABILITY & SELECTION REDESIGN
+===========================================================
+
+AUDIO / KARAOKE
+- Use each song's bundled MP3 as the authoritative audio clock.
+- Play the matching MP4 separately, muted, in the visible karaoke rail.
+- Synchronize the karaoke video against the MP3 playback clock.
+- Keep extracted lyric glyphs over the karaoke video when frame extraction succeeds.
+- Keep the karaoke video visible in the lower rail as a visual fallback if lyric-glyph extraction is temporarily unavailable.
+- Use timed lyric rows when supplied by an imported chart or local LRC/SRT/JSON lyric file.
+- Added clear loading/instrumental fallback copy instead of leaving a stale "Ready?" label.
+- Verified all 11 bundled MP3s and all 11 MP4s contain valid media streams; paired durations match within the source media's normal rounding tolerance.
+
+MENU MUSIC
+- Added an original synthesized Jingle Bells instrumental arrangement using the public-domain melody.
+- Arranged with bright bells, warm chord pads, bass pulse, and soft sleigh-bell percussion.
+- Bundled as public/songs/menu-christmas-original.wav and selected by AudioEngine.
+
+PRE-SELECTION
+- Rebuilt the selector as three balanced horizontal cards.
+- Removed visible up/down arrow controls and side arrow indicators.
+- Left/Right keyboard navigation now changes the selected caroler, world, or song.
+- World selection uses a featured scenic map card in the center, with smaller neighboring previews.
+- The selected world card uses its own map artwork; no full-screen backdrop obscures the preview.
+- Reduced card spacing, typography, and button dimensions to prevent crowded or clipped layouts.
+- Retained the selected-map gameplay rendering path.
+
+VALIDATION
+- npm test: 60 passed, 0 failed.
+- Standalone build completed.
+- ffprobe: 22/22 bundled MP3/MP4 assets expose valid media streams.
+
+LIMITATION
+- Karaoke charts contain note timing but do not contain transcribed lyric text for all tracks.
+  The game therefore extracts the lyric highlight from the matching MP4 at runtime and keeps
+  the source karaoke video visible below the gameplay. A browser/device visual and audio QA
+  pass is still recommended before public release.

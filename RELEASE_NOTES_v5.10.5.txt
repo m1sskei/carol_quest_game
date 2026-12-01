@@ -1,0 +1,1 @@
+Per-recording foreground color masks, higher sampling resolution and 20 Hz target refresh. No fallback lyrics. Original source highlight retained per pixel. Gameplay unchanged. Sample source frames inspected for all 11 songs; full playback not visually verified.

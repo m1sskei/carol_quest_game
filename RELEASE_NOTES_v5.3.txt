@@ -1,0 +1,20 @@
+CAROL QUEST v5.3 — CHRISTMAS LIGHTS EDITION
+
+Selection screens restored and upgraded:
+- Restored all nine bundled caroler voice clips and their spoken quote text.
+- Character selection now shows the selected caroler's portrait, name, title and voice line.
+- Map selection restores the large scene preview, selected map title and obstacle chips.
+- Map thumbnails now embed the SVG scene directly for reliable display.
+- Song selection now has 11 bespoke Christmas cover emblems instead of a generic music-note tile.
+- Song selection restores language/difficulty details and shows when the karaoke preview is playing.
+
+Main menu and controls:
+- Replaced the red start control with a readable evergreen Start button.
+- Added warm, softly glowing Christmas-light bulbs to navigation and action buttons.
+- Kept the branding on the main menu; no repeated Carol Quest title in the top header.
+
+Preserved:
+- 11 karaoke MP4 videos and matching MP3 audio tracks.
+- New Christmas menu soundtrack.
+- Existing game scoring, obstacles, maps, timing, microphone and local leaderboard logic.
+- One Windows launcher: START_CAROL_QUEST.bat.

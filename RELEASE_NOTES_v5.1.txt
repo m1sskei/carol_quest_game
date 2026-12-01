@@ -1,0 +1,10 @@
+CAROL QUEST v5.1 — VIEWPORT FIT & TYPOGRAPHY
+
+- Removed the redundant top header and footer from the main title screen.
+- Fixed the app to the available viewport; no page-level vertical or horizontal scrolling.
+- Reworked the title, character/map/song selection, microphone check, result, name-entry and leaderboard layouts to fit the screen.
+- Removed internal scrolling from the ready card and leaderboard; leaderboard now shows a compact top five plus two recent unranked runs.
+- Standardized typography as a paired system: Trebuchet MS for display headings and Segoe UI for interface/body text.
+- Kept gameplay canvas and karaoke lyric canvas aspect ratios contained instead of stretching.
+- Updated the gameplay build label and pitch-report version to 5.1.
+- Existing songs, media, charts, characters, maps, scoring and game logic retained.

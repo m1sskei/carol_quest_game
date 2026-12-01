@@ -1,10 +1,10 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {existsSync,statSync} from 'node:fs';
+import {existsSync,readFileSync,statSync} from 'node:fs';
 import {characters,characterSVG,landscapeSVG} from '../src/art.js';
-test('nine unique heroes have artwork and no synthetic fallback',()=>{
+test('nine unique heroes have artwork and bundled character voice clips',()=>{
  assert.equal(characters.length,9);assert.equal(new Set(characters.map(c=>c.id)).size,9);
- for(const c of characters){const svg=characterSVG(c.id);assert.ok(svg.includes(c.name));assert.ok(!svg.includes('undefined'));assert.ok(!existsSync(new URL('../public/voices/'+c.id+'.wav',import.meta.url)));}
+ for(const c of characters){const svg=characterSVG(c.id);assert.ok(svg.includes(c.name));assert.ok(!svg.includes('undefined'));const voice=new URL('../public/voices/'+c.id+'.wav',import.meta.url);assert.ok(existsSync(voice));assert.equal(readFileSync(voice).toString('ascii',0,4),'RIFF');}
  for(const id of ['tala','junjun','belen'])assert.ok(characters.some(c=>c.id===id));
 });
 test('Pinoy scene includes local stores and animation hooks',()=>{

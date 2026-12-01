@@ -1,0 +1,30 @@
+CAROL QUEST v5.9.1 — LAUNCHER, KARAOKE & WORLD-SELECTION FIX
+
+IMPORTANT LAUNCHER FIX
+- The Windows PowerShell launcher, Python launcher, and Node launcher now open build 5.9.1 with a unique cache-busting build tag.
+- The launcher no longer labels/opens the v5.5 standalone build.
+- CAROL_QUEST_PLAY.html was rebuilt from the current src/ files before packaging.
+- Extract this ZIP into a NEW folder and run the START_CAROL_QUEST.bat inside this folder. Do not use an old desktop shortcut or an older extracted folder.
+
+SONG PLAYBACK FIX
+- Corrected the MP3 extension detection expression used to select the MP3 audio element plus the matching MP4 karaoke video element.
+- The prior expression had an extra escape and could incorrectly treat the MP3 as a video source, causing playback failure and a missing karaoke display.
+- The MP4 karaoke video is synchronized against the MP3 audio clock, including recovery if the browser pauses the video element.
+- The Node server now permits the bundled WAV menu soundtrack route.
+
+KARAOKE
+- Restored the original MP4 karaoke videos as the visible source in the gameplay lyrics rail.
+- Increased video visibility; lyric extraction remains layered above the source video when readable.
+- All 11 bundled MP3/MP4 pairs were checked with ffprobe; duration and video/audio streams are present.
+- Sample-frame OCR was checked across all 11 videos; the Pasko clip may need additional visual QA because text recognition was less consistent on sampled frames.
+
+WORLD SELECTION
+- Map picker now shows one large featured scenic world card rather than three crowded side-by-side cards.
+- Previous/next side cards are hidden; keyboard Left/Right navigation remains supported.
+- Character and song selection layouts were left unchanged.
+
+VALIDATION
+- 62 automated tests passed.
+- Standalone HTML rebuilt.
+- Local Node server smoke-tested with HTTP byte-range requests for HTML, MP3, MP4, and WAV.
+- Browser/device visual QA is still required on the actual presentation computer.

@@ -59,6 +59,7 @@ export function centsError(actual,target,octave=true){
 }
 export function scoreNotes(stats){return Math.round(100*stats.reduce((sum,s)=>sum+(s.total?s.points/s.total:0),0)/Math.max(1,stats.length));}
 
+const bundledMediaIds = new Set(['silent','twelve','jingle','wish','joy','feliz','pasko','bahay','all-i-want','star','sana']);
 export const songCatalog = [
   {
     "id": "silent",
@@ -273,7 +274,7 @@ export const songCatalog = [
   ,{"id":"all-i-want","title":"All I Want for Christmas Is You","difficulty":"Hard","language":"English","artist":"Mariah Carey"},
   {"id":"star","title":"Star ng Pasko","difficulty":"Hard","language":"Filipino","artist":"ABS-CBN"},
   {"id":"sana","title":"Sana Ngayong Pasko","difficulty":"Medium","language":"Filipino","artist":"Ariel Rivera"}
-].map(entry=>{
+].filter(entry=>bundledMediaIds.has(entry.id)).map(entry=>{
  const built=songs.find(s=>s.id===entry.id);
  return {...entry,...(built||{}),ready:!!built,source:built?'demo':'pending'};
 });

@@ -1,0 +1,10 @@
+Carol Quest v5.9.7 — Song preselect and forgiving pitch scoring
+
+- Rebuilt the selected song card's internal layout so its logo and title are centered together as one compact vertical group.
+- Preserved SVG proportions and removed the oversized flexible gap between artwork and song title.
+- Expanded in-game pitch acceptance to 160–180 cents around the chart note. This is deliberately forgiving for ordinary pitch drift.
+- Practice input now uses the same broad ±170-cent visual "IN TUNE" indication.
+- Existing life-loss gate remains strict: sustained severe detuning (at least 220 cents) or sustained no-voice evidence is required; brief errors, uncertainty, and microphone dropouts are not enough.
+- Windows launcher remains PowerShell-based and does not require Node.js.
+
+Automated tests are included. A real Windows/browser visual and microphone test is still required on the target PC.

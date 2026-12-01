@@ -1,0 +1,6 @@
+Carol Quest v5.10.1
+
+All 11 bundled songs audited: MP3/MP4/chart durations, all 22 audio streams fully decoded with no errors.
+All tracks now finish only when the audio element actually ends at its reported media duration.
+Early ended events get bounded recovery; if recovery fails, game returns to Get Ready with a clear error instead of falsely completing.
+Retains v5.10.0 simplified Get Ready design.

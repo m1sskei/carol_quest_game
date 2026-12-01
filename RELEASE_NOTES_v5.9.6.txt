@@ -1,0 +1,9 @@
+CAROL QUEST v5.9.6 — Pitch fairness, honest karaoke fallback, song picker alignment
+
+- Pitch judging now calibrates a stable singer-wide key offset from the opening phrase, so singing consistently in another key is not treated as continuously sharp or flat.
+- Base scoring tolerance is widened to a more forgiving 100 cents (capped at 135 cents), while the existing sustained severe-detuning and silence penalties remain.
+- If the karaoke video frame does not contain extractable highlighted lyric glyphs, the game no longer substitutes unhighlighted timed text. It leaves the lyric rail blank rather than showing misleading lyrics.
+- Song picker retains left/right adjacent song navigation while centering the selected logo and title on the same axis.
+- Automated regression tests added for pitch tolerance, no unhighlighted lyric fallback, and song picker alignment.
+
+Limit: this build calibrates a consistent singer key offset; it does not yet create new syllable-level lyric timing where the supplied karaoke video has no usable highlight frames. Visual QA on a physical Windows PC/browser is still required.

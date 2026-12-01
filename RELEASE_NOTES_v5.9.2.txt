@@ -1,0 +1,33 @@
+CAROL QUEST v5.9.2 — CHARACTER CENTERING, SONG CATALOG & KARAOKE RESTORE
+
+CHARACTER PRE-SELECTION
+- The selected character remains in the center carousel slot.
+- Character artwork is centered in the active card.
+- Character name is centered below the artwork.
+- Character-specific voice line is centered below the name.
+- Map selection styling is unchanged from v5.9.1.
+- Song selection styling is unchanged.
+
+SONG CATALOG
+- The source archive contains complete MP3 + MP4 pairs for 11 songs.
+- The picker now lists those 11 songs only, rather than showing 22 catalog entries without bundled audio/video files.
+- Verified IDs: silent, twelve, jingle, wish, joy, feliz, pasko, bahay, all-i-want, star, sana.
+- Every listed song has its matching MP3 and MP4.
+
+KARAOKE PANEL
+- Restored the original karaoke MP4 inside the bottom lyrics rail.
+- Anchored the video to the rail itself (position: relative), preventing it from being positioned outside the bottom panel.
+- Uses a centered crop so the embedded lyric captions remain legible in the wide bottom strip.
+- Keeps the extracted lyric glyph canvas layered above the source video when extraction succeeds.
+- The source MP4 remains visible as the fallback when glyph extraction cannot read a frame.
+- If MP3 playback fails, the game retries with the matching MP4 as a combined audio + video source instead of dropping the karaoke video.
+
+LAUNCHER
+- Rebuilt CAROL_QUEST_PLAY.html from current source.
+- Windows .bat, Node server and Python server all use build tag: 5.9.2-20261201-1606
+- Extract this ZIP into a NEW folder and launch START_CAROL_QUEST.bat from that folder. Do not use old shortcuts or old extracted folders.
+
+VALIDATION
+- 66 automated tests passed.
+- Standalone HTML rebuilt successfully.
+- The actual browser visual test could not be completed in this environment; please check on the presentation PC.

@@ -1,0 +1,10 @@
+CAROL QUEST v5.2 — ATELIER EDITION
+
+- Removed the repeated global CAROL / QUEST header; the title stays on the main menu.
+- Replaced the heavy arcade/Impact button typography with a calmer, consistent UI type system.
+- Simplified main menu and selection-screen wording.
+- Replaced blocky pixel character icons with original, detailed vector mascot illustrations.
+- Refined map color palettes and expanded map thumbnail presentation.
+- Standardized button shapes, spacing, borders, and selection states.
+- Preserved the 11 karaoke videos, soundtrack, songs, charts, game logic, and byte-range video support.
+- Kept one visible launcher: START_CAROL_QUEST.bat.

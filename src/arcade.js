@@ -118,3 +118,14 @@ export function rankEntries(entries){return [...entries].sort((a,b)=>Number(b.co
 export function saveEntry(entries,entry){
  return [entry,...entries.filter(x=>x.id!==entry.id)].sort((a,b)=>b.date-a.date).slice(0,500);
 }
+
+// Presentation only: conservative source-video instrumental spans, never the
+// complementary restWindows() used for pitch/obstacle safety.
+export function instrumentalCueAt(song,t){
+ if(t<0)return null;
+ const authored=(song.explicitInstrumentals||[]).filter(r=>Number.isFinite(r.start)&&Number.isFinite(r.end));
+ const spans=[...protectedRests(song),...authored];
+ const r=spans.find(r=>t>=r.start&&t<r.end&&(r.end-r.start>=3||r.explicit===true));
+ if(!r)return null;
+ return {...r,label:r.start<=.05?'Intro':r.end>=song.duration-.05?'Outro':'Instrumental break'};
+}

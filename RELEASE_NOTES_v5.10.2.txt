@@ -1,0 +1,1 @@
+Intro microphone leakage and temporary input loss no longer abort gameplay. Zero hearts no longer ends karaoke. MP3 fallback switches the existing media element to MP4 and resumes at the previous playhead. 88 automated tests passed; Windows browser playback not tested.

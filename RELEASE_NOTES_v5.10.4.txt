@@ -1,0 +1,1 @@
+Zero hearts ends gameplay. Hidden source video is decoded into transparent lyric glyphs with original per-pixel highlight. Extraction is heuristic; neutral fallback where available. No human-verified syllable timing or Windows visual QA. All 11 use shared renderer.

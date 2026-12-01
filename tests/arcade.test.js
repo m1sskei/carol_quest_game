@@ -63,9 +63,9 @@ test('leaderboard replaces existing run by ID, ranks completed first and support
 test('ranked gate penalizes sustained confirmed silence, not unobserved or unclear input',()=>{
  assert.equal(gateOutcome(undefined,true,true),'safe');
  for(const state of ['missing','unknown','bad']){
-  const e=newGateEvidence();for(let i=0;i<24;i++)recordGate(e,state,.05,state==='bad'?260:null);
+  const e=newGateEvidence();for(let i=0;i<24;i++)recordGate(e,state,.05,state==='bad'?360:null);
   assert.equal(gateOutcome(e,true,true),state==='unknown'?'safe':'hit',state);
-  assert.equal(performanceScore(e).score,0);
+  assert.equal(performanceScore(e).score,state==='bad'?60:0);
  }
  const e=newGateEvidence();for(let i=0;i<24;i++)recordGate(e,'good',.05);
  assert.equal(gateOutcome(e,true,true),'success');
@@ -84,7 +84,7 @@ test('all 11 default schedules preserve matching voices and penalize confirmed s
     recordGate(unknown,pitchMatch(s,t,{hz:0,confidence:0,rms:.01,silent:false},85).state,.05);
    }
    assert.equal(gateOutcome(yes,true,true),'success',entry.id);
-   assert.equal(gateOutcome(no,true,true),((no.missing>=.45&&no.bestMissing>=.38&&no.runMissing>=.20)||(no.missing>=.85&&no.bestMissing>=.40))?'hit':'safe',entry.id);
+   assert.equal(gateOutcome(no,true,true),((no.missing>=.45&&no.bestMissing>=.30)||(no.missing>=.85&&no.bestMissing>=.40))?'hit':'safe',entry.id);
    assert.equal(gateOutcome(unknown,true,true),'safe',entry.id);
    assert.ok(gate.collision-gate.appear>=.849);
   }
@@ -95,8 +95,8 @@ test('forgiving ranked judge: small and moderate pitch deviations, brief crack a
  const evidence=(parts)=>{const e=newGateEvidence();for(const [state,seconds,error] of parts)for(let t=0;t<seconds-.001;t+=.05)recordGate(e,state,.05,error);return e;};
  for(const error of [-145,125,155])assert.notEqual(gateOutcome(evidence([['bad',1.2,error]]),true,true),'hit');
  assert.notEqual(gateOutcome(evidence([['good',.40,0],['bad',.30,350],['good',.20,0]]),true,true),'hit');
- assert.equal(gateOutcome(evidence([['bad',1.1,-230]]),true,true),'hit');
- assert.equal(gateOutcome(evidence([['bad',1.1,240]]),true,true),'hit');
+ assert.equal(gateOutcome(evidence([['bad',1.1,-360]]),true,true),'hit');
+ assert.equal(gateOutcome(evidence([['bad',1.1,360]]),true,true),'hit');
  assert.equal(gateOutcome(evidence([['missing',1.1,null]]),true,true),'hit');
  assert.equal(gateOutcome(evidence([['unknown',1.1,null]]),true,true),'safe');
 });

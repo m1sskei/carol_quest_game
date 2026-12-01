@@ -10,13 +10,13 @@ export const questMaps=[
  {id:'forest',name:'Enchanted Pine Forest',title:'Woodland trail · Golden starlight',obstacles:['Fallen log','Pinecone','Wooden sign','Forest gift']}
 ];
 const mapPal={
- snow:['#172d50','#82b7d7','#e5f3ff','#829eae','#4b7086'],
- workshop:['#30283c','#ae7355','#9a6a4c','#604350','#3e2e3d'],
- candy:['#4f3862','#ecb1bd','#f9ddd5','#d48da4','#9f648b'],
- city:['#131e38','#45607d','#6a7183','#333e55','#252f40'],
- plaza:['#302d50','#d5a07d','#a48b73','#776456','#554556'],
- coast:['#142f46','#d2a47d','#ddba81','#96856c','#396c7d'],
- forest:['#132e36','#6c8e86','#6d836a','#3f5f54','#28483f']
+ snow:['#152b55','#77b5df','#f0f7ff','#8ba9c7','#3d5d8d'],
+ workshop:['#251e43','#9b5c76','#e0b978','#72506b','#3c3154'],
+ candy:['#3e285c','#c46b91','#ffe0d5','#d98ca8','#704477'],
+ city:['#111d3c','#4b6294','#e8c68a','#526487','#283958'],
+ plaza:['#202852','#bd827d','#f5d5a2','#96758a','#51456c'],
+ coast:['#0c3451','#5797aa','#f0c99a','#668c99','#2a6072'],
+ forest:['#10333b','#638e83','#c5c18e','#5b805f','#294f4c']
 };
 const starShape=(x,y,r)=>Array.from({length:10},(_,i)=>{let a=i*Math.PI/5-Math.PI/2,rr=i%2?r*.42:r;return `${x+Math.cos(a)*rr},${y+Math.sin(a)*rr}`}).join(' ');
 function mapTree(x,y,s=1){return `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-5" y="-12" width="10" height="16" fill="#835339"/><path d="M0 -101L-29 -51H-18L-38 -23H-23L-45 0H45L23 -23H38L18 -51H29Z" fill="#356b5b" stroke="#264d49" stroke-width="2"/><path d="M0 -101L-29 -51H-18L0 -63L18 -51H29Z M-18 -51L-38 -23L0 -31L38 -23L18 -51L0 -42Z" fill="#e0eef3"/><polygon points="${starShape(0,-101,8)}" fill="#ffd36f"/>${[-20,18,-8,25,0].map((v,i)=>`<circle cx="${v}" cy="${-12-i*12}" r="3" fill="${['#ffce62','#ef6f6e','#91deae'][i%3]}"/>`).join('')}</g>`;}
@@ -27,7 +27,14 @@ function mapHouse(x,y,w,h,kind,i){
 }
 function mapScene(id,layer='all'){
  const [top,bottom,ground,mid,far]=mapPal[id]||mapPal.snow;
- let sky=`<defs><linearGradient id="sceneSky" x2="0" y2="1"><stop stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient></defs><rect width="960" height="370" fill="url(#sceneSky)"/><circle cx="740" cy="68" r="31" fill="#ffedc1"/>${Array.from({length:47},(_,i)=>`<circle cx="${(i*137+37)%960}" cy="${(i*79+11)%143}" r="${i%7===0?1.8:.8}" fill="#fff5da" opacity=".7"/>`).join('')}`;
+ let sky=`<defs>
+ <linearGradient id="sceneSky" x2="0" y2="1"><stop stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient>
+ <radialGradient id="sceneMoonGlow"><stop stop-color="#fff0c8" stop-opacity=".42"/><stop offset=".42" stop-color="#f6dca8" stop-opacity=".12"/><stop offset="1" stop-color="#f6dca8" stop-opacity="0"/></radialGradient>
+ <linearGradient id="sceneHaze" x2="0" y2="1"><stop stop-color="#fff2d4" stop-opacity="0"/><stop offset="1" stop-color="#fff2d4" stop-opacity=".12"/></linearGradient>
+ </defs><rect width="960" height="370" fill="url(#sceneSky)"/>
+ <circle cx="740" cy="68" r="70" fill="url(#sceneMoonGlow)"/><circle cx="740" cy="68" r="29" fill="#ffedc1"/>
+ <path d="M0 154Q180 126 360 154T720 154T1080 154V240H0Z" fill="url(#sceneHaze)"/>
+ ${Array.from({length:47},(_,i)=>`<circle cx="${(i*137+37)%960}" cy="${(i*79+11)%143}" r="${i%7===0?1.8:.8}" fill="#fff5da" opacity="${i%5===0?.88:.58}"/>`).join('')}`;
  let distant=id==='city'?Array.from({length:12},(_,i)=>{let h=68+(i*37)%132;return `<rect x="${i*80}" y="${275-h}" width="72" height="${h}" fill="${i%2?far:mid}"/>${Array.from({length:8},(_,j)=>`<rect x="${i*80+12+(j%3)*17}" y="${275-h+14+Math.floor(j/3)*20}" width="7" height="10" fill="${j%3?'#e9c080':'#61778b'}"/>`).join('')}`}).join(''):`<path d="M0 249L100 130 205 232 309 105 440 242 567 139 675 231 802 119 960 249V290H0Z" fill="${far}"/><path d="M0 249L100 130 155 195 100 175 55 198Z M205 232L309 105 380 187 311 155 259 184Z M675 231L802 119 867 187 807 158 757 182Z" fill="${id==='snow'?'#c8e0ef':id==='candy'?'#f6d0df':'#d1a8a1'}" opacity=".7"/>`;
  if(id==='coast')distant=`<rect y="145" width="960" height="144" fill="#507b89"/><path d="M0 175Q120 158 240 175T480 175T720 175T960 175M0 212Q120 195 240 212T480 212T720 212T960 212" fill="none" stroke="#d9b99a" stroke-width="3" opacity=".6"/>`;
  if(id==='forest')distant=Array.from({length:18},(_,i)=>`<path d="M${i*57-30} 275l30 -${110+i*13%84} 30 ${110+i*13%84}Z" fill="${i%2?far:mid}" opacity=".8"/>`).join('');
@@ -44,7 +51,12 @@ function mapScene(id,layer='all'){
   for(let i=0;i<6;i++){let x=i*160+10;town+=mapHouse(x,282,118,95+(i*17)%30,id,i);if(id==='snow'||id==='workshop')town+=mapTree(x+137,282,.72);}
   if(id==='candy')town+=Array.from({length:6},(_,i)=>`<g transform="translate(${i*160+146} 278)"><path d="M0 0V-63Q0 -82 -15 -82Q-30 -82 -30 -65" fill="none" stroke="#fff7eb" stroke-width="10"/><path d="M0 0V-63Q0 -82 -15 -82Q-30 -82 -30 -65" fill="none" stroke="#ce5672" stroke-width="10" stroke-dasharray="10 10"/></g>`).join('');
  }
- const lane=`<rect y="282" width="960" height="88" fill="${ground}"/><rect y="282" width="960" height="8" fill="${mid}"/><path d="M0 340H960" stroke="${mid}" stroke-width="2" stroke-dasharray="38 25"/>`;
+ const lane=`<defs><linearGradient id="sceneGround" x2="0" y2="1"><stop stop-color="${ground}"/><stop offset="1" stop-color="${bottom}" stop-opacity=".72"/></linearGradient></defs>
+ <rect y="282" width="960" height="88" fill="url(#sceneGround)"/>
+ <rect y="282" width="960" height="8" fill="${mid}"/>
+ <path d="M0 296Q240 289 480 296T960 296" fill="none" stroke="#fff2d4" stroke-opacity=".16" stroke-width="2"/>
+ <path d="M0 340H960" stroke="${mid}" stroke-opacity=".72" stroke-width="2" stroke-dasharray="38 25"/>
+ <path d="M0 367H960" stroke="#101a2a" stroke-opacity=".18" stroke-width="5"/>`;
  const lights=Array.from({length:4},(_,j)=>`<path d="M${j*240} 88Q${j*240+120} 135 ${j*240+240} 88" fill="none" stroke="#403e44" stroke-width="2"/>${Array.from({length:10},(_,i)=>{let x=i*24+12;return `<circle cx="${j*240+x}" cy="${88+94*(x/240)*(1-x/240)}" r="4" fill="${['#f8d477','#f08a84','#8ad7b0'][i%3]}"/>`}).join('')}`).join('');
  const parts=layer==='sky'?sky:layer==='far'?distant:layer==='town'?town:sky+distant+town+lane+lights;
  return `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="370" viewBox="0 0 960 370" class="map-landscape" preserveAspectRatio="xMidYMid slice">${parts}</svg>`;

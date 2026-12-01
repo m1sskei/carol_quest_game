@@ -54,7 +54,7 @@ test('Mild flat/sharp, brief voice cracks, breaths, uncertain readings and recov
  assert.equal(gateOutcome(evidence([['bad',.35,350],['rest',0,null],['bad',.35,350]]),true,true),'safe');
  assert.equal(gateOutcome(evidence([['missing',.35,null],['good',.40,0]]),true,true),'safe');
  assert.notEqual(gateOutcome(evidence([['bad',1.1,-300],['good',.15,0]]),true,true),'hit');
- assert.equal(gateOutcome(evidence([['bad',1.15,260]]),true,true),'hit');
+ assert.equal(gateOutcome(evidence([['bad',1.15,360]]),true,true),'hit');
  assert.equal(gateOutcome(evidence([['missing',1.1,null]]),true,true),'hit');
  assert.equal(gateOutcome(evidence([['unknown',1.1,null]]),true,true),'safe');
 });

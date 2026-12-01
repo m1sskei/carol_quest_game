@@ -1,7 +1,7 @@
 import {readFile,writeFile} from 'node:fs/promises';
 const root=new URL('./',import.meta.url);
 const get=name=>readFile(new URL(name,root),'utf8');
-let html=await get('index.html');
+let html=await get('src/shell.html');
 const css=await get('src/style.css');
 const files=['songs','charts','highlight','arcade','lyrics','pitch','audio','maps','art','game'];
 let js='';

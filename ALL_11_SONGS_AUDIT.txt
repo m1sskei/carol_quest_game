@@ -1,0 +1,20 @@
+CAROL QUEST — ALL 11 SONG MEDIA AUDIT (v5.10.1)
+
+Durations measured from bundled media containers with ffprobe.
+The audio element now controls game completion for every song.
+This verifies durations and container metadata, not that the source recordings contain every intended verse.
+
+Song | MP3 seconds | MP4 seconds | Chart seconds | Max media/chart difference
+silent | 229.669 | 229.669 | 229.669 | 0.000s
+twelve | 270.759 | 270.768 | 270.768 | 0.009s
+jingle | 118.622 | 118.584 | 118.584 | 0.038s
+wish | 125.283 | 125.295 | 125.295 | 0.012s
+joy | 124.186 | 124.157 | 124.157 | 0.029s
+feliz | 205.440 | 205.473 | 205.473 | 0.033s
+all-i-want | 271.203 | 271.163 | 271.163 | 0.040s
+star | 329.378 | 329.259 | 329.259 | 0.119s
+sana | 239.280 | 239.282 | 239.282 | 0.002s
+pasko | 124.996 | 124.947 | 124.947 | 0.049s
+bahay | 95.425 | 95.388 | 95.388 | 0.037s
+
+All 22 audio streams (11 MP3 + 11 MP4) fully decoded via FFmpeg with zero errors.

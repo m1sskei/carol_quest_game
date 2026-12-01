@@ -1,0 +1,17 @@
+Carol Quest v5.9.4 — Windows No-Node Launcher Fix
+Build: 5.9.4-20261201-1632
+
+Critical fix
+- The Windows launcher no longer requires Node.js or Python.
+- START_CAROL_QUEST.bat starts start-local.ps1 using the Windows PowerShell already included with supported Windows installations.
+- The PowerShell server serves the standalone game and supports byte-range requests for MP3/MP4 playback.
+- A cancelled browser/media request is handled per-request and will not stop the local server.
+- The launcher opens the game automatically and uses port 8844.
+
+How to run
+1. Extract the ZIP completely into a normal folder.
+2. Double-click START_CAROL_QUEST.bat.
+3. Keep the black PowerShell window open while playing.
+4. To stop the server, press Ctrl+C in that window.
+
+No Node.js installation is required.

@@ -1,0 +1,14 @@
+Carol Quest v5.9.3 — Launcher, Song Preview & UI Fix
+Build: 5.9.3-20261201-1625
+
+Fixes
+- Replaced the oversized encoded PowerShell launcher with a short Windows .bat launcher that starts the bundled Node server directly. This prevents the command-line truncation that could leave the word “Karaoke” to be interpreted as a Windows command.
+- Standardized the local server on port 8844 and added graceful handling when a browser closes or disconnects during a media response.
+- Song previews now try the paired MP3 first and retry the matching MP4 audio track if the MP3 preview fails.
+- Refined song selection, Settings and Leaderboard sizing and typography for a more consistent, readable arcade interface. Map selection styles are not changed.
+- Kept all 11 bundled songs that have both MP3 and MP4 assets.
+
+Verification
+- Automated test suite: 66/66 passing.
+- Local HTTP checks: standalone game, source modules, and all 22 song media files responded successfully (25 checks total).
+- Browser visual QA on the user's presentation PC is not possible from this environment. 

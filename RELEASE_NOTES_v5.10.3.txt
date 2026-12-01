@@ -1,0 +1,1 @@
+Original karaoke video restored; deck position transitions; confirmed silence and sustained severe detuning penalized; intro reset fix retained. Tests simulate behavior; Windows microphone and visual playback not verified.

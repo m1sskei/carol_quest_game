@@ -1,0 +1,14 @@
+CAROL QUEST v5.9.9 — Arcade Feel, Pitch Scoring, Media Recovery
+
+- Expanded the main menu into a full-screen arcade title screen with larger, readable, embossed arcade buttons.
+- Reduced carousel height to reserve room for bottom actions; side cards use intrinsic SVG sizing and enter with a rotating deck transition.
+- Reworked Get Ready into a game-show/arcade marquee with larger mode selectors and fewer nested panels.
+- Removed the scrolling pitch-note guide lane; the Christmas bulb rail remains as the primary in-tune/off-key/listening indicator.
+- Increased score display prominence.
+- Expanded pitch matching tolerance to 360 cents and awarded partial credit for sung near-match frames; silence and severe detuning remain penalized.
+- Added recovery for unexpected media pauses and up to four early-ended media recovery attempts during playback.
+- Preserved song-time-based obstacle scheduling and rest protection.
+
+Validation:
+- Node automated tests are run at packaging time.
+- Media duration metadata was checked for all 11 MP3/MP4 pairs; metadata alone cannot prove full playback or visual rendering on the user's Windows device.

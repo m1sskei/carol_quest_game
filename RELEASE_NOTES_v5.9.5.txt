@@ -1,0 +1,10 @@
+Carol Quest v5.9.5 — Karaoke Lyrics & Song Selector Polish
+Build: 5.9.5-20261201-1640
+
+- The karaoke source video is now hidden from the gameplay panel. It continues playing in the background only as a frame source for lyric extraction.
+- The bottom karaoke rail displays isolated lyric glyphs on a transparent canvas, retaining the source recording's highlighted/bright syllable coloring and removing the video scenery/background.
+- Timed text remains a fallback when the video frame or lyric extraction is unavailable.
+- The song picker now centers the song logo and song title on one vertical axis, matching the Carolers selection layout.
+- Existing map picker and song media assets are preserved.
+
+Verification: 69 automated tests passed. Actual PC/browser visual verification remains user-side.

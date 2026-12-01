@@ -1,0 +1,1 @@
+Fix worker newline syntax; keep source video decodable offscreen. Relax dim lyric color thresholds and remove destructive connected component filtering. Center End Quest and confirm. Expand karaoke card. No fallback text. Sampled 88 source frames across 11 recordings; full playback not verified. Animated backgrounds may retain specks.

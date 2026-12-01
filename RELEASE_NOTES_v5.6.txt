@@ -1,0 +1,8 @@
+Carol Quest v5.6 — World & Selection Polish
+
+- Map selection now previews the actual selected world artwork rather than the default Filipino village.
+- Gameplay now renders each selected alternate world as a distinct environment; Paskong Pinoy remains the default Filipino barangay world.
+- The selected map continues into the gameplay session and controls its scenery and obstacle set.
+- Selection cards are more compact, with clearer labels, more restrained artwork sizing, improved spacing and responsive sizing.
+- Menu soundtrack playback is slightly faster for a more upbeat feel.
+- Rebuilt the standalone HTML from the updated source.

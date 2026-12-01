@@ -6,7 +6,7 @@ export function detectPitch(input, sampleRate){
  let mean=0;
  for(let i=0;i<n;i++){let s=0;for(let j=0;j<stride;j++)s+=input[i*stride+j];data[i]=s/stride;mean+=data[i];}
  mean/=n;let power=0;for(let i=0;i<n;i++){data[i]-=mean;power+=data[i]*data[i];}
- if(Math.sqrt(power/n)<.0015)return {hz:0,confidence:0};
+ if(Math.sqrt(power/n)<.0008)return {hz:0,confidence:0};
  const min=Math.max(2,Math.floor(rate/1000)), max=Math.min(Math.floor(rate/65),Math.floor(n/2)-2);
  if(max<=min)return {hz:0,confidence:0};
  const diff=new Float32Array(max+2);let sum=0,chosen=0,best=1,bestLag=0;
@@ -28,7 +28,7 @@ export function removePlaybackEcho(input, reference, rate) {
  const n=input.length,stride=8,end=reference.length-n,first=Math.max(0,end-Math.round(rate*.32));
  const signal=Float32Array.from(input);const count=Math.ceil(n/stride);
  const energy=v=>{let p=0;for(let i=0;i<n;i++)p+=v[i]*v[i];return Math.sqrt(p/n);};
- const original=energy(signal);if(original<.0015)return {signal,echo:false,correlation:0};
+ const original=energy(signal);if(original<.0008)return {signal,echo:false,correlation:0};
  let peak=0;const taps=[];
  // Repeated least-squares subtraction handles several delayed reflections.
  for(let pass=0;pass<5;pass++){
@@ -73,17 +73,17 @@ export function analyzeMic(input,reference,rate){
  const cleaned=removePlaybackEcho(input,reference,rate);
  let power=0;for(const v of cleaned.signal)power+=v*v;
  const rms=Math.sqrt(power/cleaned.signal.length);
- if(cleaned.echo||rms<.0015)return {hz:0,confidence:0,rms,echo:cleaned.echo,silent:true};
+ if(cleaned.echo||rms<.0008)return {hz:0,confidence:0,rms,echo:cleaned.echo,silent:true};
  const pitch=detectPitch(cleaned.signal,rate);
  // No periodic voice is not a matching note. A residual correlated with the backing track is not a singer.
- return {...pitch,rms,echo:false,silent:!pitch.hz&&rms<.004,correlation:cleaned.correlation??0};
+ return {...pitch,rms,echo:false,silent:!pitch.hz&&rms<.0025,correlation:cleaned.correlation??0};
 }
 export class BrowserMic{
  constructor(){this.stream=null;this.analyser=null;this.device='';}
  async connect(ctx,device=''){
    this.stop();
    if(!navigator.mediaDevices?.getUserMedia)throw Error('Microphone needs localhost or HTTPS.');
-   this.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:false,...(device?{deviceId:{exact:device}}:{})}});
+   this.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,...(device?{deviceId:{exact:device}}:{})}});
    const track=this.stream.getAudioTracks()[0];
     if(/stereo mix|what u hear|wave out mix|loopback|monitor of/i.test(track?.label||'')){this.stop();throw Error('Select a real microphone, not system audio / Stereo Mix.');}
     this.device=device;this.label=track?.label||'Microphone';this.echoCancellation=track?.getSettings?.().echoCancellation;
@@ -146,7 +146,7 @@ export function pitchMatch(song,t,reading,tolerance,octave=true,window=.13){
  if(!Number.isFinite(reading.hz)||reading.hz<=0){
   return {state:reading.silent===false||reading.rms>=.0015?'unknown':'missing',note:primary,error:null};
  }
- if(reading.confidence<.62)return {state:'unknown',note:primary,error:null};
+ if(reading.confidence<.48)return {state:'unknown',note:primary,error:null};
  const error=n=>{let e=1200*Math.log2(reading.hz/n.freq);return octave?((e+600)%1200+1200)%1200-600:e;};
  const active=song.activity?.find(r=>t>=r.start&&t<r.end);
  const candidates=[primary,...song.notes.filter(n=>n!==primary&&n.start<t+window&&n.end>t-window&&
@@ -169,12 +169,12 @@ export function gateOutcome(e,provisional=false,requireVoice=false){
   if(e.runGood>=.12||e.bestGood>=.22||e.good/Math.max(voiced,.001)>=.28)return 'safe';
   // Only a sustained, confidently silent phrase or major sustained detuning
   // can take a life. Uncertain frames break the continuous-error run.
-  if(e.missing>=.45&&e.bestMissing>=.38&&e.missing/total>=.78&&e.runMissing>=.20)return 'hit';
+  if(e.missing>=.45&&e.bestMissing>=.30&&e.missing/total>=.78)return 'hit';
   // A completely silent challenge can contain brief chart gaps; do not reward
   // it just because the final sample was a protected breath.
   if(e.missing>=.85&&e.bestMissing>=.40&&e.missing/total>=.95&&voiced<=.05)return 'hit';
   const severe=e.severe||0,longest=e.bestSevere||0;
-  if(voiced>=.75&&severe>=.78&&longest>=.70&&e.runSevere>=.32&&
+  if(voiced>=.65&&severe>=.65&&longest>=.40&&
      severe/Math.max(voiced,.001)>=.78&&severe/total>=.65)return 'hit';
   return 'safe';
  }
@@ -202,7 +202,8 @@ export function recordGate(e,state,dt,error=null){
   e.runGood=e.runBad=e.runMissing=e.runSevere=0;return e;
  }
  e[state]+=dt;
- const severe=state==='bad'&&Number.isFinite(error)&&Math.abs(error)>=220;
+ if(state==='bad'&&Number.isFinite(error)&&Math.abs(error)<=480)e.nearBad=(e.nearBad||0)+dt;
+ const severe=state==='bad'&&Number.isFinite(error)&&Math.abs(error)>=340;
  e.severe=(e.severe||0)+(severe?dt:0);
  e.runSevere=severe?(e.runSevere||0)+dt:0;
  e.bestSevere=Math.max(e.bestSevere||0,e.runSevere);
@@ -218,5 +219,9 @@ export function performanceScore(e){
  const pct=(n,d)=>d>0?Math.round(Math.min(1,n/d)*100):0;
  // Unknown readings are not automatically counted as wrong notes.
  // Silence is included in the denominator; low certainty runs are not ranked.
- return {score:pct(e.good,known),accuracy:pct(e.good,voiced),participation:pct(voiced,total),certainty:pct(known,total),seconds:total};
+ // A sung near-match earns partial credit; only a genuinely far-off note
+ // or sustained silence should keep the score low. Unknown mic frames remain neutral.
+ const nearCredit=Math.min(e.bad,e.nearBad||0)*0.60;
+ const earned=e.good+nearCredit;
+ return {score:pct(earned,known),accuracy:pct(earned,voiced),participation:pct(voiced,total),certainty:pct(known,total),seconds:total};
 }

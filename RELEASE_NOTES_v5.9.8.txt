@@ -1,0 +1,11 @@
+Carol Quest v5.9.8 — Arcade UI, pitch guide scoring, playback safeguards
+
+- Side song-preview SVGs are constrained by aspect ratio and never stretched; selected center card is unchanged.
+- Leaderboard restyled as an arcade score table with horizontal separators, strong rank/score emphasis, and no enclosing dashboard card.
+- Get Ready screen uses one type family, simplified mode selector, and removes nested box treatment around microphone calibration.
+- Pitch scoring compares the raw microphone pitch to the exact same target note used by the on-screen pitch guide. Removed automatic singer-key offset correction that could shift scoring away from the visible guide.
+- Broadened accepted pitch range to +/-250 cents; life-loss severe-detune threshold raised to 340 cents. Lowered mic RMS/confidence gates to avoid discarding quieter but voiced singing; enabled microphone auto gain.
+- Playback no longer finishes solely because the media element reports ended early; the engine attempts one recovery when an early end is reported.
+- Verified bundled MP3/MP4 duration metadata with ffprobe; every pair is within 0.15 seconds. This is metadata verification, not full listening QA.
+
+Automated tests are run separately; visual browser QA on the target Windows PC is not claimed.
