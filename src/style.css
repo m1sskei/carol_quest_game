@@ -3536,3 +3536,77 @@ body[data-screen=game] #lyricCanvas:not([hidden]){display:block!important;positi
 .quest-exit .exit-warning{color:#ffbd9f;font-weight:800}
 .exit-actions{display:flex;justify-content:center;gap:12px;margin-top:20px}
 .exit-actions button{flex:1;min-height:48px}
+
+/* ==========================================================================
+   v5.11.0 polish layer — loaded last on purpose. Keep future visual fixes in
+   this block instead of appending new overrides further down the file.
+   ========================================================================== */
+
+/* Song screen: loading / error messages are visible instead of failing silently. */
+.track-message{margin:0;min-height:1.3em;text-align:center;font-size:clamp(13px,1.7vh,16px);font-weight:800;color:#ffe2a0;letter-spacing:.02em}
+.track-message:empty{visibility:hidden}
+
+/* World select: live scene preview, side arrows and a page indicator. */
+.map-select .map-stage{position:relative;display:grid;min-height:0;height:100%;width:min(1040px,100%);margin:0 auto}
+.map-select .map-stage>.wheel{width:100%!important;height:100%;min-height:0}
+.map-select .map-stage .wheel-dots{display:none}
+.map-select .map-feature-art{position:relative!important}
+.map-select .map-live{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .25s ease}
+.map-select .map-live.ready{opacity:1}
+.map-arrow{position:absolute;top:calc(50% - 54px);transform:none;z-index:3;width:48px;height:64px;padding:0;
+ display:grid;place-items:center;border-radius:12px;border:2px solid #f2d28a;background:#10263cE6;color:#ffe3a0;
+ font-size:40px;line-height:1;font-weight:700;box-shadow:0 6px 16px #050d1d99;cursor:pointer;transition:transform .15s ease,background .15s ease}
+.map-arrow:hover,.map-arrow:focus-visible{background:#1f4a5a;transform:scale(1.06)}
+.map-prev{left:-14px}.map-next{right:-14px}
+.map-dots{display:flex;justify-content:center;gap:8px;min-height:10px}
+.map-dots i{width:9px;height:9px;border-radius:50%;background:#ffffff38;transition:background .2s,transform .2s}
+.map-dots i.on{background:#f2d28a;transform:scale(1.3);box-shadow:0 0 8px #f2d28a99}
+@media(max-width:700px){.map-prev{left:4px}.map-next{right:4px}.map-arrow{width:38px;height:52px;font-size:32px}}
+
+/* Gameplay karaoke: the MP4's dark backdrop dissolves into the rail so only the
+   lyrics glow. Works for both the MP4 fallback and the transparent WebM. */
+body[data-screen=game] #app{grid-template-rows:auto auto minmax(150px,1fr) minmax(120px,28vh) 4px auto!important}
+body[data-screen=game] #app>.karaoke-rail{
+ background:radial-gradient(90% 130% at 50% 50%,#183450 0%,#0e1d30 55%,#09131f 100%)!important;
+ border:1px solid #c5a46f99!important;border-radius:14px!important;
+ box-shadow:inset 0 0 0 1px #ffe3a014,inset 0 0 46px #000b,0 4px 0 #061626!important}
+body[data-screen=game] #karaokeVideo:not([hidden]){background:transparent!important;mix-blend-mode:screen;
+ filter:brightness(1.1) contrast(1.45) saturate(1.2)}
+body[data-screen=game] .karaoke-rail::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:4;border-radius:inherit;
+ background:linear-gradient(90deg,#09131f 0,transparent 14%,transparent 86%,#09131f 100%)}
+
+/* Results: festive backdrop, the caroler you played, and larger stats. */
+body[data-screen=result] main{display:grid;min-height:0}
+.result-screen{position:relative;display:grid;place-items:center;min-height:calc(100dvh - 90px);padding:clamp(10px,2vh,24px);overflow:hidden;border-radius:18px}
+.result-screen>.landscape,.result-screen>svg:first-child{position:absolute;inset:0;width:100%;height:100%;opacity:.55;filter:saturate(.9) blur(1px);pointer-events:none}
+.result-screen::before{content:"";position:absolute;inset:0;background:radial-gradient(70% 80% at 50% 45%,#0a1a2c55,#050d18e6);pointer-events:none}
+.result-screen>.result{position:relative;z-index:1;width:min(720px,100%)!important;max-width:none!important;
+ border:2px solid #e2bd6c!important;border-radius:22px!important;
+ background:linear-gradient(170deg,#173651f2,#0d2034f7)!important;
+ box-shadow:0 22px 60px #020812d9,inset 0 1px #fff3d455!important;padding:clamp(14px,2.6vh,28px) clamp(16px,3vw,34px)!important;gap:clamp(6px,1.1vh,12px)!important}
+.result-badge{position:relative;display:grid;place-items:center;height:clamp(78px,15vh,130px)}
+.result-badge .result-hero{width:clamp(78px,15vh,130px);height:clamp(78px,15vh,130px);border-radius:50%;
+ background:radial-gradient(circle at 50% 40%,#f6d27a40,#0d203400 70%);display:grid;place-items:center;animation:pop .55s ease-out}
+.result-badge .result-hero svg{width:100%;height:100%;filter:drop-shadow(0 8px 8px #050d1d99)}
+.result-badge .trophy{position:absolute;right:calc(50% - clamp(78px,15vh,130px)*.75);bottom:0;font-size:clamp(28px,5vh,44px)!important;line-height:1;filter:drop-shadow(0 3px 4px #000a)}
+body[data-screen=result] .result h2{font-size:clamp(32px,6vh,54px)!important;color:#ffe08b;text-shadow:0 4px #6c4438,0 0 20px #f3c76a55}
+body[data-screen=result] .result .stars{font-size:clamp(26px,4vh,36px)!important;letter-spacing:8px;text-shadow:0 0 12px #f3c76a88}
+body[data-screen=result] .result p{font-size:clamp(13px,1.8vh,16px)!important;color:#f3e6c6}
+body[data-screen=result] .result>small{font-size:clamp(11px,1.5vh,13px);letter-spacing:.18em;color:#a7e3c9}
+body[data-screen=result] .result-stats{gap:10px!important}
+body[data-screen=result] .result-stats>div{padding:12px 8px!important;border-radius:12px!important;border:1px solid #6f8ca066!important;background:#0a1d2fcc!important;font-size:clamp(11px,1.5vh,13px)!important;color:#c9d8de}
+body[data-screen=result] .result-stats b{font-size:clamp(22px,3.6vh,32px)!important;color:#fff1cf;line-height:1.1}
+body[data-screen=result] .result .row{gap:10px!important;flex-wrap:wrap;justify-content:center}
+body[data-screen=result] .result .row button{min-height:46px!important;font-size:clamp(14px,1.8vh,17px)!important;padding:10px 18px!important;border-radius:12px!important}
+.result-screen.celebrate>.result{animation:resultGlow 2.4s ease-in-out infinite alternate}
+@keyframes resultGlow{from{box-shadow:0 22px 60px #020812d9,0 0 0 0 #f6d27a00}to{box-shadow:0 22px 60px #020812d9,0 0 38px 2px #f6d27a44}}
+
+/* Title never runs off narrow screens. */
+@media(max-width:520px){
+ body[data-screen=home] .hero h1,body[data-screen=home] h1{font-size:clamp(44px,17vw,92px)!important;letter-spacing:0!important}
+}
+
+@media(prefers-reduced-motion:reduce){
+ .result-screen.celebrate>.result,.result-badge .result-hero{animation:none}
+ .map-arrow{transition:none}
+}

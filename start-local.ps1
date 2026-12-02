@@ -24,9 +24,9 @@ try {
   exit 1
 }
 
-$Url = "http://127.0.0.1:$Port/CAROL_QUEST_PLAY.html?build=5.9.9-20261201-0945"
+$Url = "http://127.0.0.1:$Port/CAROL_QUEST_PLAY.html?build=5.11.0-20261202"
 Write-Host ""
-Write-Host "Carol Quest v5.9.9-20261201-0945 is ready!" -ForegroundColor Green
+Write-Host "Carol Quest v5.11.0-20261202 is ready!" -ForegroundColor Green
 Write-Host $Url -ForegroundColor Cyan
 Write-Host "Panatilihing bukas ang window na ito habang naglalaro."
 Write-Host "Pindutin ang Ctrl+C para ihinto ang server."

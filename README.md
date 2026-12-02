@@ -1,4 +1,6 @@
-# Carol Quest v5.5 — Final Pinoy Arcade
+# Carol Quest v5.11.0 — Paskong Pinoy Arcade
+
+Latest changes: see `RELEASE_NOTES_v5.11.0.txt` (ESP32 menu navigation, visible song-load errors, karaoke panel without the grey box, live world previews, new results screen).
 
 ## Start on Windows
 1. Extract this ZIP into a new folder. Do not merge it with an older Carol Quest folder.

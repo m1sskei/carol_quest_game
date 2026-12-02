@@ -1,0 +1,20 @@
+Carol Quest v5.11.0 - Polish & bug-fix release
+
+Fixes
+- ESP32 controller: UP/DOWN now change the caroler, world and song (the controller has no LEFT/RIGHT buttons, so these screens could not be changed before).
+- On-screen wheel arrows (wheel-prev / wheel-next) now actually move the selection.
+- Song screen shows "Loading song..." and any load error instead of the Sing button silently doing nothing.
+- Song/character picks are ignored while a song is loading, so the loader cannot be swapped mid-load.
+- One version number everywhere: page title, footer, launcher window, server, pitch report and package.json all read 5.11.0.
+
+Visuals
+- Karaoke lyrics: the MP4's grey/black backdrop now blends into the lyric panel, so only the lyrics glow (no grey box). Works with or without MP3/WebM.
+- Larger lyric panel with soft edge fades.
+- World select: the preview is now the live gameplay scene with your chosen caroler walking through it (no clipped moon), plus side arrows and 8 page dots.
+- Results screen: festive barangay backdrop, your caroler's portrait, larger title, score, stats and buttons, and a gentle glow on great runs.
+- Phones: the CAROL QUEST title no longer runs off the screen.
+
+Notes
+- All new styling lives in one block at the end of src/style.css ("v5.11.0 polish layer").
+- Previous versions of every changed file are in _backup_v5.10.8/.
+- npm test: 91/93 pass. The 2 failures are the existing MP3-presence checks.

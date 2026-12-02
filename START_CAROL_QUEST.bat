@@ -1,7 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-title Carol Quest v5.10.1-20261201-1035 - Windows Launcher
+title Carol Quest v5.11.0-20261202 - Windows Launcher
 
 where powershell.exe >nul 2>nul
 if errorlevel 1 (

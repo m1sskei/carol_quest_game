@@ -25,5 +25,5 @@ test('clean glow button system is hover-only, readable, and lives are prominent'
   assert.match(game,/class="lives-group"/);
   assert.doesNotMatch(game,/build-stamp/);
   assert.match(css,/\.character-select \.character-wheel \.wheel-slot\.active \.slot-name[\s\S]*?text-align:center/);
-  assert.match(shell,/Carol Quest v5\.9\.8 · Arcade UI & Pitch Guide Fix/);
+  assert.match(shell,/<title>Carol Quest v5\.11\.0<\/title>/);
 });
