@@ -1,0 +1,43 @@
+l: 76
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///mnt/data/carol_quest_work/tests/timing-v37.test.js:69:11)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: All eleven default schedules: at least one real confirmed-silence penalty and no matching-voice damage
+ok 106 - All eleven default schedules: at least one real confirmed-silence penalty and no matching-voice damage
+  ---
+  duration_ms: 37.071972
+  type: 'test'
+  ...
+1..106
+# tests 106
+# suites 0
+# pass 93
+# fail 13
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2026.858107
+
+Failed legacy tests:
+not ok 5 - ranked gate penalizes sustained confirmed silence, not unobserved or unclear input
+not ok 6 - all 11 default schedules preserve matching voices and penalize confirmed sustained silence only
+not ok 7 - forgiving ranked judge: small and moderate pitch deviations, brief crack and recovery do not cost hearts
+not ok 8 - all eleven recordings: moderate detuning in either octave is accepted by the widened tolerance
+not ok 25 - recovered pitch is safe; sustained off-key ending or confirmed silence still hits
+not ok 30 - all eleven candidate charts produce 100 for matching notes and at least five silent gate hits
+not ok 47 - world selector uses one scenic featured card and leaves character/song pickers intact
+not ok 74 - sustained silence across short chart gaps is penalized, brief breath and matching singing are safe
+not ok 91 - scoring uses the exact guide pitch and does not silently transpose microphone input
+not ok 98 - pitch judge is forgiving, partial credit is limited to near misses, and severe silence remains penalized
+not ok 100 - selection artwork and copy stay inside compact selectable cards
+not ok 104 - Mild flat/sharp, brief voice cracks, breaths, uncertain readings and recovered pitch never take hearts
+not ok 105 - Actual matching notes at +/-140 cents and either octave score 100% on all eleven candidate charts
+
+Targeted regression suite: 17/17 passed. Synthetic microphone fixtures only; physical microphone, browser playback and ESP32 not verified.

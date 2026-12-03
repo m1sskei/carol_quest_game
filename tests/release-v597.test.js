@@ -19,7 +19,7 @@ test('pitch judging accepts ordinary pitch drift in a generous musical window',(
 test('life loss still requires sustained severe detuning or sustained silence',()=>{
  const mild=newGateEvidence();
  for(let i=0;i<20;i++)recordGate(mild,'bad',.05,170);
- assert.equal(gateOutcome(mild,false,true),'safe');
+ assert.equal(gateOutcome(mild,false,true),'success');
  const severe=newGateEvidence();
  for(let i=0;i<20;i++)recordGate(severe,'bad',.05,520);
  assert.equal(gateOutcome(severe,false,true),'hit');

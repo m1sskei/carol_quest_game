@@ -1,0 +1,10 @@
+Carol Quest v5.12.0 – Filipino Christmas Adventure
+- 17 carolers (8 new original vector characters), including Stella (drag artist) and Noel (nonbinary).
+- 12 maps, 4 new; unique scenery and obstacles with ambient animations.
+- Christmas Spirit: 10 successful graded obstacles activate a 10-song-second Fever; successful grades during Fever earn 25 separate bonus points. A MISS resets the charge and streak; a protected jump is neutral. Stars collected are separate from result stars.
+- Persistent achievements (browser localStorage); demo, free-singing and unjudged runs excluded. 10 earned result stars unlock Lola Puring; 20 unlock Wonderland. Streak, outfit scarf, golden microphone and champion rewards auto-equip. No difficulty selection or extra practice mode.
+- Browser mic: one-second quiet noise calibration at connection; existing adaptive noise filter, octave tolerance and manual latency slider retained. True isolation and automatic latency measurement are not implemented; ESP32 firmware unchanged.
+- Same base scores, life penalties, star thresholds, song media and leaderboard. Protected jumps now explicitly show SAFE JUMP.
+- More celebratory fanfare, animated victory pose, collectible stars, golden trail, dynamic lanterns, fog and ambient crowd.
+- Full game launcher: START_CAROL_QUEST.bat. Update-only: extract all patch files over v5.11.5, overwrite when prompted.
+- Existing automated suite contains legacy assertions and unresolved chart/scoring failures. Actual microphone, ESP32 and real media playback not verified. Browser UI smoke used embedded HTML due local URL navigation blocked.

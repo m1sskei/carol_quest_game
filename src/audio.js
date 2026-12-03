@@ -14,7 +14,7 @@ export class AudioEngine{
  stopMenu(){this.menuWanted=false;clearInterval(this.menuTimer);this.menuTimer=null;this.cancel(this.menuNodes);if(this.menuTrack){this.menuTrack.pause();this.menuTrack.currentTime=0;}}
  menu(){
  this.menuWanted=true;
- if(!this.menuTrack){this.menuTrack=new Audio('./public/songs/menu-christmas-original.wav');this.menuTrack.loop=true;this.menuTrack.preload='auto';this.menuTrack.playbackRate=1;}
+ if(!this.menuTrack){this.menuTrack=new Audio('./public/songs/menu-festive-jingle.wav');this.menuTrack.loop=true;this.menuTrack.preload='auto';this.menuTrack.playbackRate=1;}
  this.menuTrack.volume=this.settings.master*this.settings.music/10000*.98;
  // Invoke play during the genuine key/pointer gesture, without waiting for AudioContext.
  // Retry on later gestures after autoplay denial; don't restart an already playing track.
@@ -66,6 +66,16 @@ export class AudioEngine{
  if(preview)this.previewTimer=setTimeout(()=>{this.stopSong();this.menu();},(end+.2)*1000);
  }
  reference(){if(!this.referenceAnalyser||!this.referenceBuffer||!this.songMedia||this.songMedia.paused)return null;this.referenceAnalyser.getFloatTimeDomainData(this.referenceBuffer);return this.referenceBuffer;}
- fanfare(good){if(!this.ctx)return;const t=this.ctx.currentTime+.04;const arr=good?[60,64,67,72,76,79,84]:[67,64,62,60];arr.forEach((n,i)=>{this.bell(n,t+i*.15,.6,.12,this.songNodes);});}
+ fanfare(stars,completed=true){
+ if(!this.ctx)return;const t=this.ctx.currentTime+.04,level=Math.max(0,Math.min(5,Number(stars)||0));
+ const arr=completed?[67,72,76,79,84,88,91].slice(0,3+Math.max(1,level)): [67,72,76,72];
+ const fx=(n,at,dur,vol,type='sine')=>this.tone(n,at,dur,vol,type,'fx',this.songNodes);
+ arr.forEach((n,i)=>{fx(n,t+i*.105,.40,.10);fx(n+12,t+i*.105,.25,.025);});
+ const final=t+arr.length*.105;
+ [60,64,67,72,76].forEach((n,i)=>fx(n,final,.80+level*.10,.045,i<2?'triangle':'sine'));
+ if(completed&&level>=3)[84,88,91,96].forEach((n,i)=>fx(n,final+.16+i*.07,.37,.045));
+ if(completed&&level>=5)[48,55,60].forEach(n=>fx(n,final,.95,.042,'triangle'));
+ if(completed){const end=final+.38;[79,84,88,91].slice(0,Math.max(2,level)).forEach((n,i)=>fx(n,end+i*.09,.42,.032));[60,67,72,76].forEach((n,i)=>fx(n,end+.45,1.15,.035,i<2?'triangle':'sine'));}
+ }
  // Human recordings only. Results use the fanfare and on-screen message.
 }

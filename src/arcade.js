@@ -108,8 +108,8 @@ export function collisionAllowed(song,gate,t){
  return t>=c&&t-c<=.20&&live(c)&&live(t)&&(!Number.isFinite(gate.clear)||t<gate.clear)&&
   (!Number.isFinite(gate.windowStart)||t>=gate.windowStart&&t<gate.windowEnd);
 }
-export function canTakeHeart(song,gate,t,{outcome,challenge=true,feedback='idle',recovered=false,stale=false}={}){
- return outcome==='hit'&&challenge&&!stale&&feedback!=='good'&&!recovered&&collisionAllowed(song,gate,t)&&
+export function canTakeHeart(song,gate,t,{outcome,challenge=true,feedback='idle',recovered=false,stale=false,evidenceAuthoritative=false}={}){
+ return outcome==='hit'&&challenge&&!stale&&(evidenceAuthoritative||feedback!=='good')&&!recovered&&collisionAllowed(song,gate,t)&&
   !song.instrumentals.some(r=>gate.start<r.end&&gate.end>r.start);
 }
 export function visibleGate(gate,t){return !!gate&&t>=gate.appear&&t<gate.clear&&t>=gate.windowStart&&t<gate.windowEnd;}
@@ -128,4 +128,42 @@ export function instrumentalCueAt(song,t){
  const r=spans.find(r=>t>=r.start&&t<r.end&&(r.end-r.start>=3||r.explicit===true));
  if(!r)return null;
  return {...r,label:r.start<=.05?'Intro':r.end>=song.duration-.05?'Outro':'Instrumental break'};
+}
+
+// Resolve once at the scheduled contact time, not the next animation frame.
+// A displayed challenge must have a visible response, even with uncertain input.
+export function resolveVisibleGate(song,gate,t,{shown=false,outcome='safe',stale=false,recovered=false,evidence=null,challenge=true}={}){
+ const contact=gate.collision??t;
+ if(!shown||!Number.isFinite(contact)||t<contact)return 'skip';
+ if(isRestAt(song,contact)||overlapsRest(song,gate.appear??gate.start,gate.clear??contact+.001)||
+    (song.instrumentals||[]).some(r=>(gate.appear??gate.start)<r.end&&(gate.clear??contact+.001)>r.start))return 'protected';
+ if(outcome==='success')return 'success';
+ if(recovered&&!stale)return 'success';
+ if(outcome==='hit'&&challenge&&!stale&&t-contact<=.20&&(evidence?.good||0)<.12&&!(evidence?.runGood>0))return 'hit';
+ return 'protected';
+}
+export function festiveStars(score,completed,judged){
+ if(!judged)return 0;
+ const s=Math.max(0,Math.min(100,Number(score)||0));
+ const count=[10,25,40,60,80].filter(v=>s>=v).length;
+ return completed?Math.max(1,count):Math.min(3,count);
+}
+
+// Source-media time; real-world 480ms lead at every playback key.
+export function exhibitGateDecision(song,gate,t,{shown=false,outcome='safe',stale=false,recovered=false,evidence=null,challenge=true,feedback='idle',voiceState=null,rate=1,contactTime=null}={}){
+ const contact=gate.collision??contactTime??t, lead=.48*rate;
+ if(!shown||t<contact-lead)return 'wait';
+ if(t<contact){
+  if(isRestAt(song,t)||isRestAt(song,contact)||overlapsRest(song,gate.appear??gate.start,gate.clear??contact+.001)||(song.instrumentals||[]).some(r=>(gate.appear??gate.start)<r.end&&(gate.clear??contact+.001)>r.start))return 'wait';
+  if(outcome==='success'||recovered)return 'success';
+  // Uncertain input can dodge early, but confirmed silence or severe
+  // off-key evidence must wait for contact and a final re-check.
+  if(stale||((evidence?.unknown||0)>=.20&&(evidence?.runMissing||0)<.20&&(evidence?.runSevere||0)<.20))return 'protected';
+  return 'wait';
+ }
+ if(feedback==='good'||voiceState==='good'||(evidence?.runGood||0)>0){
+  return outcome==='success'||(evidence?.good||0)>=.12?'success':'protected';
+ }
+ if(['unknown','unavailable','transition','rest'].includes(voiceState)&&outcome==='hit')return 'protected';
+ return resolveVisibleGate(song,{...gate,collision:contact},t,{shown,outcome,stale,recovered,evidence,challenge});
 }

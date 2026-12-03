@@ -1,186 +1,54 @@
 import {isRestAt,obstacleVisible} from './arcade.js';
 import {drawAlternateMap,drawMapObstacle,questMaps} from './maps.js';
 export const characters=[
- {id:'santa',name:'Santa Claus',title:'The Christmas Hero',color:'#d64349',emoji:'🎅'},
- {id:'rudolph',name:'Rudolph',title:'The Merry Runner',color:'#bc8352',emoji:'🦌'},
- {id:'elf',name:'Jingle Elf',title:'The Little Helper',color:'#4aab80',emoji:'🧝'},
- {id:'frosty',name:'Frosty',title:'The Snow Guardian',color:'#d7edf6',emoji:'⛄'},
- {id:'ginger',name:'Ginger',title:'The Cookie Runner',color:'#c98951',emoji:'🍪'},
- {id:'nutcracker',name:'Nutcracker',title:'The Festive Knight',color:'#a83e59',emoji:'💂'},
- {id:'tala',name:'Tala',title:'Ang Gumagawa ng Parol',color:'#e7b752',emoji:'⭐'},
- {id:'junjun',name:'Junjun',title:'Ang Batang Caroler',color:'#4aab80',emoji:'🎶'},
- {id:'belen',name:'Aling Belen',title:'Ang Reyna ng Bibingka',color:'#cf7350',emoji:'🧺'}
+ {id:'santa',name:'Santa Claus',title:'The Christmas Hero',color:'#d64349',emoji:'🎅',prop:'gift',skin:'#d99d78',hair:'#f5e9d6',cut:'beard'},
+ {id:'rudolph',name:'Rudolph',title:'The Merry Runner',color:'#bc8352',emoji:'🦌',prop:'scarf',skin:'#bd875c',hair:'#69452f',cut:'short'},
+ {id:'elf',name:'Jingle Elf',title:'The Little Helper',color:'#4aab80',emoji:'🧝',prop:'gift',skin:'#cd916c',hair:'#583e32',cut:'crop'},
+ {id:'frosty',name:'Frosty',title:'The Snow Guardian',color:'#d7edf6',emoji:'⛄',prop:'scarf',skin:'#e9f5fa',hair:'#d9eaf1',cut:'short'},
+ {id:'ginger',name:'Ginger',title:'The Cookie Runner',color:'#c98951',emoji:'🍪',prop:'scarf',skin:'#c9874e',hair:'#965a34',cut:'short'},
+ {id:'nutcracker',name:'Nutcracker',title:'The Festive Knight',color:'#a83e59',emoji:'💂',prop:'gift',skin:'#d4a07c',hair:'#4e3530',cut:'short'},
+ {id:'tala',name:'Tala',title:'Ang Gumagawa ng Parol',color:'#e7b752',emoji:'⭐',prop:'parol',skin:'#c98561',hair:'#241d2c',cut:'long'},
+ {id:'junjun',name:'Junjun',title:'Ang Batang Caroler',color:'#4aab80',emoji:'🎶',prop:'tambourine',skin:'#c98561',hair:'#242331',cut:'crop'},
+ {id:'belen',name:'Aling Belen',title:'Ang Reyna ng Bibingka',color:'#cf7350',emoji:'🧺',prop:'basket',skin:'#b87a59',hair:'#30252b',cut:'bun'},
+ {"id": "miguel", "name": "Miguel", "title": "The Classic Caroler", "color": "#b83e44", "emoji": "🎶", "prop": "tambourine", "skin": "#b77a50", "hair": "#29252d", "cut": "short"},
+ {"id": "ligaya", "name": "Ligaya", "title": "The Parol Keeper", "color": "#d8b66d", "emoji": "⭐", "prop": "parol", "skin": "#b9805e", "hair": "#292127", "cut": "long"},
+ {"id": "stella", "name": "Stella", "title": "The Christmas Diva · Drag artist", "color": "#23886f", "emoji": "🎤", "prop": "mic", "skin": "#a66649", "hair": "#47243b", "cut": "waves"},
+ {"id": "noel", "name": "Noel", "title": "The Rainbow Caroler · Nonbinary", "color": "#596ea0", "emoji": "🌈", "prop": "scarf", "skin": "#d19a72", "hair": "#2b2333", "cut": "crop"},
+ {"id": "lola", "name": "Lola Puring", "title": "The Christmas Legend", "color": "#a95064", "emoji": "🎄", "prop": "basket", "skin": "#bd8965", "hair": "#b9b2a9", "cut": "bun"},
+ {"id": "santapinas", "name": "Santa Pinas", "title": "The Gift Giver", "color": "#ae4143", "emoji": "🎁", "prop": "gift", "skin": "#b57c56", "hair": "#ebe5d6", "cut": "beard"},
+ {"id": "gab", "name": "Gab", "title": "The Christmas Guitarist", "color": "#2f7764", "emoji": "🎸", "prop": "guitar", "skin": "#a86b48", "hair": "#27242b", "cut": "short"},
+ {"id": "parolspirit", "name": "Hiraya", "title": "Spirit of the Parol", "color": "#d9a746", "emoji": "⭐", "prop": "parol", "skin": "#c78e5c", "hair": "#443047", "cut": "waves"}
 ];
 const pixelSprites={"santa": ["........RRRR........", ".......RRRRRR.......", "......RRRRRRRR.W....", ".....RRRRRRRRRWW....", ".....WWWWWWWWW......", ".....WSSSSSSSW......", ".....WSKSSKSSW......", ".....WWSSSSWWW......", "......WWWWWWWW......", "....RRRWWWWRRRR.....", "...RRRRRWWRRRRRR....", "...RRRRRRRRRRRRR....", "...WRRRRRRRRRRRW....", "....RRKKYYKKRRR.....", ".....RRRRRRRRR......", ".....RRRRRRRRR......", ".....KKK...KKK......", "....KKKK...KKKK....."], "rudolph": ["....Y.Y.....Y.Y.....", "....YYY.....YYY.....", ".....Y.......Y......", ".....Y.......Y......", "...BBB.......BBB....", "...BBBBBBBBBBBBB....", ".....BBBBBBBBB......", ".....BSKBBKSBB......", ".....BSSSSSSBB......", "......SSRRSSB.......", ".......SSSSB........", ".....GGGGGGG........", "....BBBBYBBBBB......", "...BBBBBBBBBBBB.....", "...BBBBBBBBBBBB.....", "....BB.....BB.......", "....KK.....KK.......", "...KKK.....KKK......"], "elf": [".........Y..........", "........GGG.........", ".......GGGGG........", "......GGGGGGG.......", ".....GGGGGGGGG......", "....RRRRRRRRRRR.....", "..SSSSSSSSSSSSSS....", "...SSKSSSSKSSS......", "....SSSSSSSSS.......", ".....SSKKSSS........", "....GGGWWGGGG.......", "...GGGGGGGGGGG......", "...SGGGGGGGGGS......", "....GGKKYYKGG.......", ".....GGGGGGG........", ".....RR...RR........", ".....RR...RR........", "...KKKK...KKKK......"], "frosty": ["......KKKKKKK.......", "......KKKKKKK.......", "......KKKKKKK.......", "......RRRRRRR.......", "....KKKKKKKKKKK.....", ".....WWWWWWWWW......", "....WWWKWWKWWWW.....", "....WWWWWWYYYWW.....", ".....WWKKKKWWW......", "......WWWWWWW.......", "...Y..RRRRRRR..Y....", "....YWWRRWWWWYY.....", ".....WWRRKWWWW......", "....WWWWRKWWWWW.....", "....WWWWWWWWWWW.....", "....WWWWWKWWWWW.....", ".....WWWWWWWWW......", "......WWWWWWW......."], "ginger": [".......BBBBB........", ".....BBBBBBBBB......", "....BBWWWWWBBBB.....", "....BBBBBBBBBBB.....", "....BBKBBBBKBBB.....", "....BBBBBBBBBBB.....", ".....BBWKWBBB.......", "......BBBBBB........", "...BBBBGGGBBBBB.....", "..BBBBBGBGBBBBBB....", "..WBBBBBBBBBBBBW....", "...WBBBBRBBBBBW.....", ".....BBBBBBBB.......", ".....BBBRBBBB.......", ".....BBBBBBBB.......", ".....BBB.BBBB.......", ".....BWB.BWBB.......", "....BBBB.BBBBB......"], "nutcracker": ["......KKKKKKK.......", "......KKKYKKK.......", "......KKYYYKK.......", "......KKKYKKK.......", "......YYYYYYY.......", ".....KKKKKKKKK......", ".....SSSSSSSSS......", ".....SKSSSKSSS......", ".....WWKSSKWWW......", ".....SSKKKKSSS......", "....RYRRRRRYRRR.....", "...RRRYYYYYRRRR.....", "...RRRRRRRRRRRR.....", "...KRRYYYYYRRRK.....", ".....KKKKKKKK.......", ".....KKK..KKK.......", ".....KKK..KKK.......", "....KKKK..KKKK......"]};
 Object.assign(pixelSprites,{"tala": [".......KKKKK........", "......KKKKKKK.......", ".....KKKKKKKKK......", ".....KMMMMMMMK......", ".....KMKMMKMKK......", ".....KMMMMMMKK......", ".....KKMWWMKKK..Y...", "....KKKKMMKKKK.YYY..", "....K..GGGG..KYYYYY.", ".......GWWG...YYYYY.", "......GGWWGG.M.YYY..", ".....MGGWWGGMM..Y...", ".....M.GGGG.....Y...", ".......GGGG.........", "......GGGGGG........", "......KK..KK........", "......MM..MM........", ".....BBB..BBB......."], "junjun": [".......KKKKK........", "......KKKKKKKK......", ".....KKKKKKKKK......", ".....KMMMMMMMK......", ".....MMKMMKMMM......", ".....MMMMMMMMM......", "......MMWWMM........", ".......MMMM.........", "......RRRRRR........", "...YY.RRWWRRR.......", "..YWWYRRWWRRRM......", "..YWWYMRRRRRRM......", "...YY..RRRRR........", "......DDDDDD........", "......DDD.DDD.......", "......MM...MM.......", "......MM...MM.......", ".....BBB...BBB......"], "belen": ["........KKKK........", ".......KKKKKK.......", "......KKKKKKKK......", ".....KKKKKKKKKK.....", ".....KMMMMMMMK......", ".....KMKMMKMK.......", ".....KMMMMMMK.......", "......MMWWMM........", "......RRRRRR........", ".....RRWWWWRR.......", "....MRRWWWWRRM......", "...MMWWWWWWWWMM.....", "...BBBBBBBBBBBBB....", "...BGYYGYYGYYGBB....", "....BBBBBBBBBBB.....", "......RRRRRR........", "......KK..KK........", ".....BBB..BBB......."]});
 const pixelColors={"R": "#e34841", "W": "#fff0d3", "S": "#e8a473", "K": "#25253d", "Y": "#ffd05b", "G": "#3f9a70", "B": "#b96d47","M":"#b87950","D":"#57748d"};
 
 let mascotSerial=0;
-export function characterSVG(id){
+
+function cqNewCharacter(c,uid,pose="idle",stage=false){
+ const {color,skin,hair,cut,prop}=c;
+ const star=(x,y,r)=>Array.from({length:10},(_,i)=>{let a=i*Math.PI/5-Math.PI/2,k=i%2?r*.44:r;return `${x+Math.cos(a)*k},${y+Math.sin(a)*k}`}).join(' ');
+ const back=['long','waves'].includes(cut)?`<path d="M68 47Q46 75 57 124L77 132 132 127Q154 86 135 51Z" fill="${hair}"/>`:cut==='bun'?`<circle cx="101" cy="36" r="19" fill="${hair}"/>`:'';
+ const hairTop=cut==='beard'?`<path d="M71 62Q70 31 100 28Q131 29 138 63L123 54 78 62Z" fill="${hair}"/><path d="M69 89Q77 120 100 125Q124 119 132 89L115 105Q100 100 84 105Z" fill="${hair}"/>`:cut==='waves'?`<path d="M66 72Q49 44 76 37Q78 17 104 30Q129 20 142 43Q155 62 132 80L130 56Q100 64 83 51Z" fill="${hair}"/>`:`<path d="M67 70Q59 34 100 31Q137 30 137 70L125 52Q111 62 80 54Z" fill="${hair}"/>`;
+ const coat=prop==='parol'&&c.id==='ligaya'?`<path d="M73 108Q48 101 48 122Q51 138 72 139M127 108Q151 101 153 122Q149 137 129 139" fill="#f1d9ad" stroke="#cda86c" stroke-width="2"/>`:prop==='mic'?`<path d="M69 111L100 130 131 111 122 169H78Z" fill="#16604e" stroke="#ecc875" stroke-width="2"/><path d="M76 117L100 142 124 117" fill="none" stroke="#f3d58c" stroke-width="4"/>`:`<path d="M77 109L100 126 123 109" fill="none" stroke="#f1d198" stroke-width="5"/>`;
+ const scarf=prop==='scarf'?`<path d="M78 105H123L117 119 126 148H113L106 119H78Z" fill="#e7b5bc"/>${['#e98079','#efbb6c','#e5da82','#86be9e','#8195cf','#b99bc9'].map((v,i)=>`<path d="M79 ${106+i*2}H122" stroke="${v}" stroke-width="2"/>`).join('')}`:'';
+ const items={tambourine:`<ellipse cx="147" cy="153" rx="20" ry="25" fill="#855639" stroke="#f4cd80" stroke-width="6"/>${Array.from({length:7},(_,i)=>`<circle cx="${147+Math.cos(i*.9)*21}" cy="${153+Math.sin(i*.9)*25}" r="4" fill="#e5e1ce" stroke="#745e42"/>`).join('')}`,parol:`<path d="M147 137V180" stroke="#b48d54" stroke-width="2"/><polygon points="${star(148,139,29)}" fill="#f6d772" stroke="#a8623e" stroke-width="2"/><polygon points="${star(148,139,17)}" fill="#e26d65" stroke="#fff3bd" stroke-width="2"/><circle cx="148" cy="139" r="5" fill="#fff8d0"/><path d="M139 165v13m18-13v13" stroke="#e6b777" stroke-width="3"/>`,mic:`<g transform="rotate(24 146 130)"><rect x="142" y="113" width="8" height="35" rx="3" fill="#d2ad70"/><ellipse cx="146" cy="111" rx="9" ry="11" fill="#343748" stroke="#e4cf9b" stroke-width="2"/><path d="M139 109h14m-13 4h12" stroke="#94929b"/></g>`,scarf:`<polygon points="${star(140,145,11)}" fill="#ecca7e"/>`,basket:`<path d="M127 144q20-33 36 0" fill="none" stroke="#b98a55" stroke-width="5"/><path d="M122 143h46l-6 26h-34Z" fill="#c29a65" stroke="#805739" stroke-width="2"/><path d="M128 150h35m-33 6h31m-28 6h25" stroke="#8d653f" stroke-width="2"/>`,gift:`<rect x="125" y="133" width="42" height="39" rx="4" fill="#477d66" stroke="#e4bd76" stroke-width="2"/><path d="M146 133v39m-21-22h42" stroke="#f0d083" stroke-width="6"/>`,guitar:`<g transform="rotate(38 111 150)"><path d="M102 126Q81 120 82 139Q63 153 80 171Q101 184 117 164Q131 151 115 140Q119 125 102 126Z" fill="#bd8954" stroke="#70472d" stroke-width="3"/><rect x="96" y="93" width="10" height="55" fill="#70472d"/><rect x="93" y="83" width="16" height="14" rx="3" fill="#9e7046"/><circle cx="101" cy="151" r="8" fill="#4b362e"/><path d="M97 91v69m4-69v69m4-69v69" stroke="#f1d39b" stroke-width=".7"/></g>`};
+ const special={
+  santa:`<path d="M66 53Q72 10 111 18L145 41 131 51Q105 39 66 63Z" fill="#b93f46" stroke="#84323e" stroke-width="2"/><path d="M65 57Q99 42 135 54" fill="none" stroke="#fff0d1" stroke-width="10" stroke-linecap="round"/><circle cx="145" cy="41" r="8" fill="#fff0d1"/>`,
+  santapinas:`<path d="M67 53Q72 17 105 21L145 42 131 51Q104 39 67 63Z" fill="#b93f46"/><path d="M66 57Q99 43 135 54" fill="none" stroke="#fff0d1" stroke-width="9" stroke-linecap="round"/><circle cx="145" cy="42" r="7" fill="#fff0d1"/>`,
+  rudolph:`<path d="M82 44L75 25 61 18M75 25l2-17M68 22l-9-8M118 44l9-19 14-7m-14 7-2-17m9 14 9-8" fill="none" stroke="#8a5a37" stroke-width="6" stroke-linecap="round"/><ellipse cx="65" cy="53" rx="12" ry="7" transform="rotate(28 65 53)" fill="#a46d47"/><ellipse cx="136" cy="53" rx="12" ry="7" transform="rotate(-28 136 53)" fill="#a46d47"/><ellipse cx="101" cy="86" rx="9" ry="6" fill="#dd4d54"/><circle cx="98" cy="84" r="2.5" fill="#ffb4a3"/>`,
+  elf:`<path d="M65 57L86 19Q108 9 143 35L130 57Z" fill="#36855e" stroke="#245942" stroke-width="2"/><path d="M65 56Q100 45 132 56" stroke="#e8c57e" stroke-width="8" fill="none"/><circle cx="143" cy="35" r="7" fill="#f7d990"/><path d="M70 77L57 67 66 87M132 77l13-10-8 20" fill="#d7a17b" stroke="#96664b"/>`,
+  frosty:`<path d="M77 50V22H123V50" fill="#344453" stroke="#24323d" stroke-width="2"/><path d="M66 53H135" stroke="#344453" stroke-width="9" stroke-linecap="round"/><path d="M77 45h46" stroke="#b94b55" stroke-width="6"/><path d="M100 83l24 6-24 5Z" fill="#ec9552" stroke="#af6a36"/><circle cx="101" cy="138" r="4" fill="#344453"/><circle cx="101" cy="151" r="4" fill="#344453"/>`,
+  ginger:`<path d="M76 55q24-17 48 0M78 101q23 12 44 0M76 158q7-6 14 0t14 0 14 0" fill="none" stroke="#fff0d1" stroke-width="3" stroke-linecap="round"/><circle cx="100" cy="133" r="5" fill="#d34f58" stroke="#fff0d1"/><circle cx="100" cy="148" r="5" fill="#78b895" stroke="#fff0d1"/>`,
+  nutcracker:`<path d="M71 57V19H131V57Z" fill="#303347" stroke="#d9b878" stroke-width="2"/><path d="M72 43h58" stroke="#ddbc75" stroke-width="5"/><polygon points="${star(101,33,10)}" fill="#f6d783"/><path d="M72 59H132" stroke="#292c39" stroke-width="7"/><path d="M89 91q6-7 12 0 6-7 12 0" fill="none" stroke="#473033" stroke-width="4"/>`
+ }[c.id]||'';
+ const backdrop=stage?'':`<circle cx="100" cy="107" r="96" fill="url(#${uid}h)"/><circle cx="100" cy="107" r="78" fill="none" stroke="#e6c77d" stroke-opacity=".4"/><ellipse cx="101" cy="211" rx="43" ry="5" fill="#142e2c" opacity=".3"/>`;
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 220" role="img" aria-label="${c.name}"><defs><radialGradient id="${uid}h"><stop stop-color="${color}" stop-opacity=".36"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></radialGradient><linearGradient id="${uid}s"><stop stop-color="${skin}"/><stop offset=".55" stop-color="${skin}"/><stop offset="1" stop-color="${c.id==='frosty'?'#9abdcf':'#7f4e40'}"/></linearGradient><linearGradient id="${uid}c" x2="1" y2="1"><stop stop-color="${color}"/><stop offset="1" stop-color="#243a3a"/></linearGradient></defs>${backdrop}${back}<path d="${pose==="jump"?"M78 163L63 183 76 190 100 169 122 182 137 170 124 163":"M78 163L75 200 91 200 101 169 112 200 127 200 124 163"}" fill="#344453" stroke="#26323d" stroke-width="2"/><path d="${pose==="jump"?"M63 182Q53 182 49 190L75 199 81 190ZM127 174L136 164Q147 164 147 173L133 184Z":"M74 198Q67 200 63 210H92V199M113 199v11h30q-4-10-16-12"}" fill="#302b31" stroke="#8b7b6a" stroke-width="1.5"/><path d="${pose==="jump"?"M75 112Q59 110 48 94L39 79Q31 76 30 85L41 113Q57 139 82 134M125 113Q140 116 147 137L151 150Q145 160 137 153L120 135":"M75 112Q60 115 55 144L50 160Q55 170 64 165L82 134M125 113Q140 116 147 137L151 150Q145 160 137 153L120 135"}" fill="url(#${uid}s)" stroke="#85503e" stroke-width="1.3"/><path d="M76 104Q100 97 124 104L137 164Q102 177 63 164Z" fill="url(#${uid}c)" stroke="#e1bd79" stroke-opacity=".6" stroke-width="1.7"/>${coat}<path d="M83 137L79 157M121 137l4 20" stroke="#152e2b" stroke-opacity=".25" stroke-width="2"/><path d="M91 92v15q9 8 18 0V92" fill="url(#${uid}s)"/><ellipse cx="69" cy="78" rx="5" ry="9" fill="url(#${uid}s)"/><ellipse cx="132" cy="78" rx="5" ry="9" fill="url(#${uid}s)"/><path d="M72 54Q100 39 130 54L130 84Q124 105 101 109Q77 104 71 84Z" fill="url(#${uid}s)" stroke="#89563d" stroke-width="1.2"/>${hairTop}<path d="M80 68q7-5 14-1m13 0q8-4 14 1" fill="none" stroke="${hair}" stroke-width="2.4" stroke-linecap="round"/><path d="M80 76q6-5 13 0m14 0q6-5 13 0" fill="none" stroke="#392d2d" stroke-width="1.7"/><ellipse cx="87" cy="76" rx="2.7" ry="3.5" fill="#30262c"/><ellipse cx="114" cy="76" rx="2.7" ry="3.5" fill="#30262c"/><circle cx="86" cy="75" r=".8" fill="#fff4d4"/><circle cx="113" cy="75" r=".8" fill="#fff4d4"/><path d="M101 77l-3 9 5 1" fill="none" stroke="#985d47" stroke-width="1.6" stroke-linecap="round"/><path d="M91 94q9 6 19 0" fill="none" stroke="#8b4344" stroke-width="2.6" stroke-linecap="round"/>${cut==='bun'?'<g fill="none" stroke="#6a5146" stroke-width="1.8"><rect x="77" y="70" width="19" height="13" rx="5"/><rect x="105" y="70" width="19" height="13" rx="5"/><path d="M96 76h9"/></g>':''}${prop==='mic'?`<polygon points="${star(70,89,6)}" fill="#f8d97e"/><polygon points="${star(132,89,6)}" fill="#f8d97e"/>`:''}${scarf}${items[prop]||''}${special}<polygon points="${star(37,55,5)}" fill="#f8d78b"/><polygon points="${star(166,56,7)}" fill="#f8d78b"/></svg>`;
+}
+
+export function characterSVG(id,pose='idle',stage=false){
  const c=characters.find(x=>x.id===id)||characters[0], uid=`cq-mascot-${++mascotSerial}`;
- const skin='#c98561', skinLight='#e8aa7f', dark='#25253d';
- const figures={
-  tala:`<g>
-   <path d="M58 104Q48 65 68 39Q84 18 112 25Q143 29 151 60Q158 90 139 123L129 147H67Z" fill="#241d2c"/>
-   <path d="M67 76Q67 43 97 39Q127 35 137 65L137 102Q130 123 103 125Q76 121 67 101Z" fill="${skin}"/>
-   <path d="M63 76Q63 36 91 27Q122 17 145 48Q127 40 113 47Q93 56 69 92Z" fill="#241d2c"/>
-   <path d="M69 104Q56 81 59 64Q47 93 63 121L77 137Z M135 97Q151 82 147 57Q165 90 142 127L128 137Z" fill="#241d2c"/>
-   <path d="M82 83q6 -5 12 0M113 83q6 -5 12 0" fill="none" stroke="#33242a" stroke-width="3.5" stroke-linecap="round"/>
-   <ellipse cx="91" cy="91" rx="3.2" ry="4.3" fill="#241d2c"/><ellipse cx="118" cy="91" rx="3.2" ry="4.3" fill="#241d2c"/>
-   <path d="M98 108q7 6 14 0" fill="none" stroke="#8b3f4b" stroke-width="3" stroke-linecap="round"/>
-   <path d="M87 119v13h28v-13" fill="${skin}"/>
-   <path d="M60 145Q76 128 101 132Q128 128 145 147L158 190H43Z" fill="#c74d4f"/>
-   <path d="M77 137L101 158L126 137L137 190H65Z" fill="#e3b85e"/>
-   <path d="M51 162L30 185L42 193L68 174M151 162L173 183L162 193L137 174" fill="#c98561"/>
-   <path d="M72 185H132L141 210H63Z" fill="#28765f"/>
-   <path d="M92 157L101 166L110 157L107 184H95Z" fill="#fff0ce"/>
-   <g transform="translate(164 118)">
-    <path d="M0 -34L9 -13L31 -9L14 5L18 28L0 16L-18 28L-14 5L-31 -9L-9 -13Z" fill="#f6c85f" stroke="#fff0b6" stroke-width="3" stroke-linejoin="round"/>
-    <path d="M0 -24V24M-23 -8H23" stroke="#fff3c8" stroke-width="2" opacity=".8"/>
-    <circle r="5" fill="#fff5d1"/>
-   </g>
-  </g>`,
-  junjun:`<g>
-   <path d="M62 93Q51 53 76 32Q96 13 124 32Q151 50 140 102L132 127H69Z" fill="#242331"/>
-   <path d="M69 68Q72 37 102 36Q132 36 137 69L133 105Q124 125 101 125Q77 122 68 101Z" fill="${skin}"/>
-   <path d="M67 72Q72 34 101 28Q129 25 145 57L132 56L121 45L108 57L93 44L77 63Z" fill="#242331"/>
-   <path d="M83 82q7 -5 13 0M111 82q7 -5 13 0" fill="none" stroke="#3b2a29" stroke-width="3" stroke-linecap="round"/>
-   <ellipse cx="92" cy="91" rx="3" ry="4" fill="#242331"/><ellipse cx="117" cy="91" rx="3" ry="4" fill="#242331"/>
-   <path d="M94 108q8 7 16 0" fill="none" stroke="#8b4245" stroke-width="3" stroke-linecap="round"/>
-   <path d="M86 119v15h29v-15" fill="${skin}"/>
-   <path d="M59 148Q78 129 102 132Q128 129 145 148L157 196H44Z" fill="#277b69"/>
-   <path d="M76 139L101 160L127 139L135 195H67Z" fill="#3d9d82"/>
-   <path d="M57 157L33 184L44 194L70 174M147 157L167 183L157 194L133 174" fill="${skin}"/>
-   <path d="M91 143L102 156L113 143L119 170L102 182L85 170Z" fill="#c84d4d"/>
-   <path d="M72 192H132L140 212H64Z" fill="#34415b"/>
-   <g transform="translate(158 154) rotate(-8)">
-    <rect x="-19" y="-25" width="38" height="49" rx="5" fill="#f1d9a4" stroke="#9d704b" stroke-width="3"/>
-    <path d="M-9 -11H9M-9 -2H9M-9 7H5" stroke="#98714f" stroke-width="2.5" stroke-linecap="round"/>
-    <path d="M0 -30V-23" stroke="#d6a95e" stroke-width="4" stroke-linecap="round"/>
-   </g>
-  </g>`,
-  belen:`<g>
-   <path d="M62 99Q53 61 75 38Q94 18 119 29Q147 40 143 91L132 126H67Z" fill="#54413e"/>
-   <path d="M72 73Q76 42 103 42Q132 42 136 76L131 107Q123 127 101 128Q79 125 70 105Z" fill="#d79a76"/>
-   <path d="M70 67Q75 34 103 32Q129 30 143 61L134 60Q122 49 105 53Q87 58 72 78Z" fill="#eee0c9"/>
-   <path d="M75 49Q64 30 83 22Q98 16 109 30Q124 15 138 28Q151 40 136 56Q122 43 108 48Q91 43 75 49Z" fill="#f1e5d4"/>
-   <path d="M85 84q7 -4 13 0M111 84q7 -4 13 0" fill="none" stroke="#513d38" stroke-width="3" stroke-linecap="round"/>
-   <ellipse cx="94" cy="92" rx="3" ry="4" fill="#403039"/><ellipse cx="117" cy="92" rx="3" ry="4" fill="#403039"/>
-   <path d="M95 108q7 5 14 0" fill="none" stroke="#9d5652" stroke-width="3" stroke-linecap="round"/>
-   <path d="M87 122v14h28v-14" fill="#d79a76"/>
-   <path d="M57 148Q77 130 101 132Q128 129 146 148L160 194H42Z" fill="#9e454b"/>
-   <path d="M69 140Q101 163 133 140L146 194H56Z" fill="#f0dfc5"/>
-   <path d="M58 161L34 181L45 194L74 174M145 160L165 180L156 194L132 174" fill="#d79a76"/>
-   <path d="M74 191H129L137 212H66Z" fill="#55413e"/>
-   <g transform="translate(158 177)">
-    <path d="M-34 0Q0 -16 34 0L27 11H-27Z" fill="#8c5c3e" stroke="#d3a66c" stroke-width="3"/>
-    <path d="M-27 -4Q-21 -27 -8 -18Q0 -34 10 -17Q24 -25 27 -4Z" fill="#e8b46c" stroke="#a46b3e" stroke-width="2"/>
-    <circle cx="-8" cy="-17" r="3" fill="#fff0c8"/><circle cx="12" cy="-13" r="3" fill="#fff0c8"/>
-   </g>
-  </g>`,
-  santa:`<g>
-   <path d="M62 87Q58 49 101 40Q145 44 143 90L133 127H67Z" fill="#f0e6d8"/>
-   <ellipse cx="102" cy="83" rx="39" ry="43" fill="#e9ae86"/>
-   <path d="M63 70Q70 27 111 30Q145 34 148 76L134 66L122 49L106 60L91 48L74 68Z" fill="#f5efe4"/>
-   <path d="M67 51Q87 4 126 24Q150 36 140 60L120 48L100 51L80 65Z" fill="#c83e49"/>
-   <path d="M70 51Q100 42 139 58L142 69Q104 58 66 69Z" fill="#fff1dc"/>
-   <circle cx="132" cy="28" r="12" fill="#fff3df"/>
-   <path d="M83 84q7 -5 14 0M111 84q7 -5 14 0" fill="none" stroke="#463139" stroke-width="3" stroke-linecap="round"/>
-   <ellipse cx="94" cy="93" rx="3" ry="4" fill="#352a34"/><ellipse cx="117" cy="93" rx="3" ry="4" fill="#352a34"/>
-   <path d="M98 106q7 6 14 0" fill="none" stroke="#a84d4c" stroke-width="3" stroke-linecap="round"/>
-   <path d="M65 103Q73 125 102 130Q130 125 139 102Q147 129 125 148Q101 166 78 147Q57 129 65 103Z" fill="#fff1e3"/>
-   <path d="M58 153Q78 133 102 136Q130 133 148 153L161 198H42Z" fill="#c83e49"/>
-   <path d="M83 139L102 158L121 139L130 198H74Z" fill="#fff1dc"/>
-   <path d="M57 166L35 187L47 198L74 177M147 166L169 187L157 198L131 177" fill="#e9ae86"/>
-   <path d="M76 193H128L136 213H67Z" fill="#3a4057"/>
-   <path d="M85 152H119" stroke="#e8c477" stroke-width="5"/>
-   <g transform="translate(158 164)"><rect x="-17" y="-24" width="34" height="42" rx="8" fill="#7a4a3c"/><path d="M-12 -14H12" stroke="#e7bd71" stroke-width="4"/><path d="M-7 -24Q0 -37 7 -24" fill="none" stroke="#e7bd71" stroke-width="4"/></g>
-  </g>`,
-  rudolph:`<g>
-   <path d="M69 79L50 31Q46 20 58 23L87 59M132 79L153 31Q157 20 145 23L114 59" fill="none" stroke="#9a603e" stroke-width="10" stroke-linecap="round"/>
-   <path d="M75 55Q100 31 126 55Q150 80 135 123Q122 150 101 151Q79 147 66 121Q53 81 75 55Z" fill="#b9774e"/>
-   <path d="M70 93Q53 96 53 118Q59 141 85 137L92 115Z M132 93Q150 96 150 118Q144 141 118 137L111 115Z" fill="#e4b58a"/>
-   <ellipse cx="88" cy="91" rx="4" ry="5" fill="#2b2937"/><ellipse cx="115" cy="91" rx="4" ry="5" fill="#2b2937"/>
-   <ellipse cx="102" cy="118" rx="13" ry="11" fill="#c83e49" stroke="#f3a3a0" stroke-width="3"/>
-   <path d="M93 132q9 6 18 0" stroke="#754331" stroke-width="3" fill="none" stroke-linecap="round"/>
-   <path d="M62 152Q100 134 140 152L158 201H43Z" fill="#98613f"/>
-   <path d="M76 148L101 168L126 148" fill="none" stroke="#e9c78b" stroke-width="5"/>
-   <path d="M72 195H132L140 214H64Z" fill="#4b3a3a"/>
-   <path d="M88 65Q100 51 113 65" fill="none" stroke="#e8c69a" stroke-width="3"/>
-  </g>`,
-  elf:`<g>
-   <path d="M61 86L25 65Q16 59 28 52L76 54Q90 24 120 36Q146 47 143 89L132 126H69Z" fill="#27634f"/>
-   <path d="M70 73Q75 39 103 40Q132 41 136 75L131 107Q123 127 102 128Q79 124 70 105Z" fill="${skin}"/>
-   <path d="M66 65Q76 25 108 27Q140 30 146 62L128 51L112 61L95 45L77 66Z" fill="#1f6e55"/>
-   <path d="M24 64Q13 54 17 42Q30 48 42 52L71 62L65 77Z" fill="#2c8b66"/>
-   <circle cx="21" cy="43" r="8" fill="#e9c87b"/>
-   <path d="M83 84q7 -5 13 0M111 84q7 -5 13 0" fill="none" stroke="#3a302f" stroke-width="3" stroke-linecap="round"/>
-   <ellipse cx="94" cy="92" rx="3" ry="4" fill="#272b36"/><ellipse cx="117" cy="92" rx="3" ry="4" fill="#272b36"/>
-   <path d="M96 108q7 6 14 0" fill="none" stroke="#a54f50" stroke-width="3" stroke-linecap="round"/>
-   <path d="M87 122v14h28v-14" fill="${skin}"/>
-   <path d="M57 148Q77 130 102 132Q129 130 147 148L158 197H44Z" fill="#23805e"/>
-   <path d="M69 140L101 159L133 140L138 197H64Z" fill="#2f9c72"/>
-   <path d="M83 147H120" stroke="#e5c16d" stroke-width="5"/>
-   <rect x="91" y="145" width="20" height="12" rx="3" fill="#e7bd69"/>
-   <path d="M58 162L33 184L45 194L72 174M147 162L169 183L157 194L132 174" fill="${skin}"/>
-   <path d="M74 193H129L137 213H66Z" fill="#35415a"/>
-  </g>`,
-  frosty:`<g>
-   <circle cx="102" cy="70" r="35" fill="#eaf5fa" stroke="#a9d0e1" stroke-width="3"/>
-   <circle cx="102" cy="135" r="48" fill="#f2f8fb" stroke="#b8d6e2" stroke-width="3"/>
-   <circle cx="91" cy="66" r="4" fill="#25364b"/><circle cx="114" cy="66" r="4" fill="#25364b"/>
-   <path d="M99 78L128 83L100 88Z" fill="#e78e4c"/>
-   <path d="M91 96q11 9 22 0" fill="none" stroke="#8d6470" stroke-width="3" stroke-linecap="round"/>
-   <path d="M69 44Q76 15 104 15Q132 15 138 44Z" fill="#2e3c58"/>
-   <rect x="67" y="40" width="73" height="10" rx="5" fill="#465a77"/>
-   <path d="M60 110Q101 128 143 108L148 126Q102 145 55 126Z" fill="#b84b56"/>
-   <path d="M117 124L131 177L112 178L102 135Z" fill="#d45d63"/>
-   <circle cx="91" cy="128" r="4" fill="#d3e5ee"/><circle cx="111" cy="150" r="4" fill="#d3e5ee"/><circle cx="94" cy="164" r="4" fill="#d3e5ee"/>
-   <path d="M57 132L31 153M145 132L171 153" stroke="#8e654c" stroke-width="7" stroke-linecap="round"/>
-  </g>`,
-  ginger:`<g>
-   <path d="M75 56Q63 40 51 52Q39 65 57 79L50 99Q34 113 47 128L58 137L55 169Q54 188 72 189H131Q150 187 146 168L143 137L157 126Q169 111 152 98L146 79Q164 62 149 51Q134 40 122 56Q101 43 75 56Z" fill="#b97848" stroke="#8e4e34" stroke-width="4"/>
-   <path d="M72 74Q101 59 130 74" stroke="#f7e7c7" stroke-width="6" fill="none" stroke-linecap="round"/>
-   <circle cx="82" cy="94" r="5" fill="#fff4df"/><circle cx="120" cy="94" r="5" fill="#fff4df"/>
-   <circle cx="83" cy="94" r="2.3" fill="#3b2b35"/><circle cx="120" cy="94" r="2.3" fill="#3b2b35"/>
-   <path d="M91 112q10 10 20 0" fill="none" stroke="#fff1d9" stroke-width="5" stroke-linecap="round"/>
-   <path d="M77 131Q101 142 126 131" fill="none" stroke="#f8e8c8" stroke-width="5" stroke-linecap="round"/>
-   <circle cx="68" cy="145" r="7" fill="#f4c66f"/><circle cx="136" cy="145" r="7" fill="#f4c66f"/>
-   <path d="M74 177L69 207M128 177L134 207" stroke="#9a5d3d" stroke-width="13" stroke-linecap="round"/>
-   <path d="M60 210H80M125 210H145" stroke="#4d3a3a" stroke-width="8" stroke-linecap="round"/>
-  </g>`,
-  nutcracker:`<g>
-   <path d="M63 82Q66 42 101 39Q139 40 140 82L134 123H68Z" fill="#e2b48a"/>
-   <path d="M59 55H143V71H59Z" fill="#273b59" stroke="#d8b66f" stroke-width="3"/>
-   <path d="M73 55L77 25H125L131 55Z" fill="#b8424d" stroke="#e4c37a" stroke-width="3"/>
-   <path d="M88 25V13H112V25" fill="#e8c77e"/><circle cx="100" cy="13" r="6" fill="#e8c77e"/>
-   <path d="M82 82q7 -5 13 0M108 82q7 -5 13 0" fill="none" stroke="#342c35" stroke-width="3" stroke-linecap="round"/>
-   <ellipse cx="93" cy="91" rx="3" ry="4" fill="#302d38"/><ellipse cx="115" cy="91" rx="3" ry="4" fill="#302d38"/>
-   <path d="M78 103H124L117 117H85Z" fill="#3b2935"/>
-   <path d="M84 105L100 112L116 105" stroke="#f4e1c4" stroke-width="3" fill="none"/>
-   <path d="M87 119H115V135H87Z" fill="#e2b48a"/>
-   <path d="M56 148Q77 130 101 132Q128 130 147 148L158 196H43Z" fill="#b9434e"/>
-   <path d="M73 139L101 163L130 139L138 196H64Z" fill="#304c6d"/>
-   <path d="M93 143H109V191H93Z" fill="#e7c476"/>
-   <circle cx="101" cy="155" r="4" fill="#fff0c4"/><circle cx="101" cy="174" r="4" fill="#fff0c4"/>
-   <path d="M58 160L33 184L45 194L72 174M146 160L169 184L157 194L132 174" fill="#e2b48a"/>
-   <path d="M74 193H129L137 213H66Z" fill="#27364d"/>
-  </g>`
- };
- const glow={santa:'#f2c16c',rudolph:'#d98458',elf:'#69c6a0',frosty:'#b9e4f5',ginger:'#d99a61',nutcracker:'#d76d76',tala:'#f2c86a',junjun:'#70c9a8',belen:'#e6a17c'}[c.id]||'#e9c17b';
- return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 220" role="img" aria-label="${c.name}" preserveAspectRatio="xMidYMid meet">
-  <defs>
-   <radialGradient id="${uid}-halo"><stop offset="0" stop-color="${glow}" stop-opacity=".27"/><stop offset="1" stop-color="${glow}" stop-opacity="0"/></radialGradient>
-   <linearGradient id="${uid}-rim" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff1ce" stop-opacity=".72"/><stop offset="1" stop-color="${glow}" stop-opacity=".08"/></linearGradient>
-   <filter id="${uid}-shadow" x="-30%" y="-20%" width="160%" height="160%"><feDropShadow dx="0" dy="7" stdDeviation="5" flood-color="#07111e" flood-opacity=".36"/></filter>
-  </defs>
-  <circle cx="100" cy="106" r="92" fill="url(#${uid}-halo)"/>
-  <circle cx="100" cy="106" r="75" fill="none" stroke="url(#${uid}-rim)" stroke-width="1.5" opacity=".65"/>
-  <path d="M30 174Q100 191 170 174" fill="none" stroke="${glow}" stroke-opacity=".2" stroke-width="2"/>
-  <circle cx="37" cy="58" r="2.5" fill="#fff0c8" opacity=".8"/><circle cx="164" cy="49" r="2" fill="#fff0c8" opacity=".7"/>
-  <path d="M36 91l3 7 7 3-7 3-3 7-3-7-7-3 7-3Z M164 124l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z" fill="${glow}" opacity=".72"/>
-  <g filter="url(#${uid}-shadow)">${figures[c.id]||figures.santa}</g>
- </svg>`;
+ return cqNewCharacter(c,uid,pose,stage);
 }
 
 // Paskong Pinoy: original offline vector scenery, built in layers.
@@ -286,14 +154,14 @@ function drawPinoyStage(ctx,t,W,H,feedback,mapId='pinoy'){
  const skyTint={snow:'#8abbe0',workshop:'#b08ab0',candy:'#e6a4bb',city:'#6b86bf',plaza:'#e4b57c',coast:'#67b3c0',forest:'#6ca18a'}[mapId];
  if(skyTint){ctx.save();ctx.globalAlpha=.20;ctx.fillStyle=skyTint;ctx.fillRect(0,0,W,250);ctx.restore();}
  const tile=(im,w,speed)=>{if(!ready(im))return;const off=(scroll*speed)%w;for(let x=-off;x<W;x+=w)ctx.drawImage(im,x,0,w,H);};
- tile(a.far,480,8);const villageOffset=scroll*28,first=Math.floor(villageOffset/840);for(let j=-1;j<=Math.ceil(W/840);j++){const im=a.village[((first+j)%3+3)%3];if(ready(im))ctx.drawImage(im,j*840-villageOffset%840,0,840,H);}
+ tile(a.far,480,15);const villageOffset=scroll*48,first=Math.floor(villageOffset/840);for(let j=-1;j<=Math.ceil(W/840);j++){const im=a.village[((first+j)%3+3)%3];if(ready(im))ctx.drawImage(im,j*840-villageOffset%840,0,840,H);}
  ctx.fillStyle='#665e5c';ctx.fillRect(0,280,W,10);ctx.fillStyle='#bd9d79';ctx.fillRect(0,288,W,3);
  ctx.fillStyle='#41414b';ctx.fillRect(0,291,W,79);ctx.fillStyle='#56515a';ctx.fillRect(0,291,W,12);
  ctx.fillStyle='#88796b';for(let x=-(scroll*75%94);x<W;x+=94)ctx.fillRect(x,341,37,2);
  // Festive background life stays on the sidewalk, behind the playable lane.
- const origin=Math.floor(scroll*28/285);
+ const origin=Math.floor(scroll*48/285);
  for(let j=-1;j<Math.ceil(W/285)+1;j++){
-  const i=origin+j,x=j*285-(scroll*28%285);
+  const i=origin+j,x=j*285-(scroll*48%285);
   if(ready(a.flags))ctx.drawImage(a.flags,x,81,240,42);
   const lan=a.lanterns[((i%3)+3)%3];
   if(ready(lan)){ctx.save();if(feedback==='good'||feedback==='bad'){const glow=ctx.createRadialGradient(x+60,136,4,x+60,136,37);glow.addColorStop(0,feedback==='good'?'#7ff3a64d':'#ff77704d');glow.addColorStop(1,'#ffffff00');ctx.fillStyle=glow;ctx.fillRect(x+23,99,74,74);}ctx.translate(x+60,96);ctx.rotate(Math.sin(now*1.4+i)*.065);ctx.drawImage(lan,-30,0,60,92);ctx.restore();}
@@ -304,7 +172,8 @@ function drawPinoyStage(ctx,t,W,H,feedback,mapId='pinoy'){
  for(let i=0;i<26;i++){let x=(i*137+now*3)%W,y=34+(i*83)%225;ctx.globalAlpha=.18+.22*(1+Math.sin(now*1.7+i));ctx.fillStyle='#ffd88b';ctx.fillRect(x,y,i%5===0?2:1,i%5===0?2:1);}ctx.globalAlpha=1;
 }
 
-export function loadSprite(id){const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(characterSVG(id));return img;}
+const cqSpriteCache=new Map();
+export function loadSprite(id,pose='idle'){const key=id+':'+pose;if(!cqSpriteCache.has(key)){const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(characterSVG(id,pose,true).replace(' viewBox=', ' width="200" height="220" viewBox='));cqSpriteCache.set(key,img);}return cqSpriteCache.get(key);}
 // Obstacle art uses layered silhouettes, gradients, highlights and ground shadows.
 function obstacleArt(ctx,x,y,style){
  ctx.save();ctx.translate(x,y);ctx.scale(1.42,1.42);
@@ -351,6 +220,15 @@ function obstacleArt(ctx,x,y,style){
  ctx.restore();
 }
 const obstacleRaster=new Map();
+// A committed success always completes its visible arc, even when the next beat is a rest.
+export function carolerJumpHeight(visual,now){
+ if(!['success','protected'].includes(visual?.kind)||!Number.isFinite(visual.at))return 0;
+ const elapsed=now-visual.at;
+ const duration=visual.launchedAt!=null?1.10:.82;
+ if(elapsed<0||elapsed>=duration)return 0;
+ const u=elapsed/duration;
+ return 142*Math.sin(Math.PI*u)**.75;
+}
 export function drawStage(ctx,t,game){
  const canvas=ctx.canvas, wall=performance.now();if(!game.stageRect||wall-(game.stageRectAt||0)>250){game.stageRect=canvas.getBoundingClientRect();game.stageRectAt=wall;}const rect=game.stageRect,dpr=Math.min(1,window.devicePixelRatio||1);
  const pw=Math.max(1,Math.round(rect.width*dpr)),ph=Math.max(1,Math.round(rect.height*dpr));
@@ -366,22 +244,27 @@ export function drawStage(ctx,t,game){
  const gate=game.song.gates[game.gateIndex];
  const until=gate?gate.end+delay-t:Infinity;
  // One continuous arc per resolved obstacle, independent of flickering pitch.
- const elapsed=phase-(visual.at||0);
- const flight=!rest&&visual.kind==='success';
- const u=Math.max(0,Math.min(1,elapsed/.62));
- const jump=flight?Math.sin(Math.PI*u)*101:0;
- const hit=!rest&&visual.kind==='hit'&&elapsed<.65,bob=jump>0?0:Math.sin(sceneryTime*14)*2.5;
- ctx.fillStyle='#292938';ctx.beginPath();ctx.ellipse(heroX,ground+3,29-jump*.15,5,0,0,7);ctx.fill();
+ const elapsed=visual.launchedAt!=null?(t-visual.launchedAt)/(visual.rate||1):phase-(visual.at||0);
+ const jump=carolerJumpHeight(visual,(visual.at||0)+elapsed);
+ const hit=visual.kind==='hit'&&elapsed<.65,bob=jump>0?0:Math.sin(sceneryTime*14)*2.5;
+ ctx.fillStyle='#292938';ctx.beginPath();ctx.ellipse(heroX,ground+3,Math.max(8,29-jump*.15),5,0,0,7);ctx.fill();
  // Obstacles travel at a constant rate instead of piling up at the screen edge.
  const approach=Math.min(3.3,Math.max(1.2,(W-heroX-38)/165));
+ const obstacleX=obstacle=>{const contact=obstacle.collision??obstacle.end+delay,span=Math.max(.15,obstacle.appear!=null?contact-obstacle.appear:approach),delta=contact-t;
+  const distance=Math.max(8,W-heroX-50-58),speed=Math.max(250,distance/span);
+  return heroX+50+(delta>=0?delta/span*distance:delta*speed);
+ };
  if(!rest)for(let gi=game.gateIndex;gi<game.song.gates.length;gi++){const obstacle=game.song.gates[gi];if(obstacle.appear!=null&&t<obstacle.appear)break;
   const delta=(obstacle.collision??obstacle.end+delay)-t;
   if(obstacle.appear!=null?(!obstacleVisible(game.song,obstacle,t)||t>=obstacle.collision):(delta>approach||delta<-.07))continue;
   const span=obstacle.appear!=null?obstacle.collision-obstacle.appear:approach;
-  const x=heroX+Math.max(0,delta)/span*(W-heroX-72);
+  const contactGap=50;
+  const x=obstacleX(obstacle);
   // Amber ground marker separates the challenge from the busy barangay scenery.
   ctx.save();ctx.fillStyle='#ffd374';ctx.globalAlpha=.8;ctx.beginPath();ctx.ellipse(x,ground+5,43,5,0,0,7);ctx.fill();ctx.restore();
   drawObstacle(x,ground,obstacle.id);
+  ctx.save();ctx.translate(x,ground-148+Math.sin(phase*4+obstacle.id)*4);ctx.fillStyle='#ffe39a';ctx.strokeStyle='#a87339';ctx.lineWidth=1.5;ctx.beginPath();for(let j=0;j<10;j++){const angle=-Math.PI/2+j*Math.PI/5,r=j%2?5:12;j?ctx.lineTo(Math.cos(angle)*r,Math.sin(angle)*r):ctx.moveTo(Math.cos(angle)*r,Math.sin(angle)*r);}ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
+  game.renderedGates?.add(obstacle.id);
   // A high-contrast, anchored warning stays visible from the first appearance.
   const wx=Math.min(W-90,Math.max(85,x)), wy=ground-125;
   ctx.save();ctx.fillStyle='#202438';ctx.strokeStyle='#ffcf70';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(wx-71,wy-19,142,24,6);ctx.fill();ctx.stroke();
@@ -391,16 +274,49 @@ export function drawStage(ctx,t,game){
   ctx.fillStyle='#ffcf70';ctx.beginPath();ctx.moveTo(wx-6,wy+6);ctx.lineTo(wx+6,wy+6);ctx.lineTo(wx,wy+13);ctx.fill();
   ctx.restore();
  }
- if(!rest&&visual.atSong!=null&&elapsed<.58){const prior=visual.gate||game.song.gates[game.gateIndex-1];if(prior&&(prior.appear!=null?obstacleVisible(game.song,prior,t):true))drawObstacle(heroX-Math.max(0,elapsed)*165,ground,prior.id);}
+ if(visual.atSong!=null&&elapsed>=0&&elapsed<1.7){
+  const prior=visual.gate||game.song.gates[game.gateIndex-1];
+  const gap=50;
+  if(prior){const x=obstacleX(prior);if(x>-100&&x<W+100)drawObstacle(x,ground,prior.id);}
+ }
+ // Festive ground trail and sparkling response to the actual collision, not live pitch.
+ const reduced=typeof window.matchMedia==='function'&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(!reduced){
+  ctx.save();
+  if(game.feverActive){const glow=ctx.createLinearGradient(0,0,0,H);glow.addColorStop(0,'#f8cc6433');glow.addColorStop(.5,'#f8cc6400');glow.addColorStop(1,'#f8cc6433');ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);}
+  if(game.goldenTrail||game.feverActive){for(let i=0;i<12;i++){ctx.globalAlpha=(1-i/12)*.55;ctx.fillStyle=i%2?'#ffdf89':'#c2f4ac';ctx.beginPath();ctx.arc(heroX-i*8,ground-36-jump*.7+Math.sin(phase*8+i)*8,2+(12-i)*.24,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;}
+  for(let i=0;i<22;i++){
+   const x=((i*137.3-sceneryTime*(12+i%3*5))%W+W)%W,y=38+(i*53)%192+Math.sin(sceneryTime*1.7+i)*6;
+   ctx.globalAlpha=.18+.18*(1+Math.sin(sceneryTime*2+i))/2;ctx.fillStyle=i%3?'#ffe1a0':'#b9ead8';ctx.beginPath();ctx.arc(x,y,1.2+i%3*.4,0,Math.PI*2);ctx.fill();
+  }
+  if(visual.kind==='success'&&elapsed>=0&&elapsed<.9){
+   for(let i=0;i<16;i++){
+    const angle=i*Math.PI*2/16,dist=20+elapsed*102,xx=heroX+Math.cos(angle)*dist,yy=ground-68-jump*.5+Math.sin(angle)*dist*.58;
+    ctx.globalAlpha=Math.max(0,1-elapsed/.9);ctx.fillStyle=i%2?'#f9d478':'#9af2b6';ctx.beginPath();ctx.arc(xx,yy,2.5+(i%3),0,Math.PI*2);ctx.fill();
+   }
+  }
+  if(hit){ctx.globalAlpha=.22*(1-elapsed/.65);ctx.fillStyle='#ff6666';ctx.beginPath();ctx.arc(heroX,ground-42,65,0,Math.PI*2);ctx.fill();}
+  ctx.restore();
+ }
  // Player is always rendered above the obstacle art.
- if(!hit||Math.floor(phase*13)%2){
-  if(game.sprite?.complete&&game.sprite.naturalWidth){ctx.imageSmoothingEnabled=true;ctx.drawImage(game.sprite,heroX-47,ground-94-jump+bob,94,94);}
+ if(!hit||reduced||Math.floor(phase*8)%2){
+  if(game.sprite?.complete&&game.sprite.naturalWidth){
+   const airborne=jump>18,landing=elapsed>=.92&&elapsed<1.16&&['success','protected'].includes(visual.kind);
+   const pose=airborne?loadSprite(game.character.id,'jump'):game.sprite;
+   const im=pose.complete&&pose.naturalWidth?pose:game.sprite;
+   const personality=characters.indexOf(game.character)%3;
+   ctx.save();ctx.translate(heroX,ground-jump+bob);if(!reduced){ctx.rotate(airborne?Math.sin(Math.PI*Math.min(1,elapsed/1.1))*(personality===0?-.13:personality===1?.10:-.06):0);ctx.scale(landing?1.10:1,landing?.88:1);}
+   ctx.imageSmoothingEnabled=true;ctx.drawImage(im,-53,-116,106,116);ctx.restore();
+  }
   else{ctx.font='58px sans-serif';ctx.fillText(game.character.emoji,heroX-35,ground-9-jump);}
  }
- if(!rest&&visual.kind&&elapsed<.9){
-  const message=visual.kind==='success'?'NICE DODGE!':visual.kind==='safe'?'NOT SCORED':'−1 LIFE';
+ if(game.festiveOutfit){ctx.save();ctx.fillStyle='#e6b866';ctx.strokeStyle='#9b7137';ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(heroX-13,ground-62-jump+bob,27,7,3);ctx.fill();ctx.stroke();ctx.beginPath();ctx.roundRect(heroX+6,ground-57-jump+bob,7,19,2);ctx.fill();ctx.stroke();ctx.fillStyle='#fff0c5';ctx.fillRect(heroX+6,ground-45-jump+bob,7,3);ctx.restore();}
+ if(game.goldenMic){ctx.save();ctx.fillStyle='#ffda80';ctx.fillRect(heroX+26,ground-63-jump+bob,4,14);ctx.beginPath();ctx.ellipse(heroX+28,ground-65-jump+bob,5,6,0,0,7);ctx.fill();ctx.restore();}
+ if(visual.kind==='success'&&elapsed>=0&&elapsed<.82){ctx.save();ctx.fillStyle='#ffe9aa';ctx.font='bold 20px system-ui';ctx.textAlign='center';ctx.fillText('★ +1',heroX+35,Math.max(40,ground-133-jump-elapsed*22));ctx.restore();}
+ if(['success','hit','protected'].includes(visual.kind)&&elapsed>=0&&elapsed<1.2){
+  const message=visual.kind==='protected'?'SAFE JUMP':visual.kind==='success'?(visual.award||'NICE DODGE!'):(visual.award||'MISS -20')+' · -1 LIFE';
   ctx.save();ctx.font='bold 21px system-ui';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#173448';
-  ctx.strokeText(message,heroX,ground-118-jump);ctx.fillStyle=visual.kind==='hit'?'#ffb1a3':visual.kind==='success'?'#aaf5b9':'#ffe4a6';ctx.fillText(message,heroX,ground-118-jump);ctx.restore();
+  const messageY=Math.max(62,ground-108-jump);ctx.strokeText(message,heroX,messageY);ctx.fillStyle=visual.kind==='hit'?'#ffb1a3':visual.kind==='success'?'#aaf5b9':'#ffe4a6';ctx.fillText(message,heroX,messageY);ctx.restore();
  }
 
 }

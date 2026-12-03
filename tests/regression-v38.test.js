@@ -25,7 +25,7 @@ test('all 11 default tracks now have more than one obstacle; safe windows retain
 });
 test('compact challenge: sustained silence is a miss, a short breath or no confirmed pitch is not a successful dodge',()=>{
  const make=(type,seconds)=>{const e=newGateEvidence();for(let i=0;i<Math.round(seconds/.05);i++)recordGate(e,type,.05,type==='good'?0:null);return e;};
- assert.equal(gateOutcome(make('missing',.65),true,true),'hit');
+ assert.equal(gateOutcome(make('missing',.65),true,true,.65),'hit');
  assert.equal(gateOutcome(make('missing',.3),true,true),'safe');
  assert.equal(gateOutcome(make('unknown',1.2),true,true),'safe');
  assert.equal(performanceScore(make('missing',1)).score,0);

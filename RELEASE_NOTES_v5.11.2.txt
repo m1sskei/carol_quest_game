@@ -1,0 +1,3 @@
+Carol Quest 5.11.2 — Four-grade scoring / horizontal map carousel
+
+Only four player-facing grades. Final points match HUD, grade-derived percentage for stars and ranking. Old scores remain in legacy storage; new runs use separate keys. Protected input gaps have no label or penalty. Map picker displays previous/selected/next with horizontal animation, clickable side previews, arrows and wraparound. Character voice lines remain disabled.

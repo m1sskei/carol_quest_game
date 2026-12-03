@@ -2718,7 +2718,7 @@ body[data-screen=game] #lyricFallback:not([hidden]){display:block!important;posi
   gap:0!important;
   perspective:none!important;
 }
-.map-select .map-wheel .wheel-slot:not(.active){display:none!important}
+.map-select .map-wheel .wheel-slot:not(.active){display:grid!important}
 .map-select .map-wheel .wheel-slot.active{
   width:100%!important;
   height:100%!important;
@@ -3610,3 +3610,357 @@ body[data-screen=result] .result .row button{min-height:46px!important;font-size
  .result-screen.celebrate>.result,.result-badge .result-hero{animation:none}
  .map-arrow{transition:none}
 }
+
+/* CQ forgiving scoring patch */
+
+body[data-screen="game"]
+#questWorld[data-pitch="good"] .christmas-feedback i {
+    background:#66ff9d!important;
+    box-shadow:
+        0 0 8px #66ff9d,
+        0 0 22px #38e891!important;
+    opacity:1!important;
+}
+
+body[data-screen="game"]
+#questWorld[data-pitch="bad"] .christmas-feedback i {
+    background:#ff4659!important;
+    box-shadow:
+        0 0 8px #ff4659,
+        0 0 22px #ff344f!important;
+    opacity:1!important;
+}
+
+body[data-screen="game"]
+#rhythmStrip[data-rhythm="good"] #rhythmStatus {
+    color:#9bffc1!important;
+    text-shadow:0 0 12px #40dc8066;
+}
+
+body[data-screen="game"]
+#rhythmStrip[data-rhythm="bad"] #rhythmStatus {
+    color:#ff9a9a!important;
+}
+
+body[data-screen="game"] #gameScore {
+    font-variant-numeric:tabular-nums;
+    color:#ffd166!important;
+}
+
+/* v5.11.1: all accepted scoring tiers share the same green lights. */
+#rhythmStrip #rhythmPrompt {white-space:normal;overflow:visible;text-overflow:clip;line-height:1.25}
+#rhythmStrip #rhythmStatus {white-space:normal;line-height:1.1}
+
+
+/* v5.11.2 — horizontal world carousel, with two visible neighbors. */
+.map-select .select-inner{width:min(1000px,100%)!important;grid-template-rows:auto minmax(0,1fr) auto auto!important}
+.map-select .map-stage{align-self:center;align-items:center;width:min(900px,100%)!important;height:min(100%,330px)!important;min-height:0;padding:0 36px;box-sizing:border-box;overflow:hidden}
+.map-select .map-stage>.map-wheel{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.65fr) minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;align-items:center!important;gap:clamp(7px,1.5vw,16px)!important;height:100%!important;max-height:310px!important;min-height:0!important;overflow:visible!important;padding:8px 2px!important;box-sizing:border-box}
+.map-select .map-wheel .wheel-slot{position:relative;width:100%!important;min-width:0!important;height:76%!important;min-height:0!important;max-height:220px!important;grid-template-rows:minmax(0,1fr) auto!important;gap:5px!important;padding:6px!important;border-radius:12px!important;align-self:center;transform-origin:top left;overflow:hidden!important}
+.map-select .map-wheel .wheel-slot:not(.active){display:grid!important;opacity:.76!important;border:1px solid #a7b5c788!important;background:#12263de8!important;box-shadow:0 4px 14px #050d1d88!important}
+.map-select .map-wheel .wheel-slot:not(.active):hover{opacity:1!important;border-color:#f2d28a!important}
+.map-select .map-wheel .wheel-slot.active{height:100%!important;max-height:290px!important;z-index:2;padding:8px!important;border:2px solid #f2d28a!important;box-shadow:0 7px 18px #050d1da0!important}
+.map-select .map-wheel .wheel-art{width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important;padding:0!important}
+.map-select .map-wheel .map-feature-art,.map-select .map-wheel .map-feature-art svg{width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;filter:none!important}
+.map-select .map-wheel .slot-copy{padding:2px!important;gap:2px!important}
+.map-select .map-wheel .slot-name{font-size:clamp(11px,1.6vw,15px)!important;line-height:1.15!important;white-space:normal!important;text-align:center!important}
+.map-select .map-wheel .active .slot-name{font-size:clamp(15px,2vw,21px)!important;letter-spacing:0!important}
+.map-select .map-wheel .slot-detail,.map-select .map-wheel .selected-marker{display:none!important}
+.map-select .map-arrow{top:50%!important;translate:0 -50%;width:32px!important;height:44px!important;font-size:27px!important;border-radius:10px!important}
+.map-select .map-prev{left:0!important}.map-select .map-next{right:0!important}
+.map-navigation{display:flex;align-items:center;justify-content:center;gap:12px;font-size:11px;color:#d0dbe7;min-width:0}
+.map-count{font-variant-numeric:tabular-nums;color:#f2d28a}
+.map-select .map-dots{gap:6px}.map-select .map-dots i{width:6px;height:6px}
+.grade-breakdown{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;font-size:11px}
+.grade-breakdown span{padding:5px 8px;border:1px solid #74d8a66b;border-radius:7px;background:#123c35;color:#c6f9d6}
+.grade-breakdown span.miss{border-color:#ff65726b;background:#472a38;color:#ffd0d0}
+.grade-breakdown b{margin-right:3px}
+@media(max-width:600px){
+ .map-select .map-stage{padding:0 24px;height:min(100%,230px)!important}
+ .map-select .map-stage>.map-wheel{gap:4px!important;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr) minmax(0,1fr)!important}
+ .map-select .map-wheel .wheel-slot{padding:3px!important;border-radius:8px!important;height:68%!important}
+ .map-select .map-wheel .wheel-slot.active{padding:4px!important;height:100%!important}
+ .map-select .map-arrow{width:23px!important;height:36px!important;font-size:23px!important}
+ .map-select .map-wheel .slot-name{font-size:clamp(9px,2.7vw,12px)!important}
+ .map-select .map-wheel .active .slot-name{font-size:clamp(12px,3.4vw,16px)!important}
+ .map-navigation{gap:7px;font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){.map-select .map-arrow,.map-select .map-live{transition:none!important}}
+
+/* Keep heading, deck and navigation visually connected rather than stretching them apart. */
+.map-select .select-inner{grid-template-rows:auto minmax(0,330px) auto auto!important;align-content:center!important;gap:clamp(8px,2vh,16px)!important}
+@media(max-width:600px){.map-select .select-inner{grid-template-rows:auto minmax(0,230px) auto auto!important;gap:10px!important}}
+@media(max-height:500px){.map-select .select-inner{grid-template-rows:auto minmax(0,210px) auto auto!important;gap:5px!important}}
+
+/* v5.11.4 — unified festive UI. Shared surfaces, type and layout tokens. */
+:root{--cq-night:#092822;--cq-deep:#071e1c;--cq-forest:#17463b;--cq-cream:#fff0d1;--cq-gold:#eac878;--cq-muted:#b9d5c7;--cq-border:#eac87880;--cq-radius:16px;--cq-ui:system-ui,-apple-system,"Segoe UI",sans-serif}
+body{background:radial-gradient(ellipse at 50% 0,#224e40,#081e1d 70%)!important}
+body[data-screen] #app :is(.cq-home,.cq-selection,.ready-screen,.result-screen){border:1px solid var(--cq-border)!important;border-radius:var(--cq-radius)!important;background:radial-gradient(ellipse at 50% 18%,#285646,#092822 70%)!important;box-shadow:0 12px 32px #0005!important;color:var(--cq-cream)}
+body[data-screen] #app :is(.cq-home,.cq-selection,.ready-screen,.result-screen) :is(.primary,.secondary){font-family:var(--cq-ui)!important;font-size:15px!important;font-weight:750!important;letter-spacing:0!important;line-height:1.2!important;min-height:44px!important;max-width:100%;border-radius:10px!important;padding:10px 16px!important;white-space:normal!important;box-shadow:none!important;transform:none!important}
+body[data-screen] #app :is(.cq-home,.cq-selection,.ready-screen,.result-screen) .primary{background:linear-gradient(#f5d88e,#d6a957)!important;color:#162c23!important;border:1px solid #ffe2a1!important}
+body[data-screen] #app :is(.cq-home,.cq-selection,.ready-screen,.result-screen) .secondary{background:#173e35!important;color:var(--cq-cream)!important;border:1px solid #719786!important}
+body[data-screen] #app :is(.cq-home,.cq-selection,.ready-screen,.result-screen) button:hover{filter:brightness(1.14)}
+body[data-screen] #app :is(.cq-home,.cq-selection,.ready-screen,.result-screen) button:focus-visible{outline:3px solid var(--cq-gold)!important;outline-offset:3px!important}
+body[data-screen] #app :is(.cq-home,.cq-selection,.ready-screen,.result-screen) h2{font-family:var(--cq-ui)!important;font-weight:800!important;font-size:clamp(25px,3.7vw,36px)!important;line-height:1.12!important;letter-spacing:-.035em!important;text-transform:none!important;color:var(--cq-cream)!important;text-shadow:none!important;margin:0!important}
+body[data-screen] #app :is(.cq-selection,.ready-screen)>.landscape{opacity:.24!important;filter:saturate(.75)!important}
+body[data-screen] #app :is(.cq-selection,.ready-screen):after{background:linear-gradient(0deg,#071e1cee,#102d2388 70%)!important}
+/* Main menu: a centered title, warm stage lighting and uncluttered actions. */
+body[data-screen=home] #app{height:calc(100dvh - 34px)!important;min-height:0!important;padding:10px!important;overflow:auto!important}
+body[data-screen=home] #app .cq-home{width:100%!important;height:100%!important;min-height:470px!important;max-height:none!important;display:grid!important;grid-template-rows:auto minmax(0,1fr) auto;place-items:center!important;padding:18px clamp(12px,3vw,32px)!important;isolation:isolate}
+body[data-screen=home] #app .cq-home:after{background:radial-gradient(ellipse at 50% 37%,#d1ab5033,transparent 43%),linear-gradient(0deg,#071e1cf5,#09282288 60%,#071e1cbb)!important}
+body[data-screen=home] #app .cq-home .landscape{opacity:.73!important;filter:saturate(.95)!important}
+.cq-home-top,.cq-home-bottom{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;width:100%;color:var(--cq-gold);font:700 11px/1.2 var(--cq-ui);letter-spacing:.13em;gap:8px}
+.cq-home-bottom{justify-content:center;color:var(--cq-muted);letter-spacing:.1em}
+.cq-home-bottom span{color:var(--cq-gold)}
+body[data-screen=home] #app .cq-home .hero-content{width:min(790px,100%)!important;height:auto!important;min-height:0!important;max-height:none!important;padding:10px 0!important;display:grid!important;gap:clamp(7px,1.4vh,13px)!important;justify-items:center!important;align-content:center!important;transform:none!important}
+.cq-home-emblem{width:42px;height:42px;display:grid;place-items:center;border:1px solid #eac87888;border-radius:50%;color:#ffe2a1;background:#d8b96a16;font-size:25px;box-shadow:0 0 24px #eac87840}
+body[data-screen=home] #app .cq-home .title-kicker{font:750 12px/1.2 var(--cq-ui)!important;letter-spacing:.22em!important;color:var(--cq-gold)!important;text-shadow:none!important}
+body[data-screen=home] #app .cq-home h1{display:block!important;font-family:Georgia,serif!important;font-size:clamp(43px,8.2vw,106px)!important;font-weight:900!important;line-height:.98!important;letter-spacing:-.065em!important;color:var(--cq-cream)!important;text-shadow:0 3px #5b4127,0 8px 24px #000a!important;white-space:normal!important;max-width:100%;margin:0!important}
+body[data-screen=home] #app .cq-home h1 span{display:inline!important;color:inherit!important;font:inherit!important;text-shadow:inherit!important}
+body[data-screen=home] #app .cq-home h1 span:last-child{color:var(--cq-gold)!important}
+body[data-screen=home] #app .cq-home .title-sub{font:650 17px/1.25 var(--cq-ui)!important;letter-spacing:.06em!important;text-shadow:none!important;color:var(--cq-cream)!important}
+body[data-screen=home] #app .cq-home .hero-roster{height:clamp(62px,15vh,125px)!important;max-height:none!important;transform:none!important;margin:0!important}
+body[data-screen=home] #app .cq-home .hero-roster svg{max-height:100%!important;height:85%!important;max-width:30%!important}
+body[data-screen=home] #app .cq-home .hero-roster svg:nth-child(2){height:100%!important}
+body[data-screen=home] #app .cq-home .home-choice.large{width:min(320px,100%)!important;min-width:0!important;min-height:54px!important;font-size:18px!important;display:flex;justify-content:space-between;align-items:center;text-transform:none!important}
+body[data-screen=home] #app .cq-home .cq-home-links{width:min(520px,100%)!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px!important}
+body[data-screen=home] #app .cq-home .home-choice{min-width:0!important;text-transform:none!important}
+body[data-screen=home] #app .cq-home .home-choice.arcade-focus{outline:2px solid #ffe2a1!important;outline-offset:3px!important}
+body[data-screen=home] #app .cq-home .press-start{font:600 11px/1.2 var(--cq-ui)!important;color:var(--cq-muted)!important;text-shadow:none!important;letter-spacing:.04em!important}
+/* Identical selection geometry for all three content types. */
+body[data-screen] #app .cq-selection{min-height:400px!important;max-height:none!important;height:100%!important;display:grid!important;place-items:center!important}
+body[data-screen] #app .cq-selection .select-inner{width:min(940px,100%)!important;height:auto!important;max-height:none!important;min-height:0!important;grid-template-rows:auto auto auto auto!important;align-content:center!important;gap:12px!important;padding:16px 12px!important;overflow:visible!important}
+body[data-screen] #app .cq-selection.song-select .select-inner{grid-template-rows:auto auto auto auto auto!important}
+body[data-screen] #app .cq-selection .cq-select-heading{display:grid!important;gap:10px!important;justify-items:center!important;margin:0!important;padding:0!important}
+.cq-stepper{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;font:700 11px/1.2 var(--cq-ui);letter-spacing:.02em}
+.cq-stepper span{padding:6px 10px;border:1px solid #678e7a55;border-radius:6px;color:var(--cq-muted);background:#102e28}
+.cq-stepper span.current{color:#172d24;background:var(--cq-gold);border-color:var(--cq-gold)}
+.cq-stepper span.done{color:var(--cq-cream);border-color:#719786}
+.cq-deck-stage{width:100%;display:grid;grid-template-columns:32px minmax(0,1fr) 32px;gap:8px;align-items:center;min-width:0}
+body[data-screen] #app .cq-selection .cq-deck{width:100%!important;max-width:none!important;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;height:clamp(195px,40vh,325px)!important;max-height:none!important;min-height:0!important;gap:10px!important;padding:3px!important;align-items:center!important;overflow:visible!important;perspective:none!important;margin:0!important}
+body[data-screen] #app .cq-selection .cq-deck .wheel-slot{position:relative!important;inset:auto!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) auto!important;align-items:center!important;justify-items:center!important;width:100%!important;min-width:0!important;max-width:none!important;height:78%!important;min-height:0!important;max-height:none!important;padding:8px!important;gap:5px!important;margin:0!important;border:1px solid #719786!important;border-radius:12px!important;background:linear-gradient(145deg,#21483c,#102e28)!important;box-shadow:0 5px 13px #0004!important;transform:none!important;transform-origin:top left!important;opacity:.78!important;filter:none!important;overflow:hidden!important}
+body[data-screen] #app .cq-selection .cq-deck .wheel-slot.active{height:100%!important;opacity:1!important;border:2px solid var(--cq-gold)!important;background:radial-gradient(ellipse at 50% 20%,#52734b,#143a31 68%)!important;box-shadow:0 0 0 2px #eac87822,0 8px 20px #0006!important}
+body[data-screen] #app .cq-selection .cq-deck .wheel-slot .wheel-art{display:grid!important;place-items:center!important;position:relative!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;max-width:none!important;aspect-ratio:auto!important;padding:3px!important;margin:0!important;background:transparent!important;border:0!important;overflow:hidden!important}
+body[data-screen] #app .cq-selection .cq-deck .wheel-slot :is(.song-art,.map-feature-art){width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;min-height:0!important;display:grid!important;place-items:center!important;position:relative!important;overflow:hidden!important}
+body[data-screen] #app .cq-selection .cq-deck .wheel-slot .wheel-art svg{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;transform:none!important;animation:none!important;filter:none!important;margin:0!important}
+body[data-screen] #app .cq-selection .cq-deck .wheel-slot.hero-slot .wheel-art svg{width:auto!important}
+body[data-screen] #app .cq-selection .cq-deck .wheel-slot.carol-slot .song-art svg{width:auto!important;aspect-ratio:1!important}
+body[data-screen] #app .cq-selection .cq-deck .wheel-slot .slot-copy{display:grid!important;gap:3px!important;align-content:center!important;justify-items:center!important;text-align:center!important;min-height:0!important;width:100%!important;min-width:0!important;padding:0!important;margin:0!important}
+body[data-screen] #app .cq-selection .cq-deck .wheel-slot .slot-name{display:block!important;font:750 clamp(11px,1.65vw,16px)/1.18 var(--cq-ui)!important;letter-spacing:0!important;color:var(--cq-cream)!important;text-shadow:none!important;white-space:normal!important;overflow-wrap:anywhere!important}
+body[data-screen] #app .cq-selection .cq-deck .wheel-slot.active .slot-name{font-size:clamp(14px,2.2vw,21px)!important}
+body[data-screen] #app .cq-selection .cq-deck .wheel-slot .slot-detail{display:block!important;font:500 11px/1.2 var(--cq-ui)!important;color:var(--cq-muted)!important;white-space:normal!important}
+body[data-screen] #app .cq-selection .cq-deck .wheel-slot .selected-marker{display:none!important}
+body[data-screen] #app .cq-selection .cq-deck .preview-status{font:600 10px/1.1 var(--cq-ui)!important;color:var(--cq-gold)!important}
+.cq-deck-arrow{display:grid;place-items:center;width:32px;height:44px;border:1px solid var(--cq-border);background:#173e35;color:var(--cq-cream);border-radius:9px;font:700 26px/1 var(--cq-ui);padding:0}
+.cq-deck-nav{display:flex;justify-content:center;align-items:center;gap:12px;color:var(--cq-muted);font:600 11px/1.2 var(--cq-ui);min-width:0}
+.cq-deck-nav b{color:var(--cq-gold);font-variant-numeric:tabular-nums}
+.cq-dots{display:flex;gap:4px;align-items:center}
+.cq-dots i{width:6px;height:6px;border-radius:50%;background:#719786}
+.cq-dots i.on{background:var(--cq-gold);box-shadow:0 0 7px #eac87866}
+body[data-screen] #app .cq-selection .select-actions{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)!important;gap:10px!important;width:min(380px,100%)!important;padding:0!important;margin:0!important;position:relative!important;inset:auto!important}
+body[data-screen] #app .cq-selection .select-actions button{width:100%!important;min-width:0!important}
+body[data-screen] #app .cq-selection .track-message{font:600 12px/1.2 var(--cq-ui)!important;min-height:0!important;margin:0!important}
+body[data-screen] #app .cq-selection .track-message:empty{display:none!important}
+body[data-screen] #app .cq-selection .map-live{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none}
+body[data-screen] #app .cq-selection .map-live.ready{opacity:1}
+/* Ready: one compact typographic scale, no screen-size-dependent oversized controls. */
+body[data-screen=input] #app .ready-screen{height:100%!important;min-height:430px!important;max-height:none!important;padding:12px!important;overflow:auto!important}
+body[data-screen=input] #app .cq-ready{width:min(590px,100%)!important;max-height:none!important;height:auto!important;min-height:0!important;padding:clamp(12px,2.2vw,24px)!important;display:grid!important;gap:12px!important;justify-items:stretch!important;background:linear-gradient(145deg,#21483cf5,#102e28fa)!important;border:1px solid var(--cq-border)!important;border-radius:var(--cq-radius)!important;box-shadow:0 10px 30px #0005!important;text-align:center}
+body[data-screen=input] #app .cq-ready .ready-song{font:650 16px/1.25 var(--cq-ui)!important;color:var(--cq-muted)!important;text-transform:none!important;letter-spacing:0!important}
+body[data-screen=input] #app .cq-ready .key-select{display:flex!important;justify-content:center!important;align-items:center!important;gap:12px!important;font:650 14px/1.2 var(--cq-ui)!important;margin:0!important}
+body[data-screen=input] #app .cq-ready .key-select button{min-width:44px!important;min-height:36px!important;padding:5px!important;font-size:18px!important}
+body[data-screen=input] #app .cq-ready .modes{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important;margin:0!important;width:100%!important}
+body[data-screen=input] #app .cq-ready .modes .mode{min-width:0!important;min-height:44px!important;width:100%!important;padding:8px 4px!important;font:650 14px/1.2 var(--cq-ui)!important;letter-spacing:0!important;text-align:center!important;background:#102e28!important;border:1px solid #719786!important;border-radius:9px!important;box-shadow:none!important}
+body[data-screen=input] #app .cq-ready .modes .mode strong{font:inherit!important}
+body[data-screen=input] #app .cq-ready .modes .mode.selected{border-color:var(--cq-gold)!important;background:#315342!important;color:var(--cq-cream)!important}
+body[data-screen=input] #app .cq-ready .ready-mic{display:grid!important;gap:8px!important;width:100%!important;padding:12px!important;background:#0b2924!important;border:1px solid #71978655!important;border-radius:12px!important}
+body[data-screen=input] #app .cq-ready .ready-mic-main{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:8px!important;align-items:center!important}
+body[data-screen=input] #app .cq-ready .ready-mic .mic-read{min-height:44px!important;font:700 15px/1.2 var(--cq-ui)!important;text-shadow:none!important;margin:0!important;padding:6px!important;border:1px solid #719786!important;background:#153c32!important;color:var(--cq-gold)!important;overflow-wrap:anywhere}
+body[data-screen=input] #app .cq-ready .ready-mic .ready-connect{min-height:44px!important;font-size:14px!important}
+body[data-screen=input] #app .cq-ready :is(.ready-hint,#micStatus){font:550 13px/1.3 var(--cq-ui)!important;text-transform:none!important;letter-spacing:0!important;color:var(--cq-muted)!important;min-height:0!important}
+body[data-screen=input] #app .cq-ready #deviceRow select{width:100%!important;min-height:38px!important;font:500 14px/1.2 var(--cq-ui)!important;border:1px solid #719786!important;background:#143a31!important;color:var(--cq-cream)!important;border-radius:8px}
+body[data-screen=input] #app .cq-ready .actions{display:grid!important;grid-template-columns:1fr 1.5fr!important;gap:8px!important;margin:0!important;width:100%!important}
+body[data-screen=input] #app .cq-ready .actions button{min-width:0!important;width:100%!important;min-height:44px!important}
+/* Results use normal flow and a dedicated responsive action grid. */
+body[data-screen=result] #app{height:calc(100dvh - 34px)!important;max-height:none!important;overflow:auto!important;display:block!important;padding:10px!important}
+body[data-screen=result] #app .result-screen{min-height:100%!important;height:auto!important;max-height:none!important;overflow:visible!important;display:grid!important;place-items:center!important;padding:12px!important;isolation:isolate}
+body[data-screen=result] #app .result-screen::before{background:linear-gradient(0deg,#071e1cee,#102d23aa)!important;border-radius:inherit}
+body[data-screen=result] #app .cq-result{position:relative!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:none!important;grid-auto-rows:auto!important;align-content:start!important;align-items:center!important;justify-items:stretch!important;gap:8px!important;width:min(620px,100%)!important;min-width:0!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;padding:16px!important;margin:0 auto!important;background:linear-gradient(145deg,#21483c,#102e28)!important;border:1px solid var(--cq-border)!important;border-radius:var(--cq-radius)!important;box-shadow:0 10px 30px #0005!important;text-align:center;animation:none!important}
+body[data-screen=result] #app .cq-result>*{min-width:0!important;max-width:100%!important;margin:0!important;flex:none!important;grid-column:auto!important;grid-row:auto!important}
+body[data-screen=result] #app .cq-result .result-badge{height:56px!important;min-height:0!important;display:grid!important;place-items:center!important;position:relative!important}
+body[data-screen=result] #app .cq-result .result-hero{width:56px!important;height:56px!important;animation:none!important}
+body[data-screen=result] #app .cq-result .result-badge .trophy{position:absolute!important;right:calc(50% - 49px)!important;bottom:0!important;font-size:24px!important}
+body[data-screen=result] #app .cq-result .stars{font-size:21px!important;line-height:1!important;letter-spacing:4px!important;text-shadow:none!important}
+body[data-screen=result] #app .cq-result .arcade-score{font:850 clamp(28px,5vw,42px)/1.1 var(--cq-ui)!important;color:var(--cq-gold)!important;text-shadow:none!important;height:auto!important}
+body[data-screen=result] #app .cq-result .arcade-score span{font:650 14px/1 var(--cq-ui)!important}
+body[data-screen=result] #app .cq-result :is(p,small){font:550 12px/1.35 var(--cq-ui)!important;letter-spacing:0!important;color:var(--cq-muted)!important;overflow-wrap:anywhere}
+body[data-screen=result] #app .cq-result .result-stats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
+body[data-screen=result] #app .cq-result .result-stats>div{padding:8px 4px!important;min-width:0!important;background:#102e28!important;border:1px solid #71978655!important;border-radius:8px!important;font:550 11px/1.2 var(--cq-ui)!important}
+body[data-screen=result] #app .cq-result .result-stats b{font:750 21px/1.1 var(--cq-ui)!important;display:block!important;margin-bottom:3px}
+body[data-screen=result] #app .cq-result .grade-breakdown{gap:4px!important}
+body[data-screen=result] #app .cq-result .score-saved{padding:8px!important;border:1px solid #71978655!important;border-radius:10px!important;display:grid!important;gap:6px!important;background:#102e28!important}
+.cq-result-actions,.cq-name-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;width:100%;min-width:0}
+.cq-result-actions .cq-report,.cq-name-actions input{grid-column:1/-1}
+body[data-screen=result] #app .cq-result :is(.cq-result-actions,.cq-name-actions) button{position:static!important;width:100%!important;min-width:0!important;height:auto!important;min-height:44px!important;margin:0!important;transform:none!important;white-space:normal!important}
+body[data-screen=result] #app .cq-result .cq-name-actions input{width:100%!important;min-width:0!important;border:1px solid #719786!important;background:#173e35!important;color:var(--cq-cream)!important;border-radius:8px;padding:8px;font:600 14px/1.2 var(--cq-ui)}
+/* Gameplay: two separate areas so guidance can never masquerade as an award. */
+body[data-screen=game] #app #rhythmStrip{display:grid!important;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr) minmax(0,1.55fr)!important;gap:8px!important;align-items:center!important;background:#102e28!important;border-color:var(--cq-border)!important}
+body[data-screen=game] #app #rhythmStrip .rhythm-cue{min-width:0!important;display:flex!important;align-items:center!important;gap:7px!important}
+body[data-screen=game] #app #rhythmStrip .rhythm-medal{width:28px!important;height:28px!important;flex:0 0 28px!important}
+body[data-screen=game] #app #rhythmStrip :is(.rhythm-kicker,.cq-award>span){font:700 9px/1.1 var(--cq-ui)!important;letter-spacing:.08em!important;color:var(--cq-muted)!important}
+body[data-screen=game] #app #rhythmStrip #rhythmStatus{font:750 clamp(13px,1.6vw,18px)/1.15 var(--cq-ui)!important;letter-spacing:0!important;text-transform:none!important;text-shadow:none!important}
+body[data-screen=game] #app #rhythmStrip #rhythmPrompt{font:500 11px/1.2 var(--cq-ui)!important;color:var(--cq-muted)!important;white-space:normal!important}
+.cq-award{min-width:0;display:grid;gap:4px;padding:7px 10px;background:#0b2924;border:1px solid #71978655;border-radius:9px;align-content:center;min-height:48px}
+.cq-award strong{font:800 clamp(12px,1.6vw,18px)/1.1 var(--cq-ui);color:var(--cq-muted);overflow-wrap:anywhere}
+.cq-award[data-award=good] strong{color:#a1f5b5}
+.cq-award[data-award=bad] strong{color:#ff9f9f}
+body[data-screen=game] #app #bannerSmall{font:750 17px/1.2 var(--cq-ui)!important;letter-spacing:.05em!important}
+body[data-screen=game] #app #bannerBig{font:850 clamp(36px,7vw,64px)/1 var(--cq-ui)!important}
+body[data-screen=game] #app #bannerText{font:600 14px/1.2 var(--cq-ui)!important}
+@media(max-width:600px){
+ body[data-screen] #app .cq-selection .select-inner{gap:10px!important;padding:12px 6px!important}
+ .cq-deck-stage{grid-template-columns:24px minmax(0,1fr) 24px;gap:3px}
+ .cq-deck-arrow{width:24px;height:38px;font-size:22px}
+ body[data-screen] #app .cq-selection .cq-deck{gap:4px!important;height:clamp(170px,34vh,240px)!important}
+ body[data-screen] #app .cq-selection .cq-deck .wheel-slot{padding:4px!important;border-radius:8px!important}
+ body[data-screen] #app .cq-selection .cq-deck .wheel-slot .slot-detail{font-size:9px!important}
+ .cq-stepper{gap:4px;font-size:10px}.cq-stepper span{padding:5px 6px}
+ body[data-screen=home] #app .cq-home .cq-home-links{grid-template-columns:1fr!important;gap:5px!important;width:min(320px,100%)!important}
+ body[data-screen=home] #app .cq-home .cq-home-links button{min-height:38px!important;font-size:13px!important}
+ body[data-screen=home] #app .cq-home{min-height:580px!important}
+ body[data-screen=game] #app #rhythmStrip{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+ body[data-screen=game] #app #rhythmStrip .rhythm-lane{grid-column:1/-1!important}
+ body[data-screen=result] #app .cq-result{padding:12px!important}
+}
+@media(max-height:600px){
+ body[data-screen=home] #app .cq-home{min-height:440px!important}
+ body[data-screen=home] #app .cq-home .hero-roster{height:62px!important}
+ body[data-screen=home] #app .cq-home .cq-home-emblem{display:none}
+ body[data-screen] #app .cq-selection .cq-deck{height:200px!important}
+ body[data-screen] #app .cq-selection .select-inner{gap:8px!important}
+}
+@media(max-width:600px) and (max-height:600px){body[data-screen=home] #app .cq-home{min-height:530px!important}}
+body[data-screen=characters] #app,body[data-screen=maps] #app,body[data-screen=songs] #app,body[data-screen=input] #app{overflow:auto!important}
+@media(prefers-reduced-motion:reduce){body[data-screen] #app .cq-selection .wheel-slot{transition:none!important}}
+
+/* Final sizing: equal deck widths, compact result controls, stable card geometry. */
+body[data-screen] #app .cq-selection{grid-template-columns:minmax(0,1fr)!important}
+body[data-screen] #app .cq-selection .select-inner{justify-self:center!important;max-width:100%!important;width:min(940px,100%)!important}
+body[data-screen=result] #app .cq-result{gap:6px!important;padding:14px!important}
+body[data-screen=result] #app .cq-result .score-saved{width:100%!important;max-width:none!important;margin:0!important}
+body[data-screen=result] #app .cq-result .cq-name-actions input{width:100%!important;max-width:none!important}
+body[data-screen=result] #app .result-screen>.landscape{opacity:.27!important}
+@media(min-width:601px){
+ body[data-screen=result] #app .cq-result .cq-name-actions{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr)}
+ body[data-screen=result] #app .cq-result .cq-name-actions input{grid-column:auto!important}
+ body[data-screen=result] #app .cq-result .cq-result-actions{grid-template-columns:repeat(3,minmax(0,1fr))}
+ body[data-screen=result] #app .cq-result .cq-result-actions .cq-report{grid-column:2/4}
+ body[data-screen=result] #app .cq-result .cq-result-actions button{font-size:14px!important;min-height:42px!important}
+}
+body[data-screen=game] #app :is(.arcade-hud,.karaoke-rail,.quest-exit){background:linear-gradient(145deg,#17463b,#0b2924)!important;border-color:var(--cq-border)!important}
+body[data-screen=game] #app .karaoke-rail::after{background:linear-gradient(90deg,#0b2924,transparent 14%,transparent 86%,#0b2924)!important}
+body[data-screen=game] #app .arcade-hud{border-radius:12px!important}
+body[data-screen=game] #app .quest-quit{background:#173e35!important;border-color:#719786!important;color:var(--cq-cream)!important}
+body[data-screen] :is(#settings,.quest-exit,.arcade-board,.name-panel,.instructions){background:linear-gradient(145deg,#21483c,#102e28)!important;border-color:var(--cq-border)!important;color:var(--cq-cream)!important}
+
+/* v5.11.5 – Festive gameplay polish. All accents use the unified green / gold palette. */
+body[data-screen=home] #app .cq-home .hero-content{margin-inline:auto!important;justify-self:center!important;position:relative!important;left:auto!important;right:auto!important;text-align:center!important}
+body[data-screen=home] #app .cq-home .home-choice.large{position:relative!important;inset:auto!important;justify-self:center!important;justify-content:center!important;display:flex!important;margin:0 auto!important;gap:0!important;padding-inline:38px!important;box-shadow:0 5px 0 #85602e,0 0 24px #f4d17a30!important}
+body[data-screen=home] #app .cq-home .cq-start-arrow{position:absolute!important;right:18px!important;font-size:19px!important}
+body[data-screen=home] #app .cq-home .cq-light-title{letter-spacing:-.04em!important;line-height:1.06!important;position:relative!important;text-align:center!important}
+body[data-screen=home] #app .cq-home .cq-light-title .cq-light-word{display:inline-block!important;white-space:nowrap!important}
+.cq-light-title i{display:inline-block;font-style:normal;color:#fff2ca;text-shadow:0 2px #82562d,0 0 10px #f8d67f,0 0 27px #e9b65788;animation:cqTitleBulb 3.2s ease-in-out infinite;animation-delay:calc(var(--bulb)*-.31s)}
+.cq-light-title i:nth-child(3n+2){color:#c6f4d2;text-shadow:0 2px #286650,0 0 13px #94f1ac99,0 0 22px #94f1ac55}
+.cq-light-title i:nth-child(5n){color:#ffc2aa;text-shadow:0 2px #8a4644,0 0 12px #ffa39899,0 0 22px #ffa39855}
+@keyframes cqTitleBulb{0%,100%{filter:brightness(.92)}45%{filter:brightness(1.23)}65%{filter:brightness(1.07)}}
+body[data-screen=home] #app .cq-home .cq-home-emblem{color:#ffdb80!important;text-shadow:0 0 18px #ffdc84aa!important}
+body[data-screen=game] #app>.arcade-hud{grid-template-columns:auto minmax(0,1fr) auto auto auto auto!important;gap:clamp(4px,1vw,13px)!important;padding:8px 12px!important;border:1px solid #d1b36c77!important}
+body[data-screen=game] #app .arcade-streak{display:grid!important;justify-items:center!important;min-width:0!important;color:#d0ebd6!important}
+body[data-screen=game] #app .arcade-streak small{font:750 9px/1.2 var(--cq-ui)!important;letter-spacing:.07em!important;color:#b9d5c7!important}
+body[data-screen=game] #app .arcade-streak strong{font:800 clamp(16px,2.2vw,27px)/1.1 var(--cq-ui)!important;color:#f6d586!important}
+body[data-screen=game] #app .arcade-points{padding:5px 12px!important;border-radius:9px!important;background:#0b2924!important;border:1px solid #eac87844!important}
+body[data-screen=game] #app .arcade-points strong{color:#ffe3a1!important;font-variant-numeric:tabular-nums}
+body[data-screen=game] #app #rhythmStrip{background:linear-gradient(120deg,#1d483a,#102e28)!important;border-radius:12px!important}
+body[data-screen=game] #app .rhythm-lane{border:1px solid #eac87838!important;border-radius:9px!important;overflow:hidden!important}
+body[data-screen=game] #app #questWorld{border-radius:12px!important;border:1px solid #eac87888!important;overflow:hidden!important;isolation:isolate}
+body[data-screen=game] #app #questWorld[data-event=success]{box-shadow:inset 0 0 18px #99efb744,0 0 15px #73e0a525!important}
+body[data-screen=game] #app #questWorld[data-event=hit]{box-shadow:inset 0 0 22px #fc667466,0 0 15px #fc66743b!important}
+body[data-screen=game] #app .christmas-feedback i{animation:cqGameBulb 2.1s ease-in-out infinite!important;animation-delay:calc(var(--bulb-i,0)*-.11s)!important}
+@keyframes cqGameBulb{0%,100%{filter:brightness(.85)}50%{filter:brightness(1.22)}}
+body[data-screen=game] #app #questWorld[data-pitch=good] .christmas-feedback i{background:#83f3a8!important}
+body[data-screen=game] #app #questWorld[data-pitch=bad] .christmas-feedback i{background:#ff6979!important}
+body[data-screen=game] #app #progress{background:linear-gradient(90deg,#79ca94,#f4d179)!important;box-shadow:0 0 9px #f4d17955}
+body[data-screen=result] #app .cq-result .cq-festive-stars{display:flex!important;justify-content:center!important;gap:6px!important;font-size:clamp(22px,4vw,30px)!important;letter-spacing:0!important;min-height:34px!important}
+.cq-festive-stars .earned{color:#f8d67f;text-shadow:0 0 12px #f6cb5c88;animation:cqStarRise .46s cubic-bezier(.2,.75,.3,1.3) both;animation-delay:calc(var(--star-i)*.13s)}
+.cq-festive-stars .unearned{color:#729186}
+@keyframes cqStarRise{from{transform:translateY(7px) scale(.6);opacity:.2}to{transform:translateY(0) scale(1);opacity:1}}
+@media(max-width:680px){
+ body[data-screen=game] #app>.arcade-hud{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important;padding:6px!important}
+ body[data-screen=game] #app .arcade-hud>*{min-width:0!important;justify-self:stretch!important}
+ body[data-screen=game] #app .arcade-song{grid-column:auto!important;text-align:center!important}
+ body[data-screen=game] #app .arcade-points{padding:3px!important}
+ body[data-screen=game] #app .quest-quit{width:100%!important;min-width:0!important;padding:5px!important;font-size:11px!important}
+}
+@media(prefers-reduced-motion:reduce){.cq-light-title i,.cq-festive-stars .earned,body[data-screen=game] #app .christmas-feedback i{animation:none!important}}
+
+/* v5.12 – shared festive adventure components */
+body[data-screen=home] #app .cq-home .cq-home-links{grid-template-columns:repeat(4,minmax(0,1fr))!important;width:min(650px,100%)!important}
+.cq-lock{position:absolute;top:8px;left:8px;right:8px;padding:5px;border-radius:6px;background:#092822ed;color:#ffe2a0;border:1px solid #d1ae6b80;font:700 10px/1.2 var(--cq-ui);z-index:3}
+body[data-screen=game] #app>.arcade-hud{grid-template-columns:auto minmax(0,1fr) auto auto minmax(105px,145px) auto auto!important}
+body[data-screen=game] #app .cq-fever-hud{display:grid!important;min-width:0;gap:4px;justify-items:stretch;align-content:center;padding:4px 7px;border:1px solid #eac87844;border-radius:8px;background:#092822}
+.cq-fever-hud small{font:750 9px/1.15 var(--cq-ui);color:#f6d586;letter-spacing:.02em;white-space:nowrap}
+.cq-fever-meter{height:7px;border-radius:9px;background:#35564a;overflow:hidden}
+.cq-fever-meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#80d39c,#ffe09a);border-radius:9px;transition:width .16s linear}
+#feverExtra{font:600 10px/1.2 var(--cq-ui);color:#cfe5d7;white-space:nowrap}
+#questWorld[data-fever=on]{box-shadow:0 0 20px #f6d58666,inset 0 0 18px #f6d58644!important;border-color:#ffe09a!important}
+#questWorld[data-fever=on][data-pitch=good] .christmas-feedback i{box-shadow:0 0 12px #c2f8aa!important}
+.cq-award[data-award=safe] strong{color:#ffe0a0}
+.cq-rewards{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:100%;font:600 11px/1.3 var(--cq-ui);color:#f2d99c}
+.cq-rewards span,.cq-unlock-result,.cq-champion{padding:5px 8px;border:1px solid #eac87844;background:#0c2d26;border-radius:8px}
+.cq-unlock-result{font:700 11px/1.35 var(--cq-ui);color:#f2d99c}
+.cq-champion{font:700 12px/1.2 var(--cq-ui);color:#f2d99c}
+.cq-achievements{width:min(780px,100%);max-height:100%;overflow:auto;margin:auto;display:grid;gap:12px;padding:clamp(14px,3vw,28px);background:linear-gradient(140deg,#21483c,#102e28);border:1px solid #eac87877;color:#fff0d1}
+.cq-achievements h2{margin:0;text-align:center;font:800 clamp(24px,4vw,36px)/1.15 var(--cq-ui)}
+.cq-achievements>small{text-align:center;color:#d8bf81}
+.cq-achievement-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cq-achievement-list article{display:grid;gap:5px;text-align:left;background:#0b2924;border:1px solid #71978655;border-radius:10px;padding:10px;min-width:0}
+.cq-achievement-list article.earned{border-color:#eac878;background:#194438}
+.cq-achievement-list b{color:#f2d99c;font-size:14px}
+.cq-achievement-list span{color:#e5e9dc;font-size:12px}
+.cq-achievement-list small{font-size:9px;color:#b9d5c7}
+body[data-screen=result] #app .celebrate .result-hero svg{animation:cqVictory 1.4s ease-in-out 2}
+@keyframes cqVictory{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-5px) rotate(-3deg)}75%{transform:translateY(-5px) rotate(3deg)}}
+@media(max-width:760px){
+ body[data-screen=game] #app>.arcade-hud{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ body[data-screen=game] #app .cq-fever-hud{grid-column:span 2}
+ body[data-screen=home] #app .cq-home .cq-home-links{grid-template-columns:repeat(2,minmax(0,1fr))!important;max-width:480px!important}
+}
+@media(max-width:440px){.cq-achievement-list{grid-template-columns:1fr}.cq-lock{font-size:8px;top:4px;left:4px;right:4px;padding:3px}}
+@media(prefers-reduced-motion:reduce){body[data-screen=result] #app .celebrate .result-hero svg{animation:none}.cq-fever-meter i{transition:none}}
+
+/* v5.12.1 exhibit: cheap compositing, fully visible result actions, no locked content. */
+body[data-screen=maps] #app .cq-selection .wheel-slot{transition:none!important;filter:none!important;backdrop-filter:none!important;will-change:transform;contain:layout paint}
+body[data-screen=maps] #app .cq-selection .wheel-slot:not(.active){box-shadow:none!important}
+body[data-screen=maps] #app .cq-selection .map-feature-art{overflow:hidden!important;contain:layout paint}
+body[data-screen=maps] #app .map-feature-art .map-still{display:block;width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+body[data-screen=maps] #app .map-feature-art .map-live{transition:opacity .14s linear!important}
+body[data-screen=result] #app{height:calc(100dvh - 34px)!important;min-height:0!important;padding:6px!important;overflow:hidden!important;box-sizing:border-box}
+body[data-screen=result] #app .result-screen{height:100%!important;min-height:0!important;max-height:100%!important;padding:6px!important;overflow:hidden!important;box-sizing:border-box}
+body[data-screen=result] #app .cq-result.cq-exhibit-result{display:grid!important;grid-template-rows:auto minmax(0,1fr) auto!important;align-content:stretch!important;gap:7px!important;padding:clamp(8px,1.8vh,14px)!important;width:min(710px,100%)!important;max-height:100%!important;height:auto!important;overflow:hidden!important;box-sizing:border-box}
+body[data-screen=result] #app .cq-exhibit-result .cq-result-head{display:grid;gap:3px;justify-items:center;min-width:0}
+body[data-screen=result] #app .cq-exhibit-result .cq-result-head>*{margin:0!important}
+body[data-screen=result] #app .cq-exhibit-result .result-badge{height:40px!important;width:100%!important}
+body[data-screen=result] #app .cq-exhibit-result .result-hero{width:40px!important;height:40px!important}
+body[data-screen=result] #app .cq-exhibit-result h2{font-size:clamp(22px,3.5vh,31px)!important}
+body[data-screen=result] #app .cq-exhibit-result .cq-festive-stars{font-size:24px!important;min-height:25px!important}
+body[data-screen=result] #app .cq-exhibit-result .arcade-score{font-size:clamp(25px,4.5vh,36px)!important;line-height:1!important}
+body[data-screen=result] #app .cq-exhibit-result .cq-result-details{display:grid;align-content:start;gap:5px;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b89760 #12382d;padding:2px}
+body[data-screen=result] #app .cq-exhibit-result .cq-result-details>*{margin:0!important}
+body[data-screen=result] #app .cq-exhibit-result .result-stats>div{padding:5px 3px!important}
+body[data-screen=result] #app .cq-exhibit-result .result-stats b{font-size:18px!important}
+body[data-screen=result] #app .cq-exhibit-result .cq-result-actions{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important;align-self:end}
+body[data-screen=result] #app .cq-exhibit-result .cq-result-actions .cq-report{grid-column:auto!important}
+body[data-screen=result] #app .cq-exhibit-result .cq-result-actions button{min-height:36px!important;padding:6px 5px!important;font-size:12px!important;line-height:1.15!important}
+body[data-screen=result] #app .cq-exhibit-result .cq-name-actions button{min-height:34px!important;padding:5px!important;font-size:12px!important}
+@media(max-width:480px){body[data-screen=result] #app .cq-exhibit-result .cq-result-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important}body[data-screen=result] #app .cq-exhibit-result .cq-name-actions{grid-template-columns:repeat(2,minmax(0,1fr))}body[data-screen=result] #app .cq-exhibit-result .cq-name-actions input{grid-column:1/-1!important}}
+@media(max-height:510px){body[data-screen=result] #app .cq-exhibit-result .result-badge{display:none!important}body[data-screen=result] #app .cq-exhibit-result .cq-result-head{gap:2px}body[data-screen=result] #app .cq-exhibit-result .cq-result-head p{font-size:10px!important}}

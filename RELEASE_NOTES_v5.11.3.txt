@@ -1,0 +1,5 @@
+Carol Quest v5.11.3 — Consistent MISS and noise filtering
+
+Confirmed obstacle MISS always deducts 20 points and one life, including at zero score. Negative points are supported. Live warnings never say MISS; SING NOW! and ADJUST YOUR PITCH guide the player. No penalty for an obstacle that was never rendered, expired collision, rest or stale input. All accepted grades and horizontal map carousel retained.
+
+Browser mic: adaptive noise floor, frequency filtering, periodicity confidence, browser noise suppression and reference-based echo rejection. Not guaranteed to distinguish a singer from other nearby voices or pitched noise. Physical mic and ESP32 tests still needed.

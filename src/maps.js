@@ -7,9 +7,17 @@ export const questMaps=[
  {id:'city',name:'Christmas City',title:'Festive downtown · Midnight lights',obstacles:['Street barricade','Gift cart','Christmas tree','Delivery crate']},
  {id:'plaza',name:'Simbang Gabi Plaza',title:'Church courtyard · Dawn mass',obstacles:['Parol stand','Bamboo bench','Flower basket','Bibingka tray']},
  {id:'coast',name:'Paskong Baybayin',title:'Seaside barrio · Lanterns by the sea',obstacles:['Bangka','Coconut basket','Fishing net','Bamboo crate']},
- {id:'forest',name:'Enchanted Pine Forest',title:'Woodland trail · Golden starlight',obstacles:['Fallen log','Pinecone','Wooden sign','Forest gift']}
+ {id:'forest',name:'Enchanted Pine Forest',title:'Woodland trail · Golden starlight',obstacles:['Fallen log','Pinecone','Wooden sign','Forest gift']},
+ {id:'lanternfest',name:'Festival of Lights',title:'Pampanga · Giant lanterns',obstacles:['Parol stand','Gift box','Golden bells','Mini tree']},
+ {id:'noche',name:'Noche Buena',title:'Family feast · Christmas Eve',obstacles:['Christmas basket','Gift box','Golden bells','Mini tree']},
+ {id:'baguio',name:'Christmas in Baguio',title:'Pine hills · Holiday market',obstacles:['Christmas basket','Gift box','Candy canes','Mini tree']},
+ {id:'wonderland',name:'Christmas Wonderland',title:'Starlit fantasy · Magical parols',obstacles:['Parol stand','Gift box','Golden bells','Candy canes']}
 ];
 const mapPal={
+ lanternfest:['#211c48','#956b91','#e2bd8c','#a86d70','#4d426b'],
+ noche:['#183b39','#ba8468','#c69e6d','#785f4c','#375a53'],
+ baguio:['#183d4a','#83a4a3','#b5c5b0','#69887e','#355e5a'],
+ wonderland:['#2f2459','#a17eaf','#e9c9e0','#937ca6','#54436d'],
  snow:['#152b55','#77b5df','#f0f7ff','#8ba9c7','#3d5d8d'],
  workshop:['#251e43','#9b5c76','#e0b978','#72506b','#3c3154'],
  candy:['#3e285c','#c46b91','#ffe0d5','#d98ca8','#704477'],
@@ -39,7 +47,14 @@ function mapScene(id,layer='all'){
  if(id==='coast')distant=`<rect y="145" width="960" height="144" fill="#507b89"/><path d="M0 175Q120 158 240 175T480 175T720 175T960 175M0 212Q120 195 240 212T480 212T720 212T960 212" fill="none" stroke="#d9b99a" stroke-width="3" opacity=".6"/>`;
  if(id==='forest')distant=Array.from({length:18},(_,i)=>`<path d="M${i*57-30} 275l30 -${110+i*13%84} 30 ${110+i*13%84}Z" fill="${i%2?far:mid}" opacity=".8"/>`).join('');
  let town='';
- if(id==='plaza'){
+ if(['lanternfest','noche','baguio','wonderland'].includes(id)){
+  for(let i=0;i<6;i++){
+   const x=i*160+12;
+   if(id==='baguio'){town+=mapTree(x+20,282,1.35);town+=mapHouse(x+40,282,100,80,'coast',i);}
+   else if(id==='noche'){town+=mapHouse(x,282,120,105,'coast',i);town+=`<g transform="translate(${x+30} 282)"><rect x="-13" y="-35" width="90" height="8" rx="3" fill="#e9c789"/><path d="M-6 -27v27m76-27v27" stroke="#81563c" stroke-width="6"/>${[0,20,40,60].map((v,j)=>`<ellipse cx="${v}" cy="-37" rx="10" ry="4" fill="${['#edc06b','#b55854','#5b936f'][j%3]}"/>`).join('')}</g>`;}
+   else {if(id==='lanternfest')town+=mapHouse(x,282,125,89,'coast',i);else town+=mapTree(x+85,282,.95);const r=id==='lanternfest'?49:37,yy=id==='lanternfest'?155:125+(i%3)*20;town+=`<g transform="translate(${x+65} ${yy})"><circle r="${r+6}" fill="#e9b964" opacity=".16"/><polygon points="${starShape(0,0,r)}" fill="${['#e28a66','#e6c26d','#7fbdad'][i%3]}" stroke="#ffeac0" stroke-width="3"/><polygon points="${starShape(0,0,r*.63)}" fill="#624c83" stroke="#ffe5a2" stroke-width="2"/><polygon points="${starShape(0,0,r*.35)}" fill="#fff1bc"/><path d="M-10 ${r*.7}v20m20-20v20" stroke="#f5ce81" stroke-width="3"/></g>`;}
+  }
+ }else if(id==='plaza'){
   for(let i=0;i<2;i++){const x=65+i*480;town+=`<g transform="translate(${x} 282)"><rect x="0" y="-126" width="280" height="126" fill="#d7b28a" stroke="#71594b" stroke-width="3"/><path d="M65 -126L140 -194L215 -126Z" fill="#b37a61" stroke="#71594b" stroke-width="3"/><rect x="5" y="-190" width="48" height="190" fill="#b99176" stroke="#71594b" stroke-width="3"/><rect x="227" y="-190" width="48" height="190" fill="#b99176" stroke="#71594b" stroke-width="3"/><path d="M0 -190L29 -231L58 -190ZM222 -190L251 -231L280 -190Z" fill="#92645e"/><path d="M140 -216v26m-10 -16h20" stroke="#f6d79a" stroke-width="4"/><circle cx="140" cy="-142" r="22" fill="#f3d996" stroke="#9d7556" stroke-width="5"/><path d="M112 0V-47Q140 -80 168 -47V0Z" fill="#614d4c"/><path d="M22 -168v40h14v-40Q29 -183 22 -168M244 -168v40h14v-40Q251 -183 244 -168" fill="#fbe1a3"/><rect x="70" y="-85" width="22" height="47" rx="10" fill="#ffdc8f"/><rect x="188" y="-85" width="22" height="47" rx="10" fill="#ffdc8f"/><polygon points="${starShape(140,-101,14)}" fill="#ffda70"/></g>`;town+=mapTree(x+340,282,.8);}
  }else if(id==='coast'){
   for(let i=0;i<5;i++){const x=i*192+8;town+=`<g transform="translate(${x} 282)"><path d="M-12 0Q-1 -60 8 -116" stroke="#835e48" stroke-width="9" fill="none"/><path d="M8 -116Q-35 -146 -61 -108Q-16 -128 8 -116Q45 -149 72 -115Q31 -131 8 -116Q33 -103 43 -81Q15 -99 8 -116Q-17 -97 -30 -80Q-18 -112 8 -116" fill="#446e56"/><path d="M48 -35H128L114 -19H62Z" fill="#ab7358"/><path d="M88 -35v-45l32 40Z" fill="#ffdf9f"/><path d="M44 -15H135" stroke="#e7c08b" stroke-width="3"/><polygon points="${starShape(55,-92,15)}" fill="#f7cf75"/><path d="M55 -108v-18" stroke="#c9ab83" stroke-width="2"/></g>`;if(i%2===0)town+=mapHouse(x+74,282,100,75,'coast',i);}
@@ -65,11 +80,47 @@ export function mapPreview(id){return mapScene(id);}
 const mapCache=new Map();
 function mapImages(id){if(!mapCache.has(id)){const imgs={};for(const layer of ['sky','far','town']){const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(mapScene(id,layer));imgs[layer]=im;}mapCache.set(id,imgs);}return mapCache.get(id);}
 export function drawAlternateMap(ctx,t,W,H,id,feedback){
- const pal=mapPal[id]||mapPal.snow,ims=mapImages(id),time=performance.now()/1000,scroll=Math.max(0,t);
+ const pal=mapPal[id]||mapPal.snow,ims=mapImages(id),motion=typeof matchMedia!=='function'||!matchMedia('(prefers-reduced-motion: reduce)').matches,time=motion?performance.now()/1000:0,scroll=Math.max(0,t);
  const gradient=ctx.createLinearGradient(0,0,0,H);gradient.addColorStop(0,pal[0]);gradient.addColorStop(1,pal[1]);ctx.fillStyle=gradient;ctx.fillRect(0,0,W,H);
  const ready=i=>i.complete&&i.naturalWidth;
  if(ready(ims.sky))ctx.drawImage(ims.sky,0,0,W,H);
- for(const [layer,speed] of [['far',9],['town',30]]){const im=ims[layer];if(ready(im)){const offset=scroll*speed%960;for(let x=-offset;x<W;x+=960)ctx.drawImage(im,x,0,960,H);}}
+ for(const [layer,speed] of [['far',16],['town',48]]){const im=ims[layer];if(ready(im)){const offset=scroll*speed%960;for(let x=-offset;x<W;x+=960)ctx.drawImage(im,x,0,960,H);}}
+
+ if(['lanternfest','wonderland','noche','baguio'].includes(id)){
+  ctx.save();
+  for(let j=-1;j<W/160+2;j++){
+   const x=j*160+77-scroll*30%160;
+   if(id==='lanternfest'||id==='wonderland'){
+    const y=id==='lanternfest'?155:145;
+    const glow=ctx.createRadialGradient(x,y,5,x,y,65);
+    glow.addColorStop(0,`rgba(255,222,142,${.10+.07*Math.sin(time*2.2+j)})`);glow.addColorStop(1,'rgba(255,222,142,0)');
+    ctx.fillStyle=glow;ctx.fillRect(x-65,y-65,130,130);
+   }else if(id==='noche'){
+    const y=260;ctx.fillStyle='#bf8a62';ctx.beginPath();ctx.arc(x-30,y-33,8,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=j%2?'#b95a56':'#4c8c71';ctx.beginPath();ctx.roundRect(x-39,y-24,18,24,4);ctx.fill();
+    ctx.strokeStyle='#bf8a62';ctx.lineWidth=4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x-22,y-20);ctx.lineTo(x-12,y-26+Math.sin(time*3+j)*6);ctx.stroke();
+   }else{
+    ctx.fillStyle='#d6e6dc18';ctx.beginPath();ctx.ellipse(x+Math.sin(time*.3+j)*15,220+j%2*12,95,13,0,0,Math.PI*2);ctx.fill();
+   }
+  }ctx.restore();
+ }
+ // Independent moving foreground decorations and pedestrians; safely behind lane.
+ for(let i=-1;i<W/210+2;i++){
+  const x=i*210+105-scroll*48%210, y=99;
+  ctx.save();ctx.translate(x,y);ctx.rotate(Math.sin(time*1.8+i)*.16);
+  ctx.strokeStyle='#dbc18d';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,-23);ctx.lineTo(0,0);ctx.stroke();
+  ctx.fillStyle=['#e9bd66','#d96d73','#86d5b0'][((i%3)+3)%3];ctx.strokeStyle='#fff0b5';ctx.lineWidth=1.4;ctx.beginPath();
+  for(let j=0;j<10;j++){const a=j*Math.PI/5-Math.PI/2,rr=j%2?8:19;j?ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr):ctx.moveTo(Math.cos(a)*rr,Math.sin(a)*rr);}
+  ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#fff5c6';ctx.globalAlpha=.55+.4*Math.sin(time*2+i)**2;ctx.beginPath();ctx.arc(0,0,5,0,Math.PI*2);ctx.fill();ctx.restore();
+ }
+ for(let i=0;i<Math.ceil(W/230)+1;i++){
+  const x=((i*230+time*(i%2?13:-11)-scroll*48)% (W+130)+W+130)%(W+130)-50;
+  const y=270+Math.sin(time*5+i)*1.8,walk=Math.sin(time*7+i)*5;
+  ctx.save();ctx.translate(x,y);ctx.lineCap='round';ctx.strokeStyle='#354b4c';ctx.lineWidth=4;
+  ctx.beginPath();ctx.moveTo(-4,-12);ctx.lineTo(-4+walk,0);ctx.moveTo(4,-12);ctx.lineTo(4-walk,0);ctx.stroke();
+  ctx.fillStyle=i%2?'#ca7868':'#528e77';ctx.beginPath();ctx.roundRect(-8,-31,16,20,5);ctx.fill();
+  ctx.fillStyle='#c79472';ctx.beginPath();ctx.arc(0,-39,7,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#c79472';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-7,-26);ctx.lineTo(-12,-18+walk);ctx.moveTo(7,-26);ctx.lineTo(12,-18-walk);ctx.stroke();ctx.restore();
+ }
  ctx.fillStyle=pal[2];ctx.fillRect(0,282,W,H-282);ctx.fillStyle=pal[3];ctx.fillRect(0,282,W,8);
  for(let x=-(scroll*90%85);x<W;x+=85)ctx.fillRect(x,341,38,2);
  const lightOrigin=Math.floor(scroll*24/240);for(let j=-1;j<W/240+1;j++){const x=j*240-scroll*24%240;ctx.strokeStyle='#333742';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,88);ctx.quadraticCurveTo(x+120,135,x+240,88);ctx.stroke();
@@ -85,7 +136,15 @@ export function drawMapObstacle(ctx,x,y,id,index){
  const poly=(pts,c)=>{ctx.beginPath();pts.forEach(([a,b],j)=>j?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.closePath();fill(c);};
  const gift=(a,b,w,h,c)=>{rect(a,b,w,h,c);rect(a+w*.43,b,w*.14,h,'#ffcf72',1);rect(a,b+h*.38,w,h*.14,'#ffcf72',1);};
  const wheels=()=>{ellipse(-20,-3,8,8,'#4d4c5a');ellipse(20,-3,8,8,'#4d4c5a');};
- if(id==='snow'){
+ if(['lanternfest','noche','baguio','wonderland'].includes(id)){
+  const name=map.obstacles[i];
+  if(name==='Gift box'){gift(-28,-42,56,42,'#b84d58');}
+  else if(name==='Parol stand'){rect(-4,-44,8,44,'#a77a49');poly(Array.from({length:10},(_,j)=>{const a=j*Math.PI/5-Math.PI/2,r=j%2?12:27;return [Math.cos(a)*r,-48+Math.sin(a)*r];}),'#ffd478');ellipse(0,-48,7,7,'#e97970');}
+  else if(name==='Mini tree'){rect(-4,-13,8,13,'#8c5b43');poly([[0,-72],[-23,-38],[-12,-38],[-31,-10],[31,-10],[12,-38],[23,-38]],'#418a69');ellipse(0,-65,4,4,'#f7d57d');ellipse(-12,-26,4,4,'#e98175');ellipse(12,-35,4,4,'#f7d57d');}
+  else if(name==='Golden bells'){for(const dx of [-15,15]){poly([[dx-17,-12],[dx-12,-44],[dx,-52],[dx+12,-44],[dx+17,-12]],'#e8b958');ellipse(dx,-12,17,5,'#a87132');ellipse(dx,-7,5,5,'#f5d27c');}}
+  else if(name==='Candy canes'){ctx.strokeStyle='#fbe8d9';ctx.lineWidth=13;ctx.beginPath();ctx.moveTo(10,0);ctx.lineTo(10,-46);ctx.quadraticCurveTo(10,-70,-12,-60);ctx.stroke();ctx.strokeStyle='#d35663';ctx.setLineDash([8,9]);ctx.stroke();ctx.setLineDash([]);}
+  else{rect(-30,-37,60,37,'#c09865');for(let j=-25;j<28;j+=9){ctx.strokeStyle='#8b6448';ctx.beginPath();ctx.moveTo(j,-35);ctx.lineTo(j+5,0);ctx.stroke();}ellipse(0,-39,22,9,'#b75652');}
+ }else if(id==='snow'){
   if(i===0){ellipse(0,-17,19,17,'#f1f9ff');ellipse(0,-42,14,14,'#fff');rect(-15,-58,30,7,'#435369',2);rect(-10,-69,20,13,'#435369');rect(-13,-31,26,5,'#cf5156');poly([[1,-42],[19,-39],[1,-36]],'#fbb75c');ellipse(-5,-45,2,2,'#303b4c');ellipse(5,-45,2,2,'#303b4c');}
   else if(i===1){poly([[-38,0],[-32,-14],[-20,-24],[-6,-17],[8,-32],[27,-19],[38,0]],'#e7f5fc');}
   else if(i===2){poly([[-30,0],[-26,-30],[-13,-17],[0,-62],[12,-26],[24,-40],[33,0]],'#8ad6ee');poly([[0,-62],[6,-1],[-7,-1]],'#e5f8ff');}

@@ -1,0 +1,124 @@
+Carol Quest v5.12.1 exhibit checks
+
+TAP version 13
+# Subtest: all 17 characters and 12 maps available from zero progress
+ok 1 - all 17 characters and 12 maps available from zero progress
+  ---
+  duration_ms: 0.939144
+  type: 'test'
+  ...
+# Subtest: all character portraits and jump poses use common art, original identities remain
+ok 2 - all character portraits and jump poses use common art, original identities remain
+  ---
+  duration_ms: 3.418828
+  type: 'test'
+  ...
+# Subtest: accepted notes beat old severe or silence evidence
+ok 3 - accepted notes beat old severe or silence evidence
+  ---
+  duration_ms: 0.561646
+  type: 'test'
+  ...
+# Subtest: confirmed sustained silence or severe detuning still misses
+ok 4 - confirmed sustained silence or severe detuning still misses
+  ---
+  duration_ms: 0.415135
+  type: 'test'
+  ...
+# Subtest: green and accepted current voice never take a heart
+ok 5 - green and accepted current voice never take a heart
+  ---
+  duration_ms: 0.142024
+  type: 'test'
+  ...
+# Subtest: early successful jump reaches apex before obstacle passes
+ok 6 - early successful jump reaches apex before obstacle passes
+  ---
+  duration_ms: 0.174253
+  type: 'test'
+  ...
+# Subtest: invisible or stale challenges cannot damage
+ok 7 - invisible or stale challenges cannot damage
+  ---
+  duration_ms: 0.15943
+  type: 'test'
+  ...
+# Subtest: rest remains protected at collision
+ok 8 - rest remains protected at collision
+  ---
+  duration_ms: 0.295575
+  type: 'test'
+  ...
+# Subtest: actual judge awards early, never deducts accepted voices, and resolves once
+ok 9 - actual judge awards early, never deducts accepted voices, and resolves once
+  ---
+  duration_ms: 0.816329
+  type: 'test'
+  ...
+# Subtest: actual judge waits for collision, deducts exactly once, and finishes on last heart
+ok 10 - actual judge waits for collision, deducts exactly once, and finishes on last heart
+  ---
+  duration_ms: 0.422737
+  type: 'test'
+  ...
+# Subtest: actual judge does not damage a green or invisible gate
+ok 11 - actual judge does not damage a green or invisible gate
+  ---
+  duration_ms: 0.211949
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 73.12591
+
+Full legacy-inclusive suite summary:
+1..137
+# tests 137
+# suites 0
+# pass 106
+# fail 31
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1752.3916
+
+Remaining failing test titles:
+not ok 4 - completed quests persist cumulative stars and unlock at thresholds
+not ok 12 - ranked gate penalizes sustained confirmed silence, not unobserved or unclear input
+not ok 13 - all 11 default schedules preserve matching voices and penalize confirmed sustained silence only
+not ok 14 - forgiving ranked judge: small and moderate pitch deviations, brief crack and recovery do not cost hearts
+not ok 15 - all eleven recordings: moderate detuning in either octave is accepted by the widened tolerance
+not ok 32 - recovered pitch is safe; sustained off-key ending or confirmed silence still hits
+not ok 37 - all eleven candidate charts produce 100 for matching notes and at least five silent gate hits
+not ok 52 - all accepted grades jump and award points once, even if frame crosses collision
+not ok 53 - confirmed silence and sharp/flat hit exactly once including slightly late frame
+not ok 54 - uncertain, disconnected and very late frames jump without phantom score or damage
+not ok 56 - last heart ends quest once
+not ok 62 - selected world uses a large featured scenic card and gameplay renders selected map art
+not ok 69 - actual game collision awards points and starts full jump for each grade; sustained miss stays grounded
+not ok 72 - world selector uses one scenic featured card and leaves character/song pickers intact
+not ok 73 - Windows launcher uses built-in PowerShell and does not require Node or Python
+not ok 76 - miss at zero or low score always deducts exactly 20 and one heart, only once
+not ok 77 - unrendered obstacle, rest, expired collision or disconnected input cannot charge a miss
+not ok 78 - quiet gaps are forgiven but a compact fully silent gate can miss
+not ok 79 - live warning never says MISS; top notification is tied to actual collision event
+not ok 81 - nine unique heroes have artwork and bundled character voice clips
+not ok 83 - default map is Filipino, with distinct alternative map art and obstacle sets
+not ok 93 - Menu audio does not depend on Web Audio and retries autoplay rejection
+not ok 99 - sustained silence across short chart gaps is penalized, brief breath and matching singing are safe
+not ok 101 - last obstacle hit ends session exactly once and stops the gameplay loop
+not ok 116 - scoring uses the exact guide pitch and does not silently transpose microphone input
+not ok 123 - pitch judge is forgiving, partial credit is limited to near misses, and severe silence remains penalized
+not ok 125 - selection artwork and copy stay inside compact selectable cards
+not ok 126 - clean glow button system is hover-only, readable, and lives are prominent
+not ok 129 - Mild flat/sharp, brief voice cracks, breaths, uncertain readings and recovered pitch never take hearts
+not ok 130 - Actual matching notes at +/-140 cents and either octave score 100% on all eleven candidate charts
+not ok 137 - separate obstacle result and guide nodes; award survives rest
+
+Chromium inline test harness: 12/12 map backgrounds changed pixels in isolated background regions between frames; rapid map carousel navigation returned to a ready preview; four result viewports (1280x720, 800x500, 390x844, 390x500) had visible action buttons and card bottom within viewport; no page errors in these smoke tests. Local navigation was blocked by the environment; tests loaded inline HTML. Actual microphone, ESP32, and continuous karaoke playback not tested. No hardware performance benchmark.

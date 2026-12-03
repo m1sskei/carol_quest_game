@@ -1,0 +1,8 @@
+Carol Quest v5.11.1 — Considerate Karaoke Scoring
+- PERFECT: within 50 cents, +100 arcade points; GREAT: within 200 cents, +75; GOOD: within 450 cents, +40.
+- All accepted tiers trigger the same full 0.82-second, 125-unit jump with an on-stage score label. The jump completes even if a rest starts immediately afterward.
+- Sustained severe detuning or silence (0.8 seconds) can cause -20 points (minimum score zero) and one lost life on an eligible collision. Brief errors and unconfirmed mic readings do not trigger a red penalty.
+- Instrumental/rest protection and octave setting retained. The final percentage uses tier-weighted pitch accuracy.
+- Character pre-select voice-line logic removed; original audio assets and menu music retained.
+- Updated upper status prompts; rebuilt the offline game and chart workshop. Fixed pre-existing literal newline issue in workshop builder.
+- Five new targeted automated tests pass, including actual game collision and jump-height logic. Full legacy suite still has failures (many assert earlier scoring policies or source text). Real mic and ESP32 physical input were not tested; browser execution was blocked by environment policy.

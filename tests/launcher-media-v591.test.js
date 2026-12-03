@@ -26,7 +26,7 @@ test('Windows launcher uses built-in PowerShell and does not require Node or Pyt
  assert.match(bat,/powershell\.exe .*start-local\.ps1/);
  assert.doesNotMatch(bat,/node|python/i);
  assert.match(ps,/HttpListener/);
- assert.match(ps,/build=5\.11\.0-20261202/);
+ assert.match(ps,/build=5\.11\.1-20261203/);
  assert.match(ps,/Range/);
  assert.doesNotMatch(ps,/5\.5/);
 });

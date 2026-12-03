@@ -1,0 +1,10 @@
+# Carol Quest 5.12.1 — Exhibit Stability & Polish
+
+- Free access: all 17 carolers and 12 maps available immediately. Achievements are informational only; no star gates. A new leaderboard entry starts with PLAYER instead of the previous name. Next player returns to a fresh selection flow.
+- Shared shaded vector character renderer, with distinct costumes, props and an airborne pose. Ground/landing animation uses squash and stretch.
+- Visible, independent moving parols and walking figures on alternate maps; faster parallax on all worlds. Map preview uses cached static thumbnails and 25 FPS canvas updates after a 260 ms transition.
+- Confirmed accepted pitch evidence takes priority over older errors. MISS needs sustained, reliable severe detuning or absence and can only be applied at a displayed obstacle's contact. Green/current matching voice, uncertain input, rests and delayed frames protect lives. Accepted challenges may launch a jump up to 480 ms before contact. Obstacle rendering continues across the launch rather than teleporting.
+- Compact results: responsive card with fixed actions and scrollable details if needed.
+- Same points, 5 lives, single difficulty and bundled recordings. No ESP32 firmware changes.
+
+Testing: see TESTING_v5.12.1.txt. Audio chart references are provisional; a real mic, ESP32, and full-song exhibit rehearsal are still necessary.

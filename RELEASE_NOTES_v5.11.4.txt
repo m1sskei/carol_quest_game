@@ -1,0 +1,10 @@
+# Carol Quest v5.11.4 — Unified Holiday UI
+
+- Shared forest-green, cream and gold theme, typography, card geometry and navigation across Home, Caroler, Map, Song, Get Ready and results.
+- Horizontal selection decks have matching dimensions and visible previous/next cards.
+- Results use a responsive action grid and vertical scrolling when necessary; buttons do not overlap.
+- Live singing guidance and obstacle awards are separate. A grade is displayed only from the existing obstacle judge, remains visible for its 1.4-second award period, and is not replaced by a rest message.
+- Sustained silence prompts Sing now; sustained off-key prompts Adjust your pitch. Brief changes are tolerated; recovery clears the warning quickly.
+- Existing scoring, lives, noise filtering, charts, songs, and hardware integration are unchanged.
+
+Verification: 6/6 new Node tests; 95/112 full Node suite. Chromium rendered six screens at 1280x720, 390x844, 800x500: no overlapping buttons or horizontal overflow in tested states. The results card scrolls at short heights. Browser tests used in-memory HTML because localhost navigation was blocked, so media/physical microphones and ESP32 were not tested. Older tests include pitch/scoring and superseded UI assertions.

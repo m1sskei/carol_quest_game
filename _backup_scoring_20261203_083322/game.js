@@ -155,7 +155,7 @@ function wheel(items,selected,type){
   const art=isChar
    ? characterSVG(item.id)
    : isMap
-    ? `<div class="map-feature-art" data-map="${item.id}">${mapPreview(item.id)}</div>`
+    ? `<div class="map-feature-art" data-map="${item.id}">${mapPreview(item.id)}${active?'<canvas class="map-live" aria-hidden="true"></canvas>':''}</div>`
     : `<div class="song-art">${songLogoSVG(item.id)}</div>`;
   const detail=isChar
    ? (active?heroLines[item.id]:item.title)
@@ -180,7 +180,25 @@ function selectShell(type,content){
  return `<section class="select-screen ${type}-select"${mapAttr}>${backdrop}<div class="select-inner">${content}</div></section>`;
 }
 function chooseCharacters(){stopSession();window.speechSynthesis?.cancel();menuAudio();page('characters',selectShell('character',`<div class="select-heading"><small>01 / 03</small><h2>Choose your caroler</h2></div>${wheel(characters,character,'character')}<div class="select-actions"><button class="secondary" data-action="home">Back</button><button class="primary" data-action="maps">Choose a world</button></div>`));playHeroVoice();}
-function chooseMaps(){stopSession();menuAudio();page('maps',selectShell('map',`<div class="select-heading"><small>02 / 03</small><h2>Choose your world</h2></div>${wheel(questMaps,selectedMap,'map')}<div class="select-actions"><button class="secondary" data-action="characters">Back</button><button class="primary" data-action="songs">Choose a song</button></div>`));}
+function chooseMaps(){stopSession();menuAudio();page('maps',selectShell('map',`<div class="select-heading"><small>02 / 03</small><h2>Choose your world</h2></div><div class="map-stage">${wheel(questMaps,selectedMap,'map')}<button class="map-arrow map-prev" data-action="wheel-prev" aria-label="Previous world">‹</button><button class="map-arrow map-next" data-action="wheel-next" aria-label="Next world">›</button></div><div class="map-dots" aria-hidden="true">${questMaps.map(m=>`<i class="${m===selectedMap?'on':''}"></i>`).join('')}</div><div class="select-actions"><button class="secondary" data-action="characters">Back</button><button class="primary" data-action="songs">Choose a song</button></div>`));startMapPreview();}
+// Live world preview: the same renderer as gameplay, so the card shows exactly what the quest looks like.
+let mapPreviewFrame=0;
+function startMapPreview(){
+ cancelAnimationFrame(mapPreviewFrame);
+ const canvas=document.querySelector('.map-live');if(!canvas)return;
+ const ctx=canvas.getContext('2d');if(!ctx)return;
+ const still=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+ const preview={map:selectedMap,character,sprite:loadSprite(character.id),feedback:'idle',visual:{},gateIndex:0,
+  song:{id:'world-preview',duration:1e9,gates:[],instrumentals:[],notes:[]}};
+ const began=performance.now();
+ const frame=now=>{
+  if(screen!=='maps'||!canvas.isConnected)return;
+  const t=still?4:4+(now-began)/1000;
+  try{drawStage(ctx,t,preview);canvas.classList.add('ready');}catch{return;}
+  if(!still)mapPreviewFrame=requestAnimationFrame(frame);
+ };
+ mapPreviewFrame=requestAnimationFrame(frame);
+}
 let importMessage='';
 const externalIds=new Set(Object.keys(bundledTracks));
 async function probeLocalMedia(url,kind){
@@ -241,7 +259,7 @@ async function localTrack(){
 function chooseSongs(){
  if(!songCatalog.includes(song))song=songCatalog.find(x=>x.id===song.id)||songCatalog[0];
  stopSession();audio.stopMenu();
- page('songs',selectShell('song',`<div class="select-heading"><small>03 / 03</small><h2>Choose a carol</h2></div>${wheel(songCatalog,song,'song')}<div class="select-actions"><button class="secondary" data-action="maps">Back</button><button class="primary" data-action="input">Sing</button></div>`));
+ page('songs',selectShell('song',`<div class="select-heading"><small>03 / 03</small><h2>Choose a carol</h2></div>${wheel(songCatalog,song,'song')}<p id="trackMessage" class="track-message" role="status" aria-live="polite">${esc(importMessage)}</p><div class="select-actions"><button class="secondary" data-action="maps">Back</button><button class="primary" data-action="input">Sing</button></div>`));
  schedulePreview(song);
 }
 function selectSongConfirm(){if(inputBusy)return;localTrack();}
@@ -274,14 +292,15 @@ function navigation(key){
  if($('settings').open||screen==='game')return false;
  if(screen==='maps'){
    if(key==='OK'){chooseSongs();return true;}
-   if(key==='LEFT'||key==='RIGHT'){selectedMap=questMaps[(questMaps.indexOf(selectedMap)+(key==='LEFT'?-1:1)+questMaps.length)%questMaps.length];chooseMaps();return true;}
+   if(['LEFT','RIGHT','UP','DOWN'].includes(key)){selectedMap=questMaps[(questMaps.indexOf(selectedMap)+(key==='LEFT'||key==='UP'?-1:1)+questMaps.length)%questMaps.length];chooseMaps();return true;}
  }
  if(screen==='characters'||screen==='songs'){
    const isCharacter=screen==='characters',items=isCharacter?characters:songCatalog;
    if(key==='OK'){(isCharacter?chooseMaps:selectSongConfirm)();return true;}
-   if(key==='LEFT'||key==='RIGHT'){
+   if(['LEFT','RIGHT','UP','DOWN'].includes(key)){
+     if(!isCharacter&&inputBusy)return true;
      const current=items.indexOf(isCharacter?character:song);
-     const chosen=items[(current+(key==='LEFT'?-1:1)+items.length)%items.length];
+     const chosen=items[(current+(key==='LEFT'||key==='UP'?-1:1)+items.length)%items.length];
      if(isCharacter){character=chosen;chooseCharacters();}else{song=chosen;importMessage='';chooseSongs();}
      return true;
    }
@@ -625,9 +644,9 @@ function finish(completed){const g=session;if(!g)return;result={map:g.map,...per
   result.entryId=entry.id;leaderboard=saveEntry(leaderboard,entry);store('cq-leaderboard-v1',leaderboard);
  }
  results();}
-function results(){const r=result,s=r.score;if(r.song.source==='free'){page('result',`<section class="panel result"><h2>Free sing complete</h2><div class="trophy">♫</div><p>${r.song.title}</p><p>No pitch score — reference chart not loaded.</p><button class="primary" data-action="retry">Play again</button><button class="secondary" data-action="songs">Change song</button></section>`);return;}const message=r.lives===0?'Out of lives. Try again!':s>=95?'You are a Christmas superstar!':s>=85?'You’re a great singer!':s>=75?'Wonderful performance!':s>=60?'Keep practicing, you’re getting better!':'Don’t give up! Try again next time!';
+function results(){const r=result,s=r.score;if(r.song.source==='free'){page('result',`<section class="result-screen">${landscapeSVG()}<section class="panel result"><div class="result-badge"><div class="result-hero">${characterSVG(r.character.id)}</div></div><h2>Free sing complete</h2><div class="trophy">♫</div><p>${r.song.title}</p><p>No pitch score — reference chart not loaded.</p><button class="primary" data-action="retry">Play again</button><button class="secondary" data-action="songs">Change song</button></section></section>`);return;}const message=r.lives===0?'Out of lives. Try again!':s>=95?'You are a Christmas superstar!':s>=85?'You’re a great singer!':s>=75?'Wonderful performance!':s>=60?'Keep practicing, you’re getting better!':'Don’t give up! Try again next time!';
  const title=r.lives===0?'GAME OVER':s>=95?'SENSATIONAL!':s>=85?'AMAZING!':s>=75?'GREAT JOB!':s>=60?'KEEP SINGING!':'TRY AGAIN!';
- const count=[40,60,75,85,95].filter(v=>s>=v).length;page('result',`<section class="panel result"><small>${r.completed?'Quest complete':'Quest ended'} · ${r.mode==='demo'?'DEMO / NOT SAVED':r.song.provisional?'PRACTICE CHART · LOCAL SCORE':'KARAOKE PERFORMANCE'}</small><div class="trophy">${r.lives===0?'💔':s>=75?'🏆':'🎄'}</div><h2>${title}</h2><div class="stars">${'★'.repeat(count)}${'☆'.repeat(5-count)}</div><div class="score arcade-score">${s}<span>%</span></div><p>${message}</p><p>${r.character.name} · ${r.map?.name||'Paskong Pinoy'} · ${r.song.title} · ${r.song.difficulty}</p><div class="result-stats"><div><b>${r.lives}/5</b>Lives left</div><div><b>${r.dodges}</b>Obstacles dodged</div><div><b>${r.misses}</b>Obstacles hit</div></div><p class="status">Pitch accuracy ${r.accuracy}% · Voice coverage ${r.participation}% · Reading certainty ${r.certainty}%${r.completed?'':' · Partial performance'}</p>${r.entryId?`<div class="score-saved"><label for="playerName">Player name</label><div class="row"><input id="playerName" maxlength="18" value="${esc(leaderboard.find(e=>e.id===r.entryId)?.name||'PLAYER')}" autocomplete="off"><button class="primary" data-action="save-name">Save name</button><button class="secondary" data-action="name-entry">Keyboard input</button></div><p id="saveStatus">Score saved locally. Edit your name above.</p></div>`:''}<div class="row"><button class="primary" data-action="retry">Play again</button><button class="secondary" data-action="leaderboard">Leaderboard</button><button class="secondary" data-action="songs">Change song</button><button class="secondary" data-action="home">Main menu</button></div><button class="secondary" data-action="pitch-report">Save pitch report</button></section>`);
+ const count=[40,60,75,85,95].filter(v=>s>=v).length;page('result',`<section class="result-screen${r.lives>0&&s>=75?' celebrate':''}">${landscapeSVG()}<section class="panel result"><small>${r.completed?'Quest complete':'Quest ended'} · ${r.mode==='demo'?'DEMO / NOT SAVED':r.song.provisional?'PRACTICE CHART · LOCAL SCORE':'KARAOKE PERFORMANCE'}</small><div class="result-badge"><div class="result-hero">${characterSVG(r.character.id)}</div><div class="trophy">${r.lives===0?'💔':s>=75?'🏆':'🎄'}</div></div><h2>${title}</h2><div class="stars">${'★'.repeat(count)}${'☆'.repeat(5-count)}</div><div class="score arcade-score">${s}<span>%</span></div><p>${message}</p><p>${r.character.name} · ${r.map?.name||'Paskong Pinoy'} · ${r.song.title} · ${r.song.difficulty}</p><div class="result-stats"><div><b>${r.lives}/5</b>Lives left</div><div><b>${r.dodges}</b>Obstacles dodged</div><div><b>${r.misses}</b>Obstacles hit</div></div><p class="status">Pitch accuracy ${r.accuracy}% · Voice coverage ${r.participation}% · Reading certainty ${r.certainty}%${r.completed?'':' · Partial performance'}</p>${r.entryId?`<div class="score-saved"><label for="playerName">Player name</label><div class="row"><input id="playerName" maxlength="18" value="${esc(leaderboard.find(e=>e.id===r.entryId)?.name||'PLAYER')}" autocomplete="off"><button class="primary" data-action="save-name">Save name</button><button class="secondary" data-action="name-entry">Keyboard input</button></div><p id="saveStatus">Score saved locally. Edit your name above.</p></div>`:''}<div class="row"><button class="primary" data-action="retry">Play again</button><button class="secondary" data-action="leaderboard">Leaderboard</button><button class="secondary" data-action="songs">Change song</button><button class="secondary" data-action="home">Main menu</button></div><button class="secondary" data-action="pitch-report">Save pitch report</button></section></section>`);
  if(r.announced)return;r.announced=true;audio.fanfare(r.lives>0&&s>=75);if(r.lives>0&&s>=75){for(let i=0;i<45;i++){const el=document.createElement('i');el.className='confetti';el.style.left=`${Math.random()*100}vw`;el.style.background=['#f4d47d','#e95e70','#8ce0b5','#f5f8ff'][i%4];el.style.animationDelay=`${Math.random()*.9}s`;document.body.append(el);setTimeout(()=>el.remove(),3900);}}}
 
 function savePlayer(value){
@@ -713,8 +732,8 @@ document.addEventListener('click',async e=>{
  case 'wheel-prev':navigation('UP');break;case 'wheel-next':navigation('DOWN');break;
  
  case 'pick-map':selectedMap=questMaps.find(m=>m.id===id)||questMaps[0];chooseMaps();break;
- case 'pick-character':character=characters.find(c=>c.id===id);chooseCharacters();break;
- case 'pick-song':song=songCatalog.find(s=>s.id===id);importMessage='';chooseSongs();break;
+ case 'pick-character':character=characters.find(c=>c.id===id)||character;chooseCharacters();break;
+ case 'pick-song':if(inputBusy)break;song=songCatalog.find(s=>s.id===id)||song;importMessage='';chooseSongs();break;
  case 'key-down':changeKey(settings.keyOffset-1);break;case 'key-up':changeKey(settings.keyOffset+1);break;case 'practice-tone':audio.stopMenu();audio.tone(69,audio.ctx.currentTime+.03,1.2,.18,'sine','music',audio.songNodes);break;
  
  
@@ -724,7 +743,7 @@ document.addEventListener('click',async e=>{
  case 'quit':openQuestExit();break;case 'quit-cancel':$('questExit')?.close();break;case 'quit-confirm':if(session?.mode==='esp')esp.send('END');home();break;
  case 'settings':openSettings();break;
  case 'fullscreen':try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen();}catch{}break;
- case 'pitch-report':{if(!result)break;const report={version:'5.5',song:result.song.id,provisional:result.song.provisional,mode:result.mode,latency:result.latency,octave:result.octave,keyOffset:result.song.keyOffset,score:result.score,accuracy:result.accuracy,participation:result.participation,certainty:result.certainty,activity:result.song.activity,samples:result.diagnostics,gates:result.gateDiagnostics};const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='carol-quest-'+result.song.id+'-pitch-report.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);break;}
+ case 'pitch-report':{if(!result)break;const report={version:'5.11.0',song:result.song.id,provisional:result.song.provisional,mode:result.mode,latency:result.latency,octave:result.octave,keyOffset:result.song.keyOffset,score:result.score,accuracy:result.accuracy,participation:result.participation,certainty:result.certainty,activity:result.song.activity,samples:result.diagnostics,gates:result.gateDiagnostics};const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='carol-quest-'+result.song.id+'-pitch-report.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);break;}
  case 'reset-scores':if(confirm('Delete all saved high scores?')){Object.keys(high).forEach(k=>delete high[k]);store('cq-high',high);leaderboard=[];store('cq-leaderboard-v1',leaderboard);if(screen==='songs')chooseSongs();}break;
  }
 });

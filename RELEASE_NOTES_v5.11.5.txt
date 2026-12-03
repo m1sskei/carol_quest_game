@@ -1,0 +1,17 @@
+Carol Quest v5.11.5 — Festive Gameplay Edition
+- Displayed obstacles resolve once as accepted jump, confirmed hit (-20, -1 life), or protected jump (uncertain/stale input, no grade). Unseen obstacles cannot penalize. A small late-frame allowance avoids missing the collision. Delays >0.35 s do not deduct a life.
+- Score points remain PERFECT +100, GREAT +75, GOOD +40, MISS -20. Star thresholds are 10/25/40/60/80 percent, minimum one star for a completed quest with judged obstacles; incomplete quests max three; no judged obstacles = zero.
+- Main menu centered CTA, traditional five-point star, gently shimmering Christmas title, dimensionally shaded vector carolers, larger animated in-game sprites, sparkles, streak HUD and festive hit feedback. Reduced-motion settings respected for new decoration.
+- Menu music is an original synthesized arrangement of public-domain Jingle Bells (James Lord Pierpont, 1857), 132 BPM. Karaoke tracks unchanged. Fanfare uses effects volume and scales with star count.
+- Existing physical mic and ESP32 hardware/full-song playback not tested. Browser navigation blocked by environment. Seven new targeted tests passed; legacy suite includes failing/outdated assertions.
+
+Automated test summary:
+1..119
+# tests 119
+# suites 0
+# pass 96
+# fail 23
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1861.097381
