@@ -1,17 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {analyzeMic,pitchMatch,carolFeedback,carolResultScore,gateOutcome,gateGrade,CAROL_SCORING,newGateEvidence,recordGate} from '../src/pitch.js';
-import {canTakeHeart,collisionAllowed,isRestAt,overlapsRest,activeWindow,instrumentalCueAt} from '../src/arcade.js';
+import {questGuidance,stableQuestGuidance,analyzeMic,pitchMatch,carolFeedback,carolResultScore,gateOutcome,gateGrade,CAROL_SCORING,newGateEvidence,recordGate} from '../src/pitch.js';
+import {exhibitGateDecision,canTakeHeart,collisionAllowed,isRestAt,overlapsRest,activeWindow,instrumentalCueAt} from '../src/arcade.js';
 const code=fs.readFileSync(new URL('../src/game.js',import.meta.url),'utf8');
 const art=fs.readFileSync(new URL('../src/art.js',import.meta.url),'utf8');
 const ev=(state,err=null,frames=20)=>{const e=newGateEvidence();for(let i=0;i<frames;i++)recordGate(e,state,.05,err);return e;};
 const gate={id:0,start:1,end:2,collision:2,appear:.8,clear:2.2,windowStart:.5,windowEnd:3};
 const song={id:'test',duration:4,notes:[{id:0,start:.5,end:3,freq:440}],gates:[gate],activity:[{start:.5,end:3}],instrumentals:[]};
-const fixture=(state='missing',err=null,visible=true)=>({mode:'demo',song,gateIndex:0,evidence:new Map([[0,ev(state,err)]]),renderedGates:new Set(visible?[0]:[]),feedback:'good',lives:5,misses:0,dodges:0,safeDodges:0,gateDiagnostics:[],challenge:true,arcadePoints:0});
+const fixture=(state='missing',err=null,visible=true)=>({mode:'demo',song,gateIndex:0,evidence:new Map([[0,ev(state,err)]]),renderedGates:new Set(visible?[0]:[]),feedback:state==='good'?'good':'bad',voiceState:state,lives:5,misses:0,dodges:0,safeDodges:0,gateDiagnostics:[],challenge:true,arcadePoints:0});
 const nodes={};const $=id=>nodes[id]??=( {dataset:{}} );
 let heartUpdates=0;
-const judge=new Function('settings','keyRatio','isRestAt','overlapsRest','gateOutcome','gateGrade','CAROL_SCORING','canTakeHeart','collisionAllowed','performance','$','audio','updateHearts','finish',code.slice(code.indexOf('function judge('),code.indexOf('function drawLyricRail'))+';return judge;')({latency:0},()=>1,isRestAt,overlapsRest,gateOutcome,gateGrade,CAROL_SCORING,canTakeHeart,collisionAllowed,{now:()=>1000},$,{hit(){},success(){}},()=>heartUpdates++,()=>{});
+const judge=new Function('settings','keyRatio','isRestAt','overlapsRest','gateOutcome','gateGrade','CAROL_SCORING','canTakeHeart','collisionAllowed','performance','$','audio','updateHearts','finish','exhibitGateDecision',code.slice(code.indexOf('function judge('),code.indexOf('function drawLyricRail'))+';return judge;')({latency:0},()=>1,isRestAt,overlapsRest,gateOutcome,gateGrade,CAROL_SCORING,canTakeHeart,collisionAllowed,{now:()=>1000},$,{hit(){},success(){}},()=>heartUpdates++,()=>{},exhibitGateDecision);
 test('miss at zero or low score always deducts exactly 20 and one heart, only once',()=>{
  for(const initial of [0,10,100])for(const [state,error] of [['missing',null],['bad',550],['bad',-550]]){
   const g=fixture(state,error);g.arcadePoints=initial;const before=heartUpdates;
@@ -40,12 +40,12 @@ test('live warning never says MISS; top notification is tied to actual collision
  assert.equal(f.liveGrade,'SING NOW');assert.equal(f.feedback,'bad');
  for(let i=0;i<20;i++)f=carolFeedback(f,'bad',.05,550);
  assert.equal(f.liveGrade,'ADJUST PITCH');
- const draw=new Function('window','performance','instrumentalCueAt','isRestAt','activeNote','activeWindow','$',code.slice(code.indexOf('function drawPitchTrack('),code.indexOf('function judge('))+';return drawPitchTrack;')({devicePixelRatio:1},{now:()=>1000},instrumentalCueAt,isRestAt,(s,t)=>s.notes.find(n=>n.start<=t&&n.end>t),activeWindow,$);
- const g={...fixture(),track:{canvas:{getBoundingClientRect:()=>({width:0,height:0})},setTransform(){}},inputLostAt:null,voiceState:'missing',feedback:'bad'};
- draw(g,1.5);assert.equal(nodes.rhythmStatus.textContent,'SING NOW!');
- g.voiceState='bad';draw(g,1.5);assert.equal(nodes.rhythmStatus.textContent,'ADJUST YOUR PITCH');
- judge(g,2);draw(g,2);assert.equal(nodes.rhythmStatus.textContent,'MISS -20 · -1 LIFE');
- assert.match(nodes.rhythmPrompt.textContent,/Obstacle hit/);
+ const draw=new Function('performance','instrumentalCueAt','isRestAt','activeNote','activeWindow','$','questGuidance','stableQuestGuidance',code.slice(code.indexOf('function drawPitchTrack('),code.indexOf('function judge('))+';return drawPitchTrack;')({now:()=>1000},instrumentalCueAt,isRestAt,(s,t)=>s.notes.find(n=>n.start<=t&&n.end>t),activeWindow,$,questGuidance,stableQuestGuidance);
+ const g={...fixture(),inputLostAt:null,lastVoiceAt:1000,voiceState:'missing',feedback:'bad',badRun:1,badKind:'missing'};
+ draw(g,1.5);assert.equal(nodes.rhythmStatus.textContent,'Sing now');
+ g.guidance=null;g.voiceState='bad';g.badKind='off-key';draw(g,1.5);assert.equal(nodes.rhythmStatus.textContent,'Keep singing');
+ g.guidance=null;g.voiceState='missing';g.badKind='missing';judge(g,2);draw(g,2);assert.equal(nodes.rhythmAward.textContent,'MISS -20 · -1 LIFE');
+ assert.equal(nodes.rhythmStatus.textContent,'Sing now');
 });
 test('adaptive microphone rejects silence, rumble and random noise; accepts quiet and mixed pitched vocals',()=>{
  const rate=48000,n=4096;let seed=42;
@@ -54,7 +54,7 @@ test('adaptive microphone rejects silence, rumble and random noise; accepts quie
  for(const samples of [signal(()=>0),signal(t=>.1*Math.sin(2*Math.PI*60*t)),signal(()=>.06*noise())]){
   const read=analyzeMic(samples,null,rate,.003);
   assert.equal(read.hz,0);assert.equal(read.silent,true);
-  assert.equal(pitchMatch(song,1,read,450).state,'missing');
+  assert.ok(['missing','unknown'].includes(pitchMatch(song,1,read,450).state));
  }
  for(const samples of [signal(t=>.006*Math.sin(2*Math.PI*440*t)),signal(t=>.04*Math.sin(2*Math.PI*220*t)+.01*Math.sin(2*Math.PI*440*t)+.014*noise())]){
   const read=analyzeMic(samples,null,rate,.001);

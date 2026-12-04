@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {resolveVisibleGate,festiveStars,isRestAt,overlapsRest,collisionAllowed,canTakeHeart} from '../src/arcade.js';
+import {exhibitGateDecision,resolveVisibleGate,festiveStars,isRestAt,overlapsRest,collisionAllowed,canTakeHeart} from '../src/arcade.js';
 import {gateOutcome,gateGrade,newGateEvidence,recordGate,CAROL_SCORING} from '../src/pitch.js';
 import {carolerJumpHeight,characterSVG,characters} from '../src/art.js';
 const code=fs.readFileSync(new URL('../src/game.js',import.meta.url),'utf8');
@@ -9,10 +9,10 @@ const gate={id:0,start:1,end:2,appear:.8,collision:2,clear:2.22,windowStart:.5,w
 const song={id:'test',duration:4,notes:[{id:0,start:.5,end:3}],gates:[gate],instrumentals:[]};
 const nodes={};const $=id=>nodes[id]??={dataset:{}};
 let finishes=0;
-const judge=new Function('settings','keyRatio','isRestAt','overlapsRest','gateOutcome','gateGrade','CAROL_SCORING','canTakeHeart','collisionAllowed','resolveVisibleGate','performance','$','audio','updateHearts','finish',code.slice(code.indexOf('function judge('),code.indexOf('function drawLyricRail'))+';return judge;')({latency:0},()=>1,isRestAt,overlapsRest,gateOutcome,gateGrade,CAROL_SCORING,canTakeHeart,collisionAllowed,resolveVisibleGate,{now:()=>1000},$,{hit(){},success(){}},()=>{},()=>{finishes++;});
+const judge=new Function('settings','keyRatio','isRestAt','overlapsRest','gateOutcome','gateGrade','CAROL_SCORING','canTakeHeart','collisionAllowed','resolveVisibleGate','performance','$','audio','updateHearts','finish','exhibitGateDecision',code.slice(code.indexOf('function judge('),code.indexOf('function drawLyricRail'))+';return judge;')({latency:0},()=>1,isRestAt,overlapsRest,gateOutcome,gateGrade,CAROL_SCORING,canTakeHeart,collisionAllowed,resolveVisibleGate,{now:()=>1000},$,{hit(){},success(){}},()=>{},()=>{finishes++;},exhibitGateDecision);
 function fixture(state,error,frames=20,shown=true){const e=newGateEvidence();for(let i=0;i<frames;i++)recordGate(e,state,.05,error);return {mode:'demo',song,gateIndex:0,renderedGates:new Set(shown?[0]:[]),evidence:new Map([[0,e]]),feedback:state==='good'?'good':'bad',lives:5,misses:0,dodges:0,safeDodges:0,gateDiagnostics:[],challenge:true,arcadePoints:0};}
 test('all accepted grades jump and award points once, even if frame crosses collision',()=>{for(const [err,p] of [[0,100],[140,75],[350,40]]){const g=fixture('good',err);judge(g,2.25);assert.equal(g.arcadePoints,p);assert.equal(g.visual.kind,'success');assert.ok(carolerJumpHeight(g.visual,1.41)>125);judge(g,2.3);assert.equal(g.arcadePoints,p);assert.equal(g.lives,5);}});
-test('confirmed silence and sharp/flat hit exactly once including slightly late frame',()=>{for(const [st,err] of [['missing',null],['bad',550],['bad',-550]]){const g=fixture(st,err);judge(g,2.25);assert.equal(g.lives,4);assert.equal(g.arcadePoints,-20);assert.equal(g.visual.kind,'hit');assert.equal(carolerJumpHeight(g.visual,1.41),0);judge(g,2.3);assert.equal(g.lives,4);}});
+test('confirmed silence and sharp/flat hit exactly once including slightly late frame',()=>{for(const [st,err] of [['missing',null],['bad',550],['bad',-550]]){const g=fixture(st,err);judge(g,2.15);assert.equal(g.lives,4);assert.equal(g.arcadePoints,-20);assert.equal(g.visual.kind,'hit');assert.equal(carolerJumpHeight(g.visual,1.41),0);judge(g,2.3);assert.equal(g.lives,4);}});
 test('uncertain, disconnected and very late frames jump without phantom score or damage',()=>{for(const [g,t] of [[fixture('unknown',null),2],[{...fixture('missing',null),inputLostAt:900},2],[fixture('missing',null),2.8]]){judge(g,t);assert.equal(g.lives,5);assert.equal(g.arcadePoints,0);assert.equal(g.visual.kind,'protected');assert.ok(carolerJumpHeight(g.visual,1.41)>125);assert.equal(g.lastAward,undefined);}});
 test('unrendered gate cannot score or take lives',()=>{const g=fixture('missing',null,20,false);judge(g,2);assert.equal(g.lives,5);assert.equal(g.arcadePoints,0);assert.equal(g.visual,undefined);});
 test('last heart ends quest once',()=>{const g=fixture('missing',null);g.lives=1;assert.equal(judge(g,2),false);assert.equal(g.lives,0);assert.equal(finishes,1);});

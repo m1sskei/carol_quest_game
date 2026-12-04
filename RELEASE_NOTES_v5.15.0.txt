@@ -1,0 +1,10 @@
+Carol Quest v5.15.0 — Cinematic Christmas Edition
+- Simple Keep singing status for protected rests and ordinary singing; Sing now for sustained missing voice.
+- Character spotlight and countdown within existing pre-song countdown, no added delay.
+- Obstacle-specific cosmetic reactions after successful contact; no collision changes.
+- Combo milestones at 5, 10, 20, 30, and 50 consecutive clears.
+- Animated street stalls, seasonal shop windows, and moving tricycle in selected worlds.
+- Performance awards on results and souvenir.
+- Soft entrance, milestone, landing and power-up sound cues; in-song cues disabled in microphone mode to avoid echo interference.
+- Light-sweep transitions and reduced motion support.
+- Existing karaoke video remains free of added text; no new unlocks, difficulty modes, dashboard, vocal guide, hardware or automatic recovery feature.

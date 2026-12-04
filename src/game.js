@@ -6,11 +6,12 @@ import {scheduleArcade,activeWindow,collisionAllowed,canTakeHeart,resolveVisible
 import {highlightWindows,highlightEvents} from './highlight.js';
 import {BrowserMic,EspInput,pitchMatch,gateOutcome,recordGate,newGateEvidence,performanceScore,carolResultScore,pitchGrade,gateGrade,CAROL_SCORING,carolFeedback,questGuidance,stableQuestGuidance} from './pitch.js';
 import {AudioEngine} from './audio.js';
-import {characters,characterSVG,landscapeSVG,loadSprite,drawStage} from './art.js';
+import {characters,characterSVG,landscapeSVG,loadSprite,drawStage,drawExhibitWorldEvent,drawEndingScene} from './art.js';
 import {questMaps,mapPreview} from './maps.js';
 import {CQ_ACHIEVEMENTS,cqProgress,cqRecordProgress,cqFeverStep} from './progression.js';
+import {exhibitToday,exhibitPowerStep,exhibitCompletionScore,exhibitRank,exhibitBeat,exhibitShowState,finalePresentation,cinematicMilestone,cinematicAward,festiveAtmosphere,victoryStyle,CQ_WORLD_EVENTS} from './exhibit.js';
 const $=id=>document.getElementById(id), app=$('app');
-const defaults={master:80,music:65,effects:75,voice:90,guide:false,octave:true,latency:110,keyOffset:0,betaChallenge:true};
+const defaults={master:100,music:65,karaoke:100,effects:75,voice:90,guide:false,octave:true,latency:110,keyOffset:0,betaChallenge:true};
 function load(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}}
 function store(key,value){try{localStorage.setItem(key,JSON.stringify(value));}catch{}}
 let progress=cqProgress(load('cq-progress-v1',{}));
@@ -18,16 +19,52 @@ let leaderboard=load('cq-leaderboard-v3',[]);if(!Array.isArray(leaderboard))lead
 let menuIndex=0, boardSong='all', nameChar=0, nameDraft='';
 const nameChoices='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 -'.split('').concat(['⌫','DONE']);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const settings={...defaults,...load('cq-settings',{})}, high=load('cq-high-v3',{}), audio=new AudioEngine(settings), mic=new BrowserMic(), esp=new EspInput();
+const settings={...defaults,...load('cq-settings',{}),guide:false}, high=load('cq-high-v3',{}), audio=new AudioEngine(settings), mic=new BrowserMic(), esp=new EspInput();
 let selectedMap=questMaps[0];
 let character=characters.find(c=>c.id==='tala')||characters[0], song=songCatalog[0], mode='mic', screen='home', session=null, raf=0, micTimer=0, micReady=false, micDevice='', inputBusy=false, result=null;
 const modes={mic:'Built-in mic',esp:'ESP32 mic',demo:'Demo mode'};
 function badge(){const el=$('sourceBadge');if(el)el.textContent=modes[mode];}
+let exhibitIdleTimer=0,exhibitDemoFrame=0,tutorialStep=0;
+function armExhibitIdle(){
+ clearTimeout(exhibitIdleTimer);
+ if(screen==='home'||screen==='result')exhibitIdleTimer=setTimeout(()=>{
+  if($('settings').open||document.hidden){armExhibitIdle();return;}
+  if(screen==='home')showAttract();
+  else if(screen==='result'){if(result?.entryId&&$('playerName'))savePlayer($('playerName').value);home();}
+ },screen==='home'?30000:60000);
+}
+for(const event of ['pointerdown','keydown','input'])document.addEventListener(event,armExhibitIdle,{passive:true});
+function showAttract(){
+ if(screen!=='home')return;
+ page('attract',`<section class="cq-attract panel"><small>CAROL QUEST · EXHIBIT DEMONSTRATION</small><h1>Christmas comes alive with your voice</h1><canvas id="attractCanvas" aria-label="Animated gameplay demonstration"></canvas><p id="attractCaption">Sing · Jump · Celebrate</p><button class="primary" data-action="characters">Start quest</button><button class="secondary" data-action="home">Main menu</button></section>`);
+ const ctx=$('attractCanvas').getContext('2d'),started=performance.now();
+ const demo={map:questMaps[0],character:characters[0],sprite:loadSprite(characters[0].id),feedback:'good',visual:{},gateIndex:0,renderedGates:new Set(),song:{id:'exhibit-preview',duration:1e9,gates:[],instrumentals:[],notes:[]}};
+ let last=-Infinity,cycle=-1;
+ function frame(now){
+  if(screen!=='attract')return;
+  if(now-last>=33){
+   last=now;const t=(now-started)/1000, k=Math.floor(t/6);
+   if(k!==cycle){cycle=k;demo.map=questMaps[k%questMaps.length];demo.character=characters[k%characters.length];demo.sprite=loadSprite(demo.character.id);$('attractCaption').textContent=demo.map.name+' · '+demo.character.name+' · DEMO ONLY';}
+   const contact=Math.floor(t/3)*3+2,gate={id:Math.floor(t/3),start:contact-1.5,end:contact,collision:contact,appear:contact-1.6,clear:contact+.5,windowStart:0,windowEnd:1e9};
+   demo.song.gates=[gate];demo.gateIndex=t>=contact-.48?1:0;
+   demo.visual=demo.gateIndex?{kind:'success',award:'GREAT +75',at:now/1000,launchedAt:contact-.48,atSong:contact,rate:1,gate}:{};
+   demo.feverActive=k%3===2;demo.streak=6;demo.beatPulse=Math.max(0,1-(t%1)/.24);drawStage(ctx,t,demo);
+  }exhibitDemoFrame=requestAnimationFrame(frame);
+ }exhibitDemoFrame=requestAnimationFrame(frame);
+}
+let endingFrame=0;
 function page(name,html){
+ cancelAnimationFrame(endingFrame);endingFrame=0;
+ clearTimeout(exhibitIdleTimer);cancelAnimationFrame(exhibitDemoFrame);
  cancelAnimationFrame(mapPreviewFrame);
+ const previousScreen=screen;
  const deck=name===screen&&['characters','songs','maps'].includes(name);
  const old=new Map(deck?[...app.querySelectorAll('.wheel-slot')].map(el=>[el.dataset.id,el.getBoundingClientRect()]):[]);
- clearInterval(micTimer);micTimer=0;screen=name;document.body.dataset.screen=name;app.innerHTML=html;
+ clearInterval(micTimer);micTimer=0;screen=name;document.body.dataset.screen=name;app.innerHTML=html;armExhibitIdle();
+ if(previousScreen!==name&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+  app.animate([{opacity:.72},{opacity:1}],{duration:220,easing:'ease-out'});
+  if(name!=='game'){const sweep=document.createElement('div');sweep.className='cq-light-sweep';app.append(sweep);sweep.addEventListener('animationend',()=>sweep.remove(),{once:true});setTimeout(()=>sweep.remove(),650);}
+ }
  if(deck&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
   for(const el of app.querySelectorAll('.wheel-slot')){
    const before=old.get(el.dataset.id),after=el.getBoundingClientRect();
@@ -103,7 +140,7 @@ function schedulePreview(entry){
   el.addEventListener('ended',finish,{once:true});previewTimer=setTimeout(finish,12000);
  }).catch(failed);
 }
-function home(){selectedMap=questMaps[0];character=characters.find(c=>c.id==='tala')||characters[0];song=songCatalog[0];stopSession();window.speechSynthesis?.cancel();menuAudio();page('home',`<section class="hero cq-home">${landscapeSVG()}<div class="cq-home-top"><span>★ CAROL QUEST</span><span>CHRISTMAS ARCADE</span></div><div class="hero-content"><div class="cq-home-emblem" aria-hidden="true">★</div><div class="title-kicker">A PASKONG PINOY ADVENTURE</div><h1 class="cq-light-title" aria-label="Carol Quest">${['CAROL','QUEST'].map((word,w)=>`<span class="cq-light-word">${[...word].map((letter,i)=>`<i aria-hidden="true" style="--bulb:${i+w*5}">${letter}</i>`).join('')}</span>`).join(' ')}</h1><div class="title-sub">Awit. Iwas. Panalo.</div><div class="hero-roster">${['miguel','stella','ligaya'].map(c=>characterSVG(c)).join('')}</div><button class="primary large home-choice" data-action="characters"><span class="cq-start-label">Start quest</span><span class="cq-start-arrow" aria-hidden="true">→</span></button><div class="row cq-home-links"><button class="secondary home-choice" data-action="leaderboard">Leaderboard</button><button class="secondary home-choice" data-action="how">How to play</button><button class="secondary home-choice" data-action="settings">Settings</button><button class="secondary home-choice" data-action="achievements">Achievements</button></div><div class="press-start">↑ ↓ Move · Enter Select</div></div><div class="cq-home-bottom">SING THE CAROLS <span>★</span> CLEAR THE QUEST</div></section>`);menuIndex=0;markHome();}
+function home(){result=null;mode='mic';badge();changeKey(0);selectedMap=questMaps[0];character=characters.find(c=>c.id==='tala')||characters[0];song=songCatalog[0];stopSession();window.speechSynthesis?.cancel();menuAudio();page('home',`<section class="hero cq-home">${landscapeSVG()}<div class="cq-home-top"><span>★ CAROL QUEST</span><span>CHRISTMAS ARCADE</span></div><div class="hero-content"><div class="cq-home-emblem" aria-hidden="true">★</div><div class="title-kicker">A PASKONG PINOY ADVENTURE</div><h1 class="cq-light-title" aria-label="Carol Quest">${['CAROL','QUEST'].map((word,w)=>`<span class="cq-light-word">${[...word].map((letter,i)=>`<i aria-hidden="true" style="--bulb:${i+w*5}">${letter}</i>`).join('')}</span>`).join(' ')}</h1><div class="title-sub">Awit. Iwas. Panalo.</div><div class="hero-roster">${['miguel','stella','ligaya'].map(c=>characterSVG(c)).join('')}</div><button class="primary large home-choice" data-action="characters"><span class="cq-start-label">Start quest</span><span class="cq-start-arrow" aria-hidden="true">→</span></button><div class="row cq-home-links"><button class="secondary home-choice" data-action="leaderboard">Leaderboard</button><button class="secondary home-choice" data-action="how">How to play</button><button class="secondary home-choice" data-action="settings">Settings</button><button class="secondary home-choice" data-action="achievements">Achievements</button></div><div class="press-start">↑ ↓ Move · Enter Select · Demo after 30s</div></div><div class="cq-home-bottom">SING THE CAROLS <span>★</span> CLEAR THE QUEST</div></section>`);menuIndex=0;markHome();}
 function markHome(){document.querySelectorAll('.home-choice').forEach((b,i)=>b.classList.toggle('arcade-focus',i===menuIndex));}
 function duration(s){const n=Math.ceil(s.duration);return `${Math.floor(n/60)}:${String(n%60).padStart(2,'0')}`;}
 
@@ -286,11 +323,18 @@ async function connectInput(){if(inputBusy)return;inputBusy=true;audio.stopMenu(
  if(screen!=='input'||mode!=='mic'||!mic.stream){return;}
  micReady=true;status.textContent=`${mic.label} ready · ${calibrated?'noise calibrated · ':''}${mic.echoCancellation===true?'echo cancellation on · ':''}use headphones to prevent music pickup`;$('startBtn').disabled=false;await listDevices();watchInput();}
  else{if(!esp.port)await esp.connect();if(screen!=='input'||mode!=='esp')return;status.textContent='USB connected. Waiting for pitch packets…';watchInput();}
- }catch(e){if(screen==='input'&&status)status.textContent=`Could not connect: ${e.message}`;}finally{inputBusy=false;}}
-function how(){stopSession();menuAudio();page('how',`<div class="heading"><h2>How to play</h2></div><section class="panel instructions"><p><b>1.</b> Pick a caroler, a world and a song.</p><p><b>2.</b> Connect your mic. Headphones help prevent echo.</p><p><b>3.</b> Sing the highlighted notes. PERFECT +100, GREAT +75, GOOD +40 all make your caroler jump.</p><p><b>4.</b> Dodge each obstacle. Sustained silence or severe off-key singing: MISS −20 points and one heart. Brief slips are forgiven.</p><p><b>5.</b> Finish the song with as many hearts and points as you can.</p></section><div class="actions"><button class="secondary" data-action="home">Back</button><button class="primary" data-action="characters">Play</button></div>`);}
+ }catch(e){if(screen==='input'&&status)status.textContent=`Could not connect: ${e.message}`;}finally{inputBusy=false;if(screen==='input'&&$('startBtn'))$('startBtn').disabled=false;}}
+function how(reset=true){
+ stopSession();menuAudio();if(reset)tutorialStep=0;
+ const cards=[['01 · Choose','Pick any caroler, world and song. Everything is available immediately.','★'],['02 · Sing','Connect the mic, stay quiet for calibration, then sing the karaoke lyrics.','♫'],['03 · Jump','PERFECT +100 · GREAT +75 · GOOD +40. Every accepted grade jumps before contact.','↑'],['04 · Celebrate','Collect stars and power-ups. A confirmed MISS costs 20 points and a heart unless a Parol Shield protects you.','♥']];
+ const c=cards[tutorialStep];
+ page('how',`<section class="panel cq-tutorial"><small>HOW TO PLAY · ${tutorialStep+1} / ${cards.length}</small><div class="cq-tutorial-art">${characterSVG(characters[tutorialStep].id,tutorialStep===2?'jump':'idle')}<b>${c[2]}</b></div><h2>${c[0]}</h2><p>${c[1]}</p><div class="cq-tutorial-dots">${cards.map((_,i)=>`<i class="${i===tutorialStep?'active':''}"></i>`).join('')}</div><div class="actions"><button class="secondary" data-action="${tutorialStep?'tutorial-prev':'home'}">Back</button><button class="primary" data-action="${tutorialStep===cards.length-1?'characters':'tutorial-next'}">${tutorialStep===cards.length-1?'Start quest':'Next'}</button></div><button class="secondary" data-action="characters">Skip tutorial</button></section>`);
+}
 // One shared input path for the laptop and the three ESP32 buttons.
 function navigation(key){
  if($('settings').open||screen==='game')return false;
+ if(screen==='attract'&&key==='OK'){chooseCharacters();return true;}
+ if(screen==='how'&&key==='OK'){if(tutorialStep<3){tutorialStep++;how(false);}else chooseCharacters();return true;}
  if(screen==='maps'){
    if(key==='OK'){chooseSongs();return true;}
    if(['LEFT','RIGHT','UP','DOWN'].includes(key)){selectedMap=questMaps[(questMaps.indexOf(selectedMap)+(key==='LEFT'||key==='UP'?-1:1)+questMaps.length)%questMaps.length];chooseMaps();return true;}
@@ -327,7 +371,7 @@ function navigation(key){
    else document.querySelector('[data-action="connect"]')?.click();
    return true;
  }
- if(key==='OK'&&screen==='result'){if(result?.entryId)openName();else inputPage();return true;}
+ if(key==='OK'&&screen==='result'){if(result?.entryId&&$('playerName'))savePlayer($('playerName').value);home();return true;}
  return false;
 }
 function hardwareNavigation(key){if(navigation(key)){audio.unlock().then(()=>{audio.click();if(!['game','input','result','songs'].includes(screen))audio.menu();}).catch(()=>{});}}
@@ -340,7 +384,12 @@ window.addEventListener('keydown',e=>{
 function setDemo(on){if(session&&mode==='demo')session.demoHeld=on;}
 window.addEventListener('keydown',e=>{if(screen==='game'&&mode==='demo'&&e.code==='Space'&&!e.target.matches('input,textarea,select')){e.preventDefault();setDemo(true);}});
 window.addEventListener('keyup',e=>{if(e.code==='Space')setDemo(false);});window.addEventListener('blur',()=>setDemo(false));
+let beginPending=false;
 async function begin(){
+ if(beginPending||inputBusy||session)return;
+ beginPending=true;try{await beginQuest();}finally{beginPending=false;}
+}
+async function beginQuest(){
  if(inputBusy||session)return;
 
  if(!song.ready){const status=$('micStatus');if(status)status.textContent='Song is still loading. Please choose Sing again.';return;}
@@ -348,6 +397,7 @@ async function begin(){
  if(mode==='esp'&&(!esp.ready||performance.now()-esp.at>400)){const status=$('micStatus');if(status)status.textContent='Connect the ESP32 and wait for pitch packets.';if(!esp.port)await connectInput();if(!esp.ready||performance.now()-esp.at>400)return;}
  clearInterval(micTimer);audio.stopMenu();audio.stopSong();
  try{await audio.unlock();}catch(err){const status=$('micStatus');if(status)status.textContent='Audio could not initialize in this browser. Reload and try again.';return;}
+ if(screen!=='input'&&screen!=='songs'&&screen!=='home')return;
  let playSong=transposeSong(song,settings.keyOffset);
  if(playSong.activity?.length||playSong.provisional)playSong=scheduleArcade({...playSong,activity:playSong.provisional?(highlightWindows[playSong.id]||[]):playSong.activity},mode==='demo'?.02:settings.latency/1000*keyRatio(playSong.keyOffset)+.02);
  // Leave enough room for the jump, landing and next obstacle; no stacked obstacles.
@@ -356,9 +406,16 @@ async function begin(){
  playSong.tolerance=CAROL_SCORING.good;
 
  const g={character,map:selectedMap,song:playSong,mode,lives:5,arcadePoints:0,performance:newGateEvidence(),inputLostAt:null,challenge:true,stats:playSong.notes.map(()=>({total:0,points:0,hits:0})),gateIndex:0,dodges:0,misses:0,start:audio.ctx.currentTime+3.15,lastSample:-Infinity,pitchHistory:[],visual:null,demoHeld:false,sprite:loadSprite(character.id),lastLyric:-1,evidence:new Map(),renderedGates:new Set(),lastJudged:null,feedback:'idle',badRun:0,goodRun:0,neutralRun:0,safeDodges:0,diagnostics:[],gateDiagnostics:[],lastDiagnostic:-Infinity,mediaStarted:false};
- g.fever={meter:0,until:0,bonus:0,collectibles:0,fevers:0,bestStreak:0,streak:0};g.onGrade=(grade,t)=>{g.fever=cqFeverStep(g.fever,grade,t);};loadSprite(character.id,'jump');g.goldenTrail=true;g.festiveOutfit=false;g.goldenMic=false;session=g;page('game',`<div class="hud arcade-hud"><div class="lives-group"><small>LIVES</small><div id="hearts" class="hearts" aria-label="5 of 5 lives"></div></div><div class="arcade-song"><small>NOW PLAYING</small><b>${song.title}</b></div><div class="arcade-points"><small>CAROL SCORE</small><strong id="gameScore">0</strong></div><div class="stat arcade-streak"><small>STREAK</small><strong id="streakCount">0</strong></div><div class="stat cq-fever-hud"><small id="feverLabel">CHRISTMAS SPIRIT</small><div class="cq-fever-meter"><i id="feverFill"></i></div><span id="feverExtra">★ 0 · Bonus 0</span></div><div class="stat arcade-clock"><small>TIME</small><strong id="gameTime">0:00</strong></div><button class="secondary quest-quit" data-action="quit">✕ End Quest</button></div><div class="vocal-strip rhythm-strip" id="rhythmStrip" data-rhythm="ready"><div class="rhythm-cue"><div class="rhythm-medal" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path d="M24 3L29.8 16.1 44 17.7 33.4 27.4 36.3 42 24 34.5 11.7 42 14.6 27.4 4 17.7 18.2 16.1Z" fill="currentColor" stroke="#fff2c4" stroke-width="1.5" stroke-linejoin="round"/></svg></div><div class="rhythm-copy"><span class="rhythm-kicker">SINGING GUIDE</span><strong id="rhythmStatus" role="status">Get ready</strong><span id="rhythmPrompt">Sing when the music starts.</span></div></div><div class="cq-award" id="rhythmAwardBox" data-award="idle"><span>OBSTACLE RESULT</span><strong id="rhythmAward" role="status" aria-live="polite">—</strong></div><div class="rhythm-lane"><canvas class="note-track" id="noteTrack" width="1000" height="100" aria-label="Follow the glowing melody notes with your voice"></canvas><span class="rhythm-legend" aria-hidden="true"><i></i> Follow the gold trail</span></div><div hidden id="pitchPanel" data-state="idle" aria-hidden="true"><span id="target"></span><span id="targetHz"></span><span id="pitchStatus">WAIT</span><span id="pitchZone"></span><span id="needle" hidden></span><span id="pitchError"></span><span id="actual"></span><span id="actualHz"></span></div></div><div class="stage"><div class="quest-world" id="questWorld" data-pitch="idle"><div class="christmas-feedback" aria-hidden="true"><svg viewBox="0 0 1000 48" preserveAspectRatio="none"><path d="M0 5 Q125 42 250 5 T500 5 T750 5 T1000 5" fill="none" stroke="#102a26" stroke-width="3"/></svg>${Array.from({length:20},(_,i)=>`<i style="--x:${(i+.5)*5}%;--bulb-i:${i};--drop:${Math.round(4+16*Math.sin(Math.PI*((i+.5)%5)/5))}px"></i>`).join('')}</div><canvas id="stage" width="900" height="370" aria-label="Animated Filipino Christmas barangay"></canvas><div class="stage-banner" id="banner"><small id="bannerSmall">Get ready</small><strong id="bannerBig">3</strong><span id="bannerText"></span></div></div></div><div class="lyrics karaoke-rail"><video id="karaokeVideo" class="karaoke-display" playsinline muted preload="auto" aria-label="Karaoke video"></video><canvas id="lyricCanvas" width="1000" height="132" aria-label="Synchronized karaoke lyrics extracted from the source recording"></canvas><div class="lyrics-fallback" id="lyricFallback" hidden><div class="lyrics-line" id="lyricLine">Ready?</div><p id="nextLine"></p></div></div><div class="meter" style="margin-top:10px"><div id="progress"></div></div><div class="game-controls">${mode==='demo'?'<button class="primary" id="demoHold">Hold to sing (Space)</button>':'<span class="eyebrow">LIVE PITCH DETECTION</span>'}<span id="liveHint" class="stat"></span></div><dialog id="questExit" class="quest-exit"><h2>End Quest?</h2><p>Are you sure you want to end this quest?</p><p class="exit-warning">Your current score and progress will not be saved.</p><div class="exit-actions"><button class="secondary" data-action="quit-cancel">Keep Playing</button><button class="primary" data-action="quit-confirm">End Quest</button></div></dialog>`);
+ g.fever={meter:0,until:0,bonus:0,collectibles:0,fevers:0,bestStreak:0,streak:0};g.power={clears:0,shield:false,bellsUntil:0,bonus:0};g.beatTimes=[...new Set(playSong.notes.map(n=>n.start))].sort((a,b)=>a-b);
+ g.onGrade=(grade,t)=>{if(grade==='MISS')g.lastMissStreak=g.streak||0;
+ if(['PERFECT','GREAT','GOOD'].includes(grade)){
+  if(g.misses>0&&g.streak>=5)g.comeback=true;
+  const milestone=cinematicMilestone(g.streak);if(milestone){g.milestone=milestone;g.milestoneUntil=performance.now()+1800;}
+  if(g.mode!=='mic'&&milestone)audio.cinematicCue('milestone');
+ }
+ g.fever=cqFeverStep(g.fever,grade,t);const next=exhibitPowerStep(g.power,grade,g.lives,t);g.power=next.power;g.lives=next.lives;if(next.event){g.powerMessage=next.event;g.powerNoticeUntil=performance.now()+2500;if(g.mode!=='mic')audio.cinematicCue('power');}};for(const pose of ['jump','runA','runB','anticipate','land','victory','runA:sing','runB:sing','runA:blink','runB:blink','jump:smile','idle:hit'])loadSprite(character.id,pose);g.goldenTrail=true;g.festiveOutfit=false;g.goldenMic=false;session=g;page('game',`<div class="hud arcade-hud"><div class="lives-group"><small>LIVES</small><div id="hearts" class="hearts" aria-label="5 of 5 lives"></div></div><div class="arcade-song"><small>NOW PLAYING</small><b>${song.title}</b></div><div class="arcade-points"><small>CAROL SCORE</small><strong id="gameScore">0</strong></div><div class="stat arcade-streak"><small>STREAK</small><strong id="streakCount">0</strong></div><div class="stat cq-fever-hud"><small id="feverLabel">CHRISTMAS SPIRIT</small><div class="cq-fever-meter"><i id="feverFill"></i></div><span id="feverExtra">★ 0 · Bonus 0</span><span id="powerState">Power-ups ready</span></div><div class="stat arcade-clock"><small>TIME</small><strong id="gameTime">0:00</strong></div><button class="secondary quest-quit" data-action="quit">✕ End Quest</button></div><div class="vocal-strip rhythm-strip" id="rhythmStrip" data-rhythm="ready"><div class="rhythm-cue"><div class="rhythm-medal" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path d="M24 3L29.8 16.1 44 17.7 33.4 27.4 36.3 42 24 34.5 11.7 42 14.6 27.4 4 17.7 18.2 16.1Z" fill="currentColor" stroke="#fff2c4" stroke-width="1.5" stroke-linejoin="round"/></svg></div><div class="rhythm-copy"><span class="rhythm-kicker">MIC STATUS</span><strong id="rhythmStatus" role="status">Get ready</strong><span id="rhythmPrompt">Sing when the music starts.</span></div></div><div class="cq-award" id="rhythmAwardBox" data-award="idle"><span>OBSTACLE RESULT</span><strong id="rhythmAward" role="status" aria-live="polite">—</strong></div><div class="rhythm-lane" hidden aria-hidden="true"><canvas class="note-track" id="noteTrack" width="1000" height="100" aria-label="Follow the glowing melody notes with your voice"></canvas><span class="rhythm-legend" aria-hidden="true"><i></i> Follow the gold trail</span></div><div hidden id="pitchPanel" data-state="idle" aria-hidden="true"><span id="target"></span><span id="targetHz"></span><span id="pitchStatus">WAIT</span><span id="pitchZone"></span><span id="needle" hidden></span><span id="pitchError"></span><span id="actual"></span><span id="actualHz"></span></div></div><div class="stage"><div class="quest-world" id="questWorld" data-pitch="idle"><div class="christmas-feedback" aria-hidden="true"><svg viewBox="0 0 1000 48" preserveAspectRatio="none"><path d="M0 5 Q125 42 250 5 T500 5 T750 5 T1000 5" fill="none" stroke="#102a26" stroke-width="3"/></svg>${Array.from({length:20},(_,i)=>`<i style="--x:${(i+.5)*5}%;--bulb-i:${i};--drop:${Math.round(4+16*Math.sin(Math.PI*((i+.5)%5)/5))}px"></i>`).join('')}</div><canvas id="stage" width="900" height="370" aria-label="Animated Filipino Christmas barangay"></canvas><div id="showRibbon" class="cq-show-ribbon" hidden aria-hidden="true"></div><div id="comboMilestone" class="cq-combo-milestone" hidden aria-hidden="true"></div><div id="cqLoading" class="cq-loading" hidden role="status"><span aria-hidden="true">★</span><b>Preparing your Christmas quest</b><small>Loading song and scenery…</small><i></i></div><div id="carolerEntrance" class="cq-entrance" hidden><div class="cq-entrance-portrait">${characterSVG(character.id,'victory')}</div><div class="cq-entrance-copy"><small>YOUR CAROLER</small><b>${esc(character.name)}</b><span>${esc(character.title)}</span><span id="entranceCountdown" class="cq-entrance-countdown">GET READY · 3</span></div></div><div class="stage-banner" id="banner"><small id="bannerSmall">Get ready</small><strong id="bannerBig">3</strong><span id="bannerText"></span></div></div></div><div class="lyrics karaoke-rail"><video id="karaokeVideo" class="karaoke-display" playsinline muted preload="auto" aria-label="Karaoke video"></video><canvas id="lyricCanvas" width="1000" height="132" aria-label="Synchronized karaoke lyrics extracted from the source recording"></canvas><div class="lyrics-fallback" id="lyricFallback" hidden><div class="lyrics-line" id="lyricLine"></div></div></div><div class="meter" style="margin-top:10px"><div id="progress"></div></div><div class="game-controls">${mode==='demo'?'<button class="primary" id="demoHold">Hold to sing (Space)</button>':'<span class="eyebrow">LIVE PITCH DETECTION</span>'}<span id="liveHint" class="stat"></span><span id="powerNotice" role="status"></span><button class="secondary" id="reconnectMic" data-action="reconnect-mic" hidden>Reconnect microphone</button></div><dialog id="questExit" class="quest-exit"><h2>End Quest?</h2><p>Are you sure you want to end this quest?</p><p class="exit-warning">Your current score and progress will not be saved.</p><div class="exit-actions"><button class="secondary" data-action="quit-cancel">Keep Playing</button><button class="primary" data-action="quit-confirm">End Quest</button></div></dialog>`);
  const hold=$('demoHold');if(hold){hold.addEventListener('pointerdown',e=>{hold.setPointerCapture(e.pointerId);setDemo(true);});for(const type of ['pointerup','pointercancel','lostpointercapture'])hold.addEventListener(type,()=>setDemo(false));hold.addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();setDemo(true);}});}
- g.ctx=$('stage').getContext('2d');g.track=$('noteTrack').getContext('2d');const zone=$('pitchZone');zone.style.left='0%';zone.style.width='100%';audio.song(g.song,g.start);if(mode==='esp')esp.send('START');updateHearts();raf=requestAnimationFrame(loop);}
+ g.ctx=$('stage').getContext('2d');g.loadingStarted=performance.now();g.waitingForMedia=!!g.song.mediaUrl;const zone=$('pitchZone');zone.style.left='0%';zone.style.width='100%';audio.song(g.song,g.start);audio.cinematicCue('entrance');if(mode==='esp')esp.send('START');updateHearts();raf=requestAnimationFrame(loop);}
 function updateHearts(){if(!$('hearts')||!session)return;$('hearts').innerHTML=Array.from({length:5},(_,i)=>`<span class="${i<session.lives?'':'heart-empty'}">♥</span>`).join('');$('hearts').setAttribute('aria-label',`${session.lives} of 5 lives`);}
 function getReading(g,n){if(g.mode==='demo')return g.demoHeld&&n?{hz:n.freq,confidence:1}:{hz:0,confidence:0};if(g.mode==='esp')return esp.read();
  // Missing playback reference must not disconnect a working microphone.
@@ -367,9 +424,10 @@ function sample(g,t){
  const delay=g.mode==='demo'?0:settings.latency/1000*keyRatio(g.song.keyOffset);
  let judged=t-delay;
  const reading=getReading(g,activeNote(g.song,judged));
- if(!reading){if(g.lastVoiceAt==null||performance.now()-g.lastVoiceAt>160){g.feedback='idle';g.voiceState='unknown';g.badRun=0;g.badKind=null;$('questWorld').dataset.pitch='idle';$('pitchPanel').dataset.state='idle';$('actual').textContent='—';$('actualHz').textContent='— Hz';$('pitchStatus').textContent='LISTENING';}return;}
-  if(reading.captured!=null){const age=(performance.now()-reading.captured)/1000;if(age>.25){g.lastFrameStall=performance.now();g.feedback='idle';g.voiceState='unknown';g.badRun=0;g.badKind=null;$('questWorld').dataset.pitch='idle';$('pitchPanel').dataset.state='idle';$('pitchStatus').textContent='LISTENING';$('actual').textContent='—';$('actualHz').textContent='— Hz';return;}judged-=Math.max(0,age)*keyRatio(g.song.keyOffset);}
- g.lastVoiceAt=performance.now();
+ if(!reading){if(g.lastVoiceAt==null||performance.now()-g.lastVoiceAt>160){g.feedback='idle';g.voiceDetected=false;g.voiceState='unknown';g.badRun=0;g.badKind=null;$('questWorld').dataset.pitch='idle';$('pitchPanel').dataset.state='idle';$('actual').textContent='—';$('actualHz').textContent='— Hz';$('pitchStatus').textContent='LISTENING';}return;}
+  if(reading.captured!=null){const age=(performance.now()-reading.captured)/1000;if(age>.25){g.lastFrameStall=performance.now();g.feedback='idle';g.voiceDetected=false;g.voiceState='unknown';g.badRun=0;g.badKind=null;$('questWorld').dataset.pitch='idle';$('pitchPanel').dataset.state='idle';$('pitchStatus').textContent='LISTENING';$('actual').textContent='—';$('actualHz').textContent='— Hz';return;}judged-=Math.max(0,age)*keyRatio(g.song.keyOffset);}
+ g.lastVoiceAt=reading.captured??performance.now();
+ g.voiceDetected=!reading.unavailable&&!reading.silent&&!reading.echo&&Number.isFinite(reading.hz)&&reading.hz>0&&reading.confidence>=.48;
  if(g.lastJudged!==null&&judged<=g.lastJudged)return;
  const primary=activeNote(g.song,judged);
  // The singer is instructed to stay quiet in the intro. If periodic audio
@@ -435,93 +493,27 @@ function sample(g,t){
 }
 // v4.0: a visual rhythm lane. The actual pitch judge and song clock stay unchanged.
 function drawPitchTrack(g,t){
- const c=g.track,canvas=c.canvas,rect=canvas.getBoundingClientRect();
- const dpr=Math.min(1.25,window.devicePixelRatio||1);
- const pw=Math.max(1,Math.round(rect.width*dpr)),ph=Math.max(1,Math.round(rect.height*dpr));
- if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph;}
- c.setTransform(dpr,0,0,dpr,0,0);
- const W=pw/dpr,H=ph/dpr,now=W*.22,scale=Math.max(32,(W-now-8)/4.7);
- const ready=t<0,rest=!ready&&!!instrumentalCueAt(g.song,t),pause=!ready&&!rest&&(isRestAt(g.song,t)||!activeNote(g.song,t)||!activeWindow(g.song,t));
- const state=ready?'ready':rest?'rest':g.inputLostAt!==null?'input':pause?'listen':g.feedback==='good'?'good':g.feedback==='bad'?'bad':'listen';
+ const ready=t<0;
+ const instrument=!ready&&instrumentalCueAt(g.song,t);
+ const firstVocal=g.song.activity?.[0]?.start??g.song.notes[0]?.start??0;
+ const preVocal=!ready&&firstVocal>t&&firstVocal-t<=3;
+ const rest=!ready&&!!instrument;
+ const pause=!ready&&!rest&&g.song.source!=='free'&&!activeWindow(g.song,t)&&!g.song.activity?.some(w=>w.start<=t+.60&&w.end>=t-.60);
  const nowMs=performance.now();
- const next=questGuidance({ready,rest,pause,inputLost:state==='input',voiceState:g.voiceState,feedback:g.feedback,badKind:g.badKind,badRun:g.badRun});
+ const fresh=g.lastVoiceAt!=null&&nowMs-g.lastVoiceAt<=350;
+ const voiceState=fresh?g.voiceState:'unknown';
+ if(!fresh||ready||rest)$('questWorld').dataset.pitch='idle';
+ const next=questGuidance({ready,rest,pause,preVocal,inputLost:g.inputLostAt!=null,voiceState,feedback:fresh?g.feedback:'idle',badKind:fresh?g.badKind:null,badRun:fresh?g.badRun:0,voiced:fresh&&g.voiceDetected});
  g.guidance=stableQuestGuidance(g.guidance,next,nowMs);
  const guide=g.guidance.value;
- // Keep the result visible even if the song enters a short breath/rest.
  const award=g.awardUntil>nowMs?g.lastAward:g.safeNoticeUntil>nowMs?'SAFE JUMP':null;
  const awardLabel=award?.startsWith('MISS')?award+' · -1 LIFE':award||'—';
- const awardState=award?.startsWith('MISS')?'bad':award==='SAFE JUMP'?'safe':award?'good':'idle';
+ const awardState=award?.startsWith('MISS')?'bad':(award==='SAFE JUMP'||award?.startsWith('SHIELDED'))?'safe':award?'good':'idle';
  if(g.rhythmLabel!==guide.label||g.rhythmState!==guide.state||g.rhythmPrompt!==guide.prompt){
   g.rhythmLabel=guide.label;g.rhythmState=guide.state;g.rhythmPrompt=guide.prompt;
   $('rhythmStrip').dataset.rhythm=guide.state;$('rhythmStatus').textContent=guide.label;$('rhythmPrompt').textContent=guide.prompt;
  }
  if(g.visibleAward!==awardLabel){g.visibleAward=awardLabel;$('rhythmAward').textContent=awardLabel;$('rhythmAwardBox').dataset.award=awardState;}
- if(!rect.width||!rect.height)return;
- // Cache only the visible parts of each reference note. Rest ranges always win.
- if(!g.rhythmNotes){
-  const runs=g.song.activity?.length?g.song.activity:[{start:0,end:g.song.duration}];
-  const rests=[...(g.song.instrumentals||[]),...protectedRests(g.song)];
-  g.rhythmNotes=g.song.notes.flatMap(n=>runs.flatMap(r=>{
-   const start=Math.max(n.start,r.start),end=Math.min(n.end,r.end);
-   if(end<=start)return [];
-   let pieces=[{start,end,midi:n.midi}];
-   for(const rest of rests)pieces=pieces.flatMap(p=>rest.end<=p.start||rest.start>=p.end?[p]:
-    [{...p,end:Math.min(p.end,rest.start)},{...p,start:Math.max(p.start,rest.end)}].filter(q=>q.end>q.start));
-   return pieces;
-  })).sort((a,b)=>a.start-b.start);
-  g.rhythmMaxNoteDuration=g.rhythmNotes.reduce((max,n)=>Math.max(max,n.end-n.start),0);
-  const midis=g.song.notes.map(n=>n.midi);
-  const low=midis.length?Math.min(...midis):45,high=midis.length?Math.max(...midis):81;
-  g.rhythmLow=low-1;g.rhythmHigh=Math.max(low+4,high+1);
- }
- const y=m=>Math.max(13,Math.min(H-13,13+(g.rhythmHigh-m)/(g.rhythmHigh-g.rhythmLow)*(H-26)));
- const x=time=>now+(time-t)*scale;
- const capsule=(x,y,w,h,fill,stroke)=>{if(w<=0||h<=0)return;c.beginPath();c.roundRect(x,y,w,h,Math.min(5,h/2,w/2));c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=1;c.stroke();}};
- c.clearRect(0,0,W,H);
- // v4.1: jewel-like melody highway with a fixed, illuminated hit portal.
- const bg=c.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#163e35');bg.addColorStop(1,'#09241f');
- c.fillStyle=bg;c.fillRect(0,0,W,H);
- const portal=state==='good'?'#8df4b0':state==='bad'?'#ff818b':'#f9d37d';
- c.fillStyle='#ffffff05';c.fillRect(0,0,now,H);
- c.fillStyle=portal+'22';c.fillRect(now-13,0,26,H);
- c.strokeStyle=portal;c.lineWidth=1.5;c.setLineDash([3,5]);c.beginPath();c.moveTo(now,4);c.lineTo(now,H-4);c.stroke();c.setLineDash([]);
- const star=(xx,yy,r,fill,stroke)=>{c.beginPath();for(let j=0;j<10;j++){const angle=-Math.PI/2+j*Math.PI/5,rr=j%2?r*.46:r;const px=xx+Math.cos(angle)*rr,py=yy+Math.sin(angle)*rr;j?c.lineTo(px,py):c.moveTo(px,py);}c.closePath();c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=1.4;c.stroke();}};
- // No guide notes or voice markers in protected rests.
- if(ready||rest||state==='input'){
-  star((W+now)/2,H*.32,Math.min(15,H*.17),'#d4ae64','#ffe8a7');
-  c.fillStyle='#f3e4c5';c.font='700 '+Math.max(12,Math.min(17,H*.19))+'px system-ui, sans-serif';c.textAlign='center';c.textBaseline='middle';
-  c.fillText(ready?'Get ready to sing!':state==='input'?'Reconnect your microphone':'Enjoy the music',(W+now)/2,H*.69);
-  c.textAlign='start';c.textBaseline='alphabetic';return;
- }
- const notes=g.rhythmNotes;
- let left=0,right=notes.length;
- while(left<right){const m=(left+right)>>1;if(notes[m].start<t-now/scale-g.rhythmMaxNoteDuration-.1)left=m+1;else right=m;}
- const thickness=Math.max(10,Math.min(17,H*.21));
- let previous=null;
- for(let i=Math.max(0,left-2);i<notes.length;i++){
-  const n=notes[i];if(x(n.start)>W+10)break;
-  const a=Math.max(2,x(n.start)),b=Math.min(W-2,x(n.end)),yy=y(n.midi);
-  if(b-a<1)continue;
-  if(previous&&n.start-previous.end<.15&&n.start>=previous.end){
-   c.strokeStyle='#b8995c99';c.lineWidth=2.5;c.beginPath();c.moveTo(x(previous.end),y(previous.midi));c.lineTo(a,yy);c.stroke();
-  }
-  const current=n.start<=t&&t<n.end,passed=n.end<=t;
-  const fill=passed?'#5e716f':current&&state==='good'?'#7ee4a6':'#edb951';
-  capsule(a,yy-thickness/2,Math.max(1,b-a-2),thickness,fill,passed?null:'#ffe8a6');
-  if(!passed&&b-a>8)capsule(a+2,yy-thickness/2+2,Math.max(1,b-a-6),3,'#fff1c488');
-  if(!passed&&b-a>18)star(a+7,yy,Math.min(7,thickness*.5),'#fff3c7',null);
-  previous=n;
- }
- // The player is the parol, not a technical frequency curve.
- const pt=g.pitchHistory.at(-1);
- if(!pause&&pt&&pt.midi!==null&&Number.isFinite(pt.midi)&&Math.abs(t-pt.t)<.60){
-  const yy=y(pt.midi),color=portal,r=Math.min(12,H*.16);
-  c.fillStyle=color+'33';c.beginPath();c.arc(now,yy,r+5,0,Math.PI*2);c.fill();
-  star(now,yy,r,color,'#fff8de');
-  c.fillStyle='#fff9e8';c.beginPath();c.arc(now,yy,2,0,Math.PI*2);c.fill();
- }else{
-  c.fillStyle='#c8c1a1';c.beginPath();c.moveTo(now-5,H-3);c.lineTo(now,H-9);c.lineTo(now+5,H-3);c.closePath();c.fill();
- }
 }
 function judge(g,t){
  const delay=g.mode==='demo'?0:settings.latency/1000*keyRatio(g.song.keyOffset);
@@ -533,13 +525,14 @@ function judge(g,t){
   const evidence=g.evidence.get(gate.id);
   const outcome=gateOutcome(evidence,g.song.provisional&&g.mode!=='demo',true,(gate.end-gate.start)/rate);
   const recovered=g.feedback==='good'&&(evidence?.good||0)>=.12;
-  const stale=g.inputLostAt!=null||(g.lastFrameStall!=null&&performance.now()-g.lastFrameStall<250)||g.mode==='mic'&&(g.lastJudged==null||t-delay-g.lastJudged>.30*rate);
+  const stale=g.inputLostAt!=null||(g.lastFrameStall!=null&&performance.now()-g.lastFrameStall<250)||g.mode!=='demo'&&(g.lastJudged==null||t-delay-g.lastJudged>.30*rate);
   const resolution=exhibitGateDecision(g.song,gate,t,{shown,outcome,challenge:g.challenge,recovered,evidence,stale,feedback:g.feedback,voiceState:g.voiceState,rate,contactTime:contact});
   if(resolution==='wait')break;
   g.gateIndex++;g.renderedGates.delete(gate.id);g.evidence.delete(gate.id);
   if(resolution==='skip')continue;
-  const hit=resolution==='hit';
-  const diagnostic={gate:gate.id,start:gate.start,end:gate.end,outcome:resolution,feedback:g.feedback,evidence:{...evidence}};g.gateDiagnostics.push(diagnostic);
+  const shielded=resolution==='hit'&&g.power?.shield;
+  const hit=resolution==='hit'&&!shielded;
+  const diagnostic={gate:gate.id,start:gate.start,end:gate.end,outcome:shielded?'shielded':resolution,feedback:g.feedback,evidence:{...evidence}};g.gateDiagnostics.push(diagnostic);
   if(resolution==='success'){
     const grade=outcome==='success'?gateGrade(evidence):'GOOD';
     const points=CAROL_SCORING.points[grade];diagnostic.grade=grade;
@@ -554,11 +547,12 @@ function judge(g,t){
     g.lastAward='MISS -'+CAROL_SCORING.penalty;
     g.lastMissReason=(evidence?.missing||0)>(evidence?.bad||0)?'missing':'off-key';
     g.awardUntil=performance.now()+1400;
-    g.lives=Math.max(0,g.lives-1);g.misses++;g.streak=0;g.onGrade?.('MISS',t);g.feedback='bad';$('questWorld').dataset.pitch='bad';$('pitchPanel').dataset.state='bad';$('liveHint').textContent='';if(g.mode!=='mic')audio.hit();}
+    g.lives=Math.max(0,g.lives-1);g.misses++;g.streak=0;g.onGrade?.('MISS',t);$('liveHint').textContent='';if(g.mode!=='mic')audio.hit();}
+  else if(shielded){diagnostic.grade='SHIELDED';g.onGrade?.('SHIELDED',t);g.lastAward='SHIELDED · 0';g.awardUntil=performance.now()+1400;g.streak=0;g.fever=cqFeverStep(g.fever,'MISS',t);}
   else {g.safeDodges++;g.awardUntil=0;g.safeNoticeUntil=performance.now()+1400;$('liveHint').textContent='Input uncertain · no penalty';}
-  if(resolution!=='skip')g.visual={kind:resolution==='protected'?'protected':hit?'hit':'success',award:resolution==='protected'?'SAFE JUMP':g.lastAward,at:performance.now()/1000,atSong:contact,launchedAt:t,rate,gate};
+  if(resolution!=='skip')g.visual={kind:shielded||resolution==='protected'?'protected':hit?'hit':'success',award:shielded?'PAROL SHIELD':resolution==='protected'?'SAFE JUMP':g.lastAward,at:performance.now()/1000,atSong:contact,launchedAt:t,rate,gate};
    $('streakCount').textContent=String(g.streak||0);
-   $('questWorld').dataset.event=resolution;
+   $('questWorld').dataset.event=shielded?'protected':resolution;
   if(g.mode==='esp')esp.send(hit?'HIT':resolution==='success'||resolution==='protected'?'DODGE':'NEUTRAL');
   updateHearts();
   $('gameScore').textContent=String(g.arcadePoints||0);
@@ -567,14 +561,13 @@ function judge(g,t){
  return true;
 }
 
-// The original video is never painted directly onto the visible UI.
-// Extract foreground glyphs from its live frame; recolor on an independent lyric rail.
-// Timing is inherited from the exact same media element as the backing audio.
+// The original karaoke video is the only visible lyric source when available.
 function drawLyricRail(g,t,instrument){
  const video=$('karaokeVideo'),canvas=$('lyricCanvas'),fallback=$('lyricFallback');
- fallback.hidden=true;canvas.hidden=true;
- video.classList.remove('mask-ready');
- video.hidden=!g.song.videoUrl;
+ const hasVideo=!!g.song.videoUrl&&!video.error&&video.dataset.unavailable!=='1';
+ fallback.hidden=hasVideo;canvas.hidden=true;
+ video.classList.remove('mask-ready');video.hidden=!hasVideo;
+ $('lyricLine').setAttribute('aria-hidden',String(hasVideo));
 }
 function recoverPlayback(g){
  const media=audio.songMedia;if(!media||session!==g||g.recovering||g.playbackFailed)return;
@@ -596,14 +589,22 @@ function playbackFailed(g){
  g.recovering=false;g.playbackFailed=true;
  $('liveHint').textContent='Audio unavailable · press Quit to end';
 }
-function loop(){const g=session;if(!g)return;const frameNow=performance.now();if(g.lastFrameWall!=null&&frameNow-g.lastFrameWall>250)g.lastFrameStall=performance.now();g.lastFrameWall=frameNow;let clock=audio.ctx.currentTime-g.start;const media=audio.songMedia,lyricMedia=audio.lyricMedia;if(media&&lyricMedia&&lyricMedia!==media&&media.readyState>=2&&lyricMedia.readyState>=2){
+function loop(){const g=session;if(!g)return;if(g.reconnecting){raf=requestAnimationFrame(loop);return;}const frameNow=performance.now();if(g.lastFrameWall!=null&&frameNow-g.lastFrameWall>250)g.lastFrameStall=performance.now();g.lastFrameWall=frameNow;let clock=audio.ctx.currentTime-g.start;const media=audio.songMedia,lyricMedia=audio.lyricMedia;if(media&&lyricMedia&&lyricMedia!==media&&media.readyState>=2&&lyricMedia.readyState>=2){
    if(Math.abs(lyricMedia.currentTime-media.currentTime)>.22){try{lyricMedia.currentTime=media.currentTime;}catch{}}
    if(!media.paused&&lyricMedia.paused)lyricMedia.play().catch(()=>{});
   }
- if(media&&!g.recovering&&!g.mediaStarted&&clock>=0){
-  if(media.readyState>=2&&!media.paused){try{media.currentTime=0;}catch{}media.muted=false;g.mediaStarted=true;}
-  else{g.start+=.05;clock=audio.ctx.currentTime-g.start;}
+ const loading=$('cqLoading');
+ if(media&&!g.recovering&&!g.mediaStarted){
+  const mediaReady=media.readyState>=2&&!media.paused;
+  if(!mediaReady){
+   g.waitingForMedia=true;g.start=audio.ctx.currentTime+3.15;clock=-3.15;
+  }else if(g.waitingForMedia){
+   g.waitingForMedia=false;g.start=audio.ctx.currentTime+3.15;clock=-3.15;
+  }
+  if(mediaReady&&clock>=0){try{media.currentTime=0;}catch{}media.muted=false;g.mediaStarted=true;}
  }
+ if(loading){const showLoading=!!(g.waitingForMedia&&!g.mediaStarted&&!g.playbackFailed);if(loading.hidden===showLoading)loading.hidden=!showLoading;}
+
  const t=media?(g.mediaStarted?(g.recovering?g.lastMediaTime||0:media.currentTime):clock):clock;
  if(media&&!g.recovering&&g.mediaStarted)g.lastMediaTime=t;
  // The game has no intentional in-song pause. Recover a decoder pause/stall
@@ -623,7 +624,16 @@ function loop(){const g=session;if(!g)return;const frameNow=performance.now();if
  const feverText=feverActive?'CHRISTMAS FEVER!':'CHRISTMAS SPIRIT';
  if($('feverLabel').textContent!==feverText){$('feverLabel').textContent=feverText;if(feverActive&&g.mode!=='mic')audio.success();}
  $('feverFill').style.width=(feverActive?Math.max(0,(g.fever.until-t)*10):g.fever.meter*10)+'%';
- $('feverExtra').textContent=`★ ${g.fever.collectibles} · Bonus ${g.fever.bonus}`;
+ const extra=`★ ${g.fever.collectibles} · Bonus ${g.fever.bonus+(g.power?.bonus||0)}`;if($('feverExtra').textContent!==extra)$('feverExtra').textContent=extra;
+ const powerLabel=[g.power?.shield?'★ Shield ready':'',t<(g.power?.bellsUntil||0)?'♫ Golden bells':''].filter(Boolean).join(' · ')||'Power-up in '+(5-(g.power?.clears||0)%5)+' clears';
+ $('powerNotice').textContent=g.powerNoticeUntil>frameNow?g.powerMessage:'';
+ const milestoneNode=$('comboMilestone');if(milestoneNode){const msg=g.milestoneUntil>frameNow?g.milestone:'';milestoneNode.hidden=!msg;if(milestoneNode.textContent!==msg)milestoneNode.textContent=msg;}
+ const entrance=$('carolerEntrance');if(entrance){entrance.hidden=!!g.waitingForMedia||!(t<0&&t>=-3.2);if(!entrance.hidden){const count='GET READY · '+Math.max(1,Math.ceil(-t));if($('entranceCountdown').textContent!==count)$('entranceCountdown').textContent=count;}}
+ // Keep sounds out of microphone-based play, including landing and star cues.
+ if(g.mode!=='mic'&&g.visual?.kind==='success'&&g.visual!==g.lastLanding&&t>=g.visual.launchedAt+1.05*(g.visual.rate||1)){g.lastLanding=g.visual;audio.cinematicCue('land');}
+ $('reconnectMic').hidden=!(g.mode==='mic'&&g.inputLostAt!=null);
+ g.beatPulse=exhibitBeat(t,g.beatTimes);
+ $('questWorld').style.setProperty('--cq-beat',g.beatPulse.toFixed(2));
  $('questWorld').dataset.fever=feverActive?'on':'off';
  if(g.visual&&performance.now()/1000-g.visual.at>1.2)$('questWorld').dataset.event='idle';
  const n=activeNote(g.song,t);
@@ -631,7 +641,10 @@ function loop(){const g=session;if(!g)return;const frameNow=performance.now();if
   g.feedback='idle';$('questWorld').dataset.pitch='idle';$('pitchPanel').dataset.state='idle';$('pitchStatus').textContent='REST';
  }
  const instrument=instrumentalCueAt(g.song,t);
- const banner=$('banner');banner.hidden=!(t<0||instrument);
+ const showDuration=media&&Number.isFinite(media.duration)&&media.duration>0?media.duration:g.song.duration;
+ const presentation=finalePresentation(t,showDuration,g.map?.id,!!instrument);
+ g.show=presentation.show;g.atmosphere=festiveAtmosphere(t,showDuration);
+ const banner=$('banner');banner.hidden=!!g.waitingForMedia||!(t<0||instrument)||!!(entrance&&!entrance.hidden)||presentation.hideInstrumental;
  if(t<0){$('bannerSmall').textContent='Get ready';$('bannerBig').textContent=Math.max(1,Math.ceil(-t));$('bannerText').textContent='';}
  else if(instrument){const outro=instrument.label==='Outro';const left=instrument.end-t;$('bannerSmall').textContent=instrument.label.toUpperCase();$('bannerBig').textContent=outro?'FINISHING!':left<=3?Math.max(1,Math.ceil(left)):'♫';$('bannerText').textContent=outro?'':instrument.label==='Intro'&&g.mode==='mic'&&left>3?'MIC CHECK · STAY QUIET':left<=3?'Ready?':'';}
  const chartLine=g.song.lines.find(l=>t>=l.start&&t<l.end),cue=lyricAt(g.song.timedLyrics,t);
@@ -645,13 +658,16 @@ function loop(){const g=session;if(!g)return;const frameNow=performance.now();if
      for(const id of chartLine.ids){const item=g.song.notes[id];if(item.word)add(item.word,item.start<=t&&t<item.end?'current':item.end<=t?'past':'');}
    }else if(cue){add(cue.text,'');}
    else if(chartLine?.lyric){add(chartLine.lyric,'');}
-   else add(t<0?'Ready?':instrument?'♫ Instrumental ♫':g.song.timedLyrics?.length?'♪ '+(cue?.text||'Keep singing')+' ♪':g.song.source==='free'?'Lyrics not loaded':'♪ '+g.song.title+' ♪','');
-   const next=cue?g.song.timedLyrics.find(l=>l.start>cue.start):chartLine?g.song.lines.find(l=>l.start>chartLine.start):g.song.timedLyrics?.find(l=>l.start>t);
-   $('nextLine').textContent=next?.text||next?.lyric||'';
+   else add('','');
+    // No duplicate or upcoming lyric text in the karaoke panel.
  }
  const scoreText=g.song.source==='free'?'—':String(g.arcadePoints||0);if(g.lastScoreText!==scoreText){g.lastScoreText=scoreText;$('gameScore').textContent=scoreText;}
  const elapsed=Math.max(0,Math.floor(t));if(g.lastElapsed!==elapsed){g.lastElapsed=elapsed;$('gameTime').textContent=`${Math.floor(elapsed/60)}:${String(elapsed%60).padStart(2,'0')}`;}if(g.lastProgress==null||frameNow-g.lastProgress>=100){g.lastProgress=frameNow;$('progress').style.width=`${Math.max(0,Math.min(100,t/g.song.duration*100))}%`;}
- drawLyricRail(g,t,instrument);if(g.lastTrackPaint==null||performance.now()-g.lastTrackPaint>=33){g.lastTrackPaint=performance.now();drawPitchTrack(g,t);}g.renderDelay=g.mode==='demo'?0:settings.latency/1000*keyRatio(g.song.keyOffset)+.02;const dtVisual=g.worldWall==null?0:Math.min(.05,Math.max(0,(frameNow-g.worldWall)/1000));g.worldWall=frameNow;g.worldTime=(g.worldTime||0)+((t>=0&&(!media||!media.paused&&media.readyState>=2))?dtVisual:0);drawStage(g.ctx,Math.max(0,t),g);const mediaDuration=media&&Number.isFinite(media.duration)&&media.duration>0
+ const ribbon=$('showRibbon'),showLabel=presentation.label;
+ if(ribbon.textContent!==showLabel)ribbon.textContent=showLabel;
+ ribbon.hidden=!!g.waitingForMedia||!presentation.visible||(!g.show.finale&&!banner.hidden);
+ $('questWorld').dataset.finale=g.show.finale?'on':'off';
+ if(g.lastRailPaint==null||frameNow-g.lastRailPaint>=200){g.lastRailPaint=frameNow;drawLyricRail(g,t,instrument);}if(g.lastTrackPaint==null||performance.now()-g.lastTrackPaint>=80){g.lastTrackPaint=performance.now();drawPitchTrack(g,t);}g.renderDelay=g.mode==='demo'?0:settings.latency/1000*keyRatio(g.song.keyOffset)+.02;const dtVisual=g.worldWall==null?0:Math.min(.05,Math.max(0,(frameNow-g.worldWall)/1000));g.worldWall=frameNow;g.worldTime=(g.worldTime||0)+((t>=0&&(!media||!media.paused&&media.readyState>=2))?dtVisual:0);drawStage(g.ctx,Math.max(0,t),g);const mediaDuration=media&&Number.isFinite(media.duration)&&media.duration>0
   ?media.duration:g.song.duration;
  // All bundled songs share this rule: only a real end of the recording
  // completes a run. Provisional chart timing is never a finish trigger.
@@ -667,23 +683,48 @@ function loop(){const g=session;if(!g)return;const frameNow=performance.now();if
  if(!media&&t>=g.song.duration-.08){finish(true);return;}
  raf=requestAnimationFrame(loop);
 }
+async function exhibitReconnect(){
+ const g=session;if(!g||g.mode!=='mic'||g.reconnecting)return;
+ g.reconnecting=true;const media=audio.songMedia;const reconnectClock=audio.ctx.currentTime;
+ // Pause only the primary source while the reconnect permission dialog is open.
+ if(media&&!media.paused){g.reconnectPaused=true;media.pause();audio.lyricMedia?.pause();}
+ try{mic.stop();await mic.connect(audio.ctx,micDevice);if(session!==g){mic.stop();return;}await mic.calibrate(1000);if(session!==g)return;g.inputLostAt=null;g.lastFrameStall=performance.now();g.lastJudged=null;g.lastSample=-Infinity;g.voiceState='unknown';g.feedback='idle';$('liveHint').textContent='Microphone reconnected';}
+ catch(err){if(session===g)$('liveHint').textContent='Reconnect failed · try again';}
+ finally{g.reconnecting=false;if(session===g&&!media)g.start+=audio.ctx.currentTime-reconnectClock;if(session===g&&g.reconnectPaused){g.reconnectPaused=false;media?.play().catch(()=>{});}}
+}
 function openQuestExit(){const d=$('questExit');if(d&&!d.open)d.showModal();}
-function finish(completed){const g=session;if(!g)return;result={map:g.map,...performanceScore(g.performance),...carolResultScore(g.arcadePoints,g.gateDiagnostics),completed,bestStreak:g.fever.bestStreak,collectibles:g.fever.collectibles,bonus:g.fever.bonus,fevers:g.fever.fevers,lives:g.lives,dodges:g.dodges,misses:g.misses,mode:g.mode,song:g.song,character:g.character,diagnostics:g.diagnostics,gateDiagnostics:g.gateDiagnostics,latency:settings.latency,octave:settings.octave};if(g.mode==='esp')esp.send('END');stopSession();
+function finish(completed){const g=session;if(!g)return;result={map:g.map,...performanceScore(g.performance),...carolResultScore(g.arcadePoints,g.gateDiagnostics),completed,comeback:!!g.comeback,bestStreak:g.fever.bestStreak,collectibles:g.fever.collectibles,bonus:g.fever.bonus+(g.power?.bonus||0),powerBonus:g.power?.bonus||0,expected:g.song.gates.length,fevers:g.fever.fevers,lives:g.lives,dodges:g.dodges,misses:g.misses,mode:g.mode,song:g.song,character:g.character,diagnostics:g.diagnostics,gateDiagnostics:g.gateDiagnostics,latency:settings.latency,octave:settings.octave};Object.assign(result,exhibitCompletionScore(g.arcadePoints,g.gateDiagnostics,g.song.gates.length));if(g.mode==='esp')esp.send('END');stopSession();
  if(result.song.source!=='free'&&!result.song.provisional&&result.mode!=='demo'&&result.points>(high[result.song.id]||0)){high[result.song.id]=result.points;store('cq-high-v3',high);}
  if(result.mode!=='demo'&&result.song.source!=='free'&&result.judged>0){
-  const entry={id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),name:'PLAYER',song:result.song.id,title:result.song.title,character:result.character.name,map:result.map?.name||'Paskong Pinoy',score:result.score,points:result.points,grades:result.grades,accuracy:result.score,coverage:result.participation,certainty:result.certainty,lives:result.lives,completed:result.completed,provisional:!!result.song.provisional,date:Date.now()};
+  const entry={id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),name:'PLAYER',song:result.song.id,title:result.song.title,character:result.character.name,map:result.map?.name||'Paskong Pinoy',score:result.score,points:result.points,grades:result.grades,accuracy:result.score,coverage:result.participation,certainty:result.certainty,rankScore:result.rankScore,judgedCoverage:result.coverage,bestStreak:result.bestStreak,stars:festiveStars(result.score,result.completed,result.judged),lives:result.lives,completed:result.completed,provisional:!!result.song.provisional,date:Date.now()};
   result.entryId=entry.id;leaderboard=saveEntry(leaderboard,entry);store('cq-leaderboard-v3',leaderboard);
  }
- const old=progress;progress=cqRecordProgress(progress,result,festiveStars(result.score,result.completed,result.judged));store('cq-progress-v1',progress);
+ const old=progress;if(result.mode!=='demo'){progress=cqRecordProgress(progress,result,festiveStars(result.score,result.completed,result.judged));store('cq-progress-v1',progress);}
  result.newAchievements=CQ_ACHIEVEMENTS.filter(x=>!x.test(old,Object.keys(bundledTracks))&&x.test(progress,Object.keys(bundledTracks))).map(x=>x.name);
  results();}
 function results(){const r=result,s=r.score;if(r.song.source==='free'){page('result',`<section class="result-screen">${landscapeSVG()}<section class="panel result cq-result"><div class="result-badge"><div class="result-hero">${characterSVG(r.character.id)}</div></div><h2>Free sing complete</h2><div class="trophy">♫</div><p>${r.song.title}</p><p>No pitch score — reference chart not loaded.</p><button class="primary" data-action="retry">Play again</button><button class="secondary" data-action="songs">Change song</button></section></section>`);return;}const count=festiveStars(s,r.completed,r.judged);
  const messages=['Every carol starts with a little courage.','Your Christmas journey has begun!','Lovely effort — keep the spirit alive!','You brought the Christmas spirit!','A sparkling Christmas performance!','You are a Christmas superstar!'];
  const message=messages[count]+(r.lives===0?' Out of lives — try another quest!':'');
  const title=r.lives===0?'GAME OVER':r.completed?'CONGRATULATIONS!':'GREAT EFFORT!';
- page('result',`<section class="result-screen${r.completed?' celebrate':''}">${landscapeSVG()}<section class="panel result cq-result cq-exhibit-result"><div class="cq-result-head"><small>${r.completed?'Quest complete':'Quest ended'} · ${r.mode==='demo'?'DEMO / NOT SAVED':r.song.provisional?'PRACTICE CHART · LOCAL SCORE':'KARAOKE PERFORMANCE'}</small><div class="result-badge"><div class="result-hero">${characterSVG(r.character.id)}</div><div class="trophy">${r.lives===0?'💔':count>=4?'🏆':'★'}</div></div><h2>${title}</h2><div class="stars cq-festive-stars" aria-label="${count} of 5 stars">${Array.from({length:5},(_,i)=>`<span class="${i<count?'earned':'unearned'}" style="--star-i:${i}">${i<count?'★':'☆'}</span>`).join('')}</div><div class="score arcade-score">${r.points.toLocaleString()}<span> pts</span></div><p>${message}</p><p>${r.character.name} · ${r.map?.name||'Paskong Pinoy'} · ${r.song.title}</p></div><div class="cq-result-details"><div class="result-stats"><div><b>${r.lives}/5</b>Lives left</div><div><b>${r.dodges}</b>Obstacles dodged</div><div><b>${r.misses}</b>Obstacles hit</div></div><div class="grade-breakdown">${Object.entries(r.grades).map(([grade,count])=>`<span class="${grade.toLowerCase()}"><b>${count}</b> ${grade}</span>`).join('')}</div><div class="cq-rewards"><span>★ ${r.collectibles||0} collected</span><span>Best streak ${r.bestStreak||0}</span><span>Fever bonus +${r.bonus||0}</span></div>${r.newAchievements?.length?`<div class="cq-unlock-result">★ ACHIEVEMENT: ${r.newAchievements.map(esc).join(' · ')}</div>`:''}<p class="status">${s}% of judged points${r.completed?'':' · Partial quest'}</p>${r.entryId?`<div class="score-saved"><label for="playerName">Player name</label><div class="cq-name-actions"><input id="playerName" maxlength="18" value="${esc(leaderboard.find(e=>e.id===r.entryId)?.name||'PLAYER')}" autocomplete="off"><button class="primary" data-action="save-name">Save name</button><button class="secondary" data-action="name-entry">Keyboard input</button></div><p id="saveStatus">Score saved locally. Edit your name above.</p></div>`:''}</div><div class="cq-result-actions"><button class="primary" data-action="home">Next player</button><button class="secondary" data-action="retry">Play again</button><button class="secondary" data-action="leaderboard">Leaderboard</button><button class="secondary" data-action="songs">Change song</button><button class="secondary cq-report" data-action="pitch-report">Pitch report</button></div></section></section>`);
- if(r.announced)return;r.announced=true;audio.fanfare(count,r.completed);if(r.completed){for(let i=0;i<22+count*9;i++){const el=document.createElement('i');el.className='confetti';el.style.left=`${Math.random()*100}vw`;el.style.background=['#f4d47d','#e95e70','#8ce0b5','#f5f8ff'][i%4];el.style.animationDelay=`${Math.random()*.9}s`;document.body.append(el);setTimeout(()=>el.remove(),3900);}}}
+ page('result',`<section class="result-screen${r.completed?' celebrate':''}"><canvas id="endingCanvas" class="cq-ending-canvas" aria-hidden="true"></canvas><section class="panel result cq-result cq-exhibit-result" data-victory="${victoryStyle(r.character.id)}" style="--cq-dance-delay:${-(characters.findIndex(c=>c.id===r.character.id)%5)*.055}s"><div class="cq-result-head"><small>${r.completed?'Quest complete':'Quest ended'} · ${r.mode==='demo'?'DEMO / NOT SAVED':r.song.provisional?'PRACTICE CHART · LOCAL SCORE':'KARAOKE PERFORMANCE'}</small><div class="result-badge"><div class="result-hero">${characterSVG(r.character.id,r.completed?'victory':'idle')}</div><div class="trophy">${r.lives===0?'💔':count>=4?'🏆':'★'}</div></div><h2>${title}</h2><div class="stars cq-festive-stars" aria-label="${count} of 5 stars">${Array.from({length:5},(_,i)=>`<span class="${i<count?'earned':'unearned'}" style="--star-i:${i}">${i<count?'★':'☆'}</span>`).join('')}</div><div class="score arcade-score">${r.points.toLocaleString()}<span> pts</span></div><p>${message}</p><span class="cq-performance-award">★ ${cinematicAward(r,count)}</span>${r.completed?`<div class="cq-ending-title" style="--ending-color:${(CQ_WORLD_EVENTS[r.map?.id]||CQ_WORLD_EVENTS.pinoy).colors[0]}"><span aria-hidden="true">${endingSymbol((CQ_WORLD_EVENTS[r.map?.id]||CQ_WORLD_EVENTS.pinoy).kind)}</span>${esc((CQ_WORLD_EVENTS[r.map?.id]||CQ_WORLD_EVENTS.pinoy).title)}</div>`:''}<p>${r.character.name} · ${r.map?.name||'Paskong Pinoy'} · ${r.song.title}</p></div><div class="cq-result-details"><div class="result-stats"><div><b>${r.lives}/5</b>Lives left</div><div><b>${r.dodges}</b>Obstacles dodged</div><div><b>${r.misses}</b>Obstacles hit</div></div><div class="grade-breakdown">${Object.entries(r.grades).map(([grade,count])=>`<span class="${grade.toLowerCase()}"><b>${count}</b> ${grade}</span>`).join('')}</div><div class="cq-rewards"><span>★ ${r.collectibles||0} collected</span><span>Best streak ${r.bestStreak||0}</span><span>Fever bonus +${r.bonus||0}</span></div>${r.newAchievements?.length?`<div class="cq-unlock-result">★ ACHIEVEMENT: ${r.newAchievements.map(esc).join(' · ')}</div>`:''}<p class="status">${s}% of judged points${r.completed?'':' · Partial quest'}</p>${r.entryId?`<div class="score-saved"><label for="playerName">Player name</label><div class="cq-name-actions"><input id="playerName" maxlength="18" value="${esc(leaderboard.find(e=>e.id===r.entryId)?.name||'PLAYER')}" autocomplete="off"><button class="primary" data-action="save-name">Save name</button><button class="secondary" data-action="name-entry">Keyboard input</button></div><p id="saveStatus">Score saved locally. Edit your name above.</p></div>`:''}</div><div class="cq-result-actions"><button class="primary cq-next" data-action="home">Next player</button><button class="secondary" data-action="retry">Play again</button><button class="secondary" data-action="songs">Change song</button><button class="secondary" data-action="leaderboard">Leaderboard</button><button class="secondary cq-report" data-action="souvenir">Save souvenir</button></div></section></section>`);
+ startEndingScene(r);
+ if(r.announced)return;r.announced=true;audio.fanfare(count,r.completed);}
 
+
+function endingSymbol(kind){return ({fireworks:'✶',snow:'❄',gifts:'🎁',candy:'🍬',skyline:'▥',bells:'🔔',lanterns:'🏮',fireflies:'✧',parols:'★',confetti:'✷',mist:'≋',stars:'★'})[kind]||'★';}
+function startEndingScene(r){
+ const canvas=$('endingCanvas');if(!canvas)return;
+ const ctx=canvas.getContext('2d');if(!ctx)return;
+ const start=performance.now(),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const frame=now=>{
+  if(screen!=='result'||!canvas.isConnected)return;
+  const width=Math.max(1,Math.round(canvas.clientWidth)),height=Math.max(1,Math.round(canvas.clientHeight));
+  if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;}
+  drawEndingScene(ctx,r.map?.id||'pinoy',reduced?2:(now-start)/1000,width,height,r.completed);
+  if(!reduced&&r.completed)endingFrame=requestAnimationFrame(frame);
+ };
+ frame(start);
+}
 function savePlayer(value){
  const name=playerName(value);
  const entry=leaderboard.find(e=>e.id===result?.entryId);
@@ -705,10 +746,26 @@ function showAchievements(){
 }
 function showLeaderboard(){
  stopSession();menuAudio();
- const rows=rankEntries(leaderboard.filter(e=>boardSong==='all'||e.song===boardSong));
- const ranked=rows.filter(e=>e.completed&&e.certainty>=60),other=rows.filter(e=>!e.completed||e.certainty<60);
- const line=(e,i)=>`<tr><td>${String(i+1).padStart(2,'0')}</td><td><b>${esc(e.name)}</b><small>${esc(e.title)}${e.map?` · ${esc(e.map)}`:''}</small></td><td class="board-pct">${e.points.toLocaleString()} pts<small>${e.score}%</small></td><td>${e.lives}♥</td></tr>`;
- page('leaderboard',`<section class="panel arcade-board"><small>CAROL QUEST · HALL OF FAME</small><h2>Leaderboard</h2><div class="board-filter"><button class="secondary" data-action="board-prev">▲</button><strong>${esc(boardSong==='all'?'ALL SONGS':songCatalog.find(e=>e.id===boardSong)?.title||boardSong)}</strong><button class="secondary" data-action="board-next">▼</button></div><p class="board-note">Completed songs · ranked by grade-point percentage</p><div class="board-scroll"><table><thead><tr><th>RANK</th><th>PLAYER / SONG</th><th>SCORE</th><th>LIVES</th></tr></thead><tbody>${ranked.length?ranked.slice(0,5).map(line).join(''):'<tr><td colspan="4">No completed scores yet. Start your quest!</td></tr>'}</tbody></table>${other.length?`<h3>RECENT UNRANKED RUNS</h3><p class="board-note">Ended early or unclear microphone input</p><table><tbody>${other.slice(0,2).map(line).join('')}</tbody></table>`:''}</div><p class="board-note">Local scores · provisional melody charts · no internet required</p><button class="primary" data-action="home">Main menu</button><p>↑ ↓ Change song · ENTER BACK</p></section>`);
+ const today=exhibitToday(leaderboard);
+ const rows=exhibitRank(today.filter(e=>boardSong==='all'||e.song===boardSong));
+ const ranked=rows.filter(e=>e.completed&&e.certainty>=60&&(e.judgedCoverage??0)>=60&&Number.isFinite(e.rankScore));
+ const line=(e,i)=>`<tr><td>${String(i+1).padStart(2,'0')}</td><td><b>${esc(e.name)}</b><small>${esc(e.title)} · ${'★'.repeat(Math.max(0,Math.min(5,e.stars||0)))}</small></td><td class="board-pct">${e.rankScore}%<small>${e.points.toLocaleString()} pts · ${e.bestStreak||0} streak</small></td><td>${e.lives}♥</td></tr>`;
+ const bestCombo=ranked.reduce((best,e)=>Math.max(best,e.bestStreak||0),0);
+ page('leaderboard',`<section class="panel arcade-board"><small>CAROL QUEST · TODAY'S HALL OF FAME</small><h2>Daily leaderboard</h2><div class="board-filter"><button class="secondary" data-action="board-prev">▲</button><strong>${esc(boardSong==='all'?'ALL SONGS':songCatalog.find(e=>e.id===boardSong)?.title||boardSong)}</strong><button class="secondary" data-action="board-next">▼</button></div><p class="board-note">Top 10 · normalized score across songs · Best streak: ${bestCombo}</p><div class="board-scroll"><table><thead><tr><th>RANK</th><th>PLAYER / SONG</th><th>SCORE</th><th>LIVES</th></tr></thead><tbody>${ranked.length?ranked.slice(0,10).map(line).join(''):'<tr><td colspan="4">No qualifying scores today. Start your quest!</td></tr>'}</tbody></table></div><p class="board-note">Completed songs with sufficient judged coverage · local device date · bonuses excluded</p><button class="primary" data-action="home">Main menu</button><p>↑ ↓ Change song · ENTER BACK</p></section>`);
+}
+function saveSouvenir(){
+ const r=result;if(!r)return;
+ if(r.entryId&&$('playerName'))savePlayer($('playerName').value);
+ const name=leaderboard.find(e=>e.id===r.entryId)?.name||'Guest Caroler';
+ const canvas=document.createElement('canvas');canvas.width=1000;canvas.height=680;
+ const c=canvas.getContext('2d'),gradient=c.createLinearGradient(0,0,1000,680);gradient.addColorStop(0,'#092822');gradient.addColorStop(1,'#245749');c.fillStyle=gradient;c.fillRect(0,0,1000,680);
+ c.strokeStyle='#eac878';c.lineWidth=5;c.strokeRect(30,30,940,620);c.textAlign='center';c.fillStyle='#eac878';c.font='bold 28px system-ui';c.fillText(r.mode==='demo'?'CAROL QUEST · DEMO PERFORMANCE':'CAROL QUEST · CHRISTMAS EXHIBIT',500,90,900);
+ const stars=festiveStars(r.score,r.completed,r.judged);c.font='64px system-ui';c.fillText('★'.repeat(stars)+'☆'.repeat(5-stars),500,190);
+ c.fillStyle='#fff0d1';c.font='bold 49px system-ui';c.fillText(r.completed?'CONGRATULATIONS!':'GREAT EFFORT!',500,258,910);
+ c.font='bold 42px system-ui';c.fillText(name,500,325,860);c.font='24px system-ui';c.fillText(r.song.title+' · '+r.character.name,500,365,860);
+ c.fillStyle='#eac878';c.font='bold 40px system-ui';c.fillText(r.points.toLocaleString()+' pts  ·  '+(r.bestStreak||0)+'× streak',500,450,870);
+ c.fillStyle='#fff0d1';c.font='24px system-ui';c.fillText(cinematicAward(r,stars),500,545,870);c.fillText('Awit. Saya. Paskong Pinoy. · '+new Date().toLocaleDateString(),500,592,870);
+ canvas.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='carol-quest-souvenir.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);},'image/png');
 }
 document.addEventListener('keydown',e=>{if(screen==='result'&&e.target.id==='playerName'&&e.key==='Enter'){e.preventDefault();savePlayer(e.target.value);}});
 
@@ -739,8 +796,8 @@ function importTiming(){
  picker.click();
 }
 
-function openSettings(){if(screen==='game')return;for(const key of ['master','music','effects','voice']){$(key).value=settings[key];$(key+'Out').textContent=`${settings[key]}%`;}for(const key of ['guide','octave'])$(key).checked=settings[key];$('latency').value=settings.latency;$('keyOffset').value=settings.keyOffset;$('keyOffsetOut').textContent=(settings.keyOffset>0?'+':'')+settings.keyOffset;$('betaChallenge').checked=settings.betaChallenge;$('settings').showModal();}
-for(const key of ['master','music','effects','voice','guide','octave','latency'])$(key).addEventListener('input',()=>{settings[key]=['guide','octave'].includes(key)?$(key).checked:Math.max(0,Math.min(key==='latency'?300:100,Number($(key).value)||0));if($(key+'Out'))$(key+'Out').textContent=`${settings[key]}%`;store('cq-settings',settings);audio.apply();if(previewAudio)previewAudio.volume=settings.master*settings.music/10000;});
+function openSettings(){if(screen==='game')return;for(const key of ['master','music','karaoke','effects','voice']){$(key).value=settings[key];$(key+'Out').textContent=`${settings[key]}%`;}for(const key of ['guide','octave'])$(key).checked=settings[key];$('latency').value=settings.latency;$('keyOffset').value=settings.keyOffset;$('keyOffsetOut').textContent=(settings.keyOffset>0?'+':'')+settings.keyOffset;$('betaChallenge').checked=settings.betaChallenge;$('settings').showModal();}
+for(const key of ['master','music','karaoke','effects','voice','guide','octave','latency'])$(key).addEventListener('input',()=>{settings[key]=['guide','octave'].includes(key)?$(key).checked:Math.max(0,Math.min(key==='latency'?300:100,Number($(key).value)||0));if($(key+'Out'))$(key+'Out').textContent=`${settings[key]}%`;store('cq-settings',settings);audio.apply();if(previewAudio)previewAudio.volume=settings.master*settings.music/10000;});
 function changeKey(value){settings.keyOffset=Math.max(-5,Math.min(5,Math.round(Number(value)||0)));store('cq-settings',settings);
  if($('keyValue'))$('keyValue').textContent=(settings.keyOffset>0?'+':'')+settings.keyOffset;
  $('keyOffset').value=settings.keyOffset;$('keyOffsetOut').textContent=(settings.keyOffset>0?'+':'')+settings.keyOffset;}
@@ -760,6 +817,10 @@ document.addEventListener('click',async e=>{
  if(screen==='game'&&action==='settings')return;
  if(screen==='result'&&result?.entryId&&$('playerName')&&['home','leaderboard','songs','retry'].includes(action))savePlayer($('playerName').value);
  switch(action){
+ case 'tutorial-next':tutorialStep=Math.min(3,tutorialStep+1);how(false);break;
+ case 'tutorial-prev':tutorialStep=Math.max(0,tutorialStep-1);how(false);break;
+ case 'souvenir':saveSouvenir();break;
+ case 'reconnect-mic':exhibitReconnect();break;
  case 'achievements':showAchievements();break;
  case 'leaderboard':boardSong='all';showLeaderboard();break;
  case 'board-prev':navigation('UP');break;case 'board-next':navigation('DOWN');break;
@@ -783,7 +844,7 @@ document.addEventListener('click',async e=>{
  case 'quit':openQuestExit();break;case 'quit-cancel':$('questExit')?.close();break;case 'quit-confirm':if(session?.mode==='esp')esp.send('END');home();break;
  case 'settings':openSettings();break;
  case 'fullscreen':try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen();}catch{}break;
- case 'pitch-report':{if(!result)break;const report={version:'5.12.0',song:result.song.id,provisional:result.song.provisional,mode:result.mode,latency:result.latency,octave:result.octave,keyOffset:result.song.keyOffset,score:result.score,points:result.points,grades:result.grades,accuracy:result.accuracy,participation:result.participation,certainty:result.certainty,activity:result.song.activity,samples:result.diagnostics,gates:result.gateDiagnostics};const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='carol-quest-'+result.song.id+'-pitch-report.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);break;}
+ case 'pitch-report':{if(!result)break;const report={version:'5.17.0',song:result.song.id,provisional:result.song.provisional,mode:result.mode,latency:result.latency,octave:result.octave,keyOffset:result.song.keyOffset,score:result.score,points:result.points,grades:result.grades,accuracy:result.accuracy,participation:result.participation,certainty:result.certainty,activity:result.song.activity,samples:result.diagnostics,gates:result.gateDiagnostics};const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='carol-quest-'+result.song.id+'-pitch-report.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);break;}
  case 'reset-scores':if(confirm('Delete all saved high scores?')){Object.keys(high).forEach(k=>delete high[k]);store('cq-high-v3',high);leaderboard=[];store('cq-leaderboard-v3',leaderboard);if(screen==='songs')chooseSongs();}break;
  }
 });

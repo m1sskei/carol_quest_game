@@ -1,0 +1,20 @@
+Carol Quest v5.13.0 — Exhibit Experience Edition
+Base: v5.12.1
+
+Added:
+- All characters/maps remain available immediately. No difficulty modes or unlock gates.
+- Four deterministic power-ups every five accepted obstacle clears: Parol Shield, Christmas Heart, Golden Bells, Surprise Gift. Shield consumes one confirmed hit without a MISS or life loss. Separate bonus ledger, not ranked points.
+- Reactive stage lights and audience movement, based on chart note onsets and streak; separate running, anticipation, airborne, landing and victory SVG poses for all 17 characters. Existing maps retained.
+- Four-step optional tutorial, animated non-scoring demonstration after 30 seconds on home screen, result reset after 60 seconds idle. Home resets player name/session, song key and input mode (built-in microphone).
+- Daily leaderboard (local computer date), normalized base points / scheduled gates, completed songs with at least 60% judged coverage and existing certainty threshold. Old scores lacking the new normalized fields stay stored but are excluded from the new leaderboard.
+- Local downloadable PNG souvenir; demo card marked as demo. No QR network transfer.
+- Existing source karaoke video retained, timed-chart word highlighting on fallback and next lyric when timing metadata is available.
+- Visible vocal pitch lane removed, backend pitch judging retained. Basic microphone status and obstacle grades remain. Existing microphone calibration retained and reconnect action added for lost mic. No hardware changes or admin dashboard.
+- Existing user-accessible fullscreen setting retained.
+
+Validation:
+- 5 new unit/integration tests passed; 11 v5.12.1 targeted tests passed.
+- Overall: 109/142 tests passed; 33 failed. Do not treat this as exhibit-ready without real tests.
+- Chromium set_content smoke test: tutorial, attract animation, daily leaderboard, result action bounds at 1280x720, 800x500, 390x844, 390x500, downloaded PNG. Synthetic two-gate demo scored 200 and completed, no page errors.
+- Real navigation/localhost browser tests blocked by environment; bundled song playback, actual mic and ESP32 not verified.
+- Chart-onset animation is not real beat tracking. No fully authored per-song word timestamps or new per-character rigged hair, blink and unique victory dances. No automatic audio latency measurement, QR transfer, or real voice isolation. Existing scoring-related failures remain.

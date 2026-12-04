@@ -524,11 +524,12 @@ function pitchMatch(song,t,reading,tolerance,octave=true,window=.13){
  const primary=song.notes.find(n=>t>=n.start&&t<n.end);
  if(!primary||song.instrumentals.some(r=>t>=r.start&&t<r.end))return {state:'rest',note:null,error:null};
  if(reading.unavailable)return {state:'unavailable',note:primary,error:null};
- if(reading.silent||reading.echo)return {state:'missing',note:primary,error:null};
+ if(reading.echo)return {state:'missing',note:primary,error:null};
+ if(reading.silent)return {state:reading.noise?'unknown':'missing',note:primary,error:null};
  if(!Number.isFinite(reading.hz)||reading.hz<=0){
   return {state:reading.silent===false||reading.rms>=.0015?'unknown':'missing',note:primary,error:null};
  }
- if(reading.confidence<.48)return {state:'unknown',note:primary,error:null};
+ if(!Number.isFinite(reading.confidence)||reading.confidence<.48)return {state:'unknown',note:primary,error:null};
  const error=n=>{let e=1200*Math.log2(reading.hz/n.freq);return octave?((e+600)%1200+1200)%1200-600:e;};
  const active=song.activity?.find(r=>t>=r.start&&t<r.end);
  const candidates=[primary,...song.notes.filter(n=>n!==primary&&n.start<t+window&&n.end>t-window&&
@@ -612,7 +613,7 @@ function carolFeedback(previous,state,dt,error=null){
   const kind=state==='missing'?'missing':'off-key';
   next.badRun=(next.badKind===kind?next.badRun||0:0)+dt;
   next.badKind=kind;next.goodRun=0;next.neutralRun=0;
-  next.feedback=next.badRun>=CAROL_SCORING.sustain-1e-6?'bad':'good';
+  next.feedback=next.badRun>=CAROL_SCORING.sustain-1e-6?'bad':kind==='off-key'?'good':next.feedback==='good'?'good':'idle';
   next.liveGrade=kind==='missing'?'SING NOW':next.feedback==='bad'?'ADJUST PITCH':'KEEP SINGING';
  }else{
   next.goodRun=0;next.badRun=0;next.badKind=null;
@@ -637,6 +638,7 @@ function performanceScore(e){
 // The HUD and results share the exact awarded gate points. Protected gaps never add a grade.
 function carolResultScore(points, gates){
  const grades={PERFECT:0,GREAT:0,GOOD:0,MISS:0};
+ if((gates||[]).some(gate=>gate.grade==='SHIELDED'))grades.SHIELDED=0;
  for(const gate of gates||[])if(Object.hasOwn(grades,gate.grade))grades[gate.grade]++;
  const judged=Object.values(grades).reduce((sum,n)=>sum+n,0);
  const net=Number.isFinite(Number(points))?Number(points):0;
@@ -644,26 +646,24 @@ function carolResultScore(points, gates){
 }
 
 // v5.11.4: presentation only. The award is a real obstacle event, never a live pitch grade.
-function questGuidance({ready=false,rest=false,pause=false,inputLost=false,voiceState,feedback,badKind,badRun=0}={}){
- if(ready)return {state:'ready',label:'Get ready',prompt:'Sing when the music starts.'};
- if(inputLost)return {state:'input',label:'Mic disconnected',prompt:'Reconnect your microphone.'};
- if(rest||pause)return {state:'rest',label:'Take a breath',prompt:'No singing required right now.'};
- if(feedback==='bad'&&badRun>=CAROL_SCORING.sustain-1e-6){
-  if(badKind==='missing')return {state:'bad',label:'Sing now',prompt:'No singing detected. Sing the next note.'};
-  if(badKind==='off-key')return {state:'bad',label:'Adjust your pitch',prompt:'Try a little closer to the melody.'};
+function questGuidance({ready=false,rest=false,pause=false,inputLost=false,voiceState,feedback,badKind,badRun=0,preVocal=false,voiced=false}={}){
+ if(inputLost||voiceState==='unavailable')return {state:'input',label:'Mic disconnected',prompt:'Reconnect microphone'};
+ if(ready||preVocal)return {state:'ready',label:'Get ready',prompt:'Sing when the lyrics begin'};
+ if(rest||pause)return {state:'rest',label:'Music playing',prompt:'Wait for the next lyric'};
+ if(voiceState==='good'||voiceState==='bad'||voiced){
+  return {state:feedback==='bad'&&badKind==='off-key'&&badRun>=CAROL_SCORING.sustain?'bad':'good',label:'Keep singing',prompt:'Voice detected'};
  }
- if(voiceState==='unknown')return {state:'listen',label:'Keep singing',prompt:'Sing clearly into the microphone.'};
- return {state:feedback==='good'?'good':'listen',label:'Keep singing',prompt:'Sing naturally to clear obstacles.'};
+ if(voiceState==='missing'||badKind==='missing')return {state:badKind==='missing'&&badRun>=CAROL_SCORING.sustain?'bad':'listen',label:'Sing now',prompt:'No singing detected'};
+ return {state:'listen',label:'Sing now',prompt:'Waiting for clear singing'};
 }
 function stableQuestGuidance(previous,next,now){
+ // Countdown and hardware states are immediate. Hold ambiguous voice transitions
+ // briefly; a confirmed voice returning after silence is shown promptly.
  if(!previous||['ready','rest','input'].includes(next.state)||['ready','rest','input'].includes(previous.value.state))
   return {value:next,since:now,pending:null};
- if(previous.value.label===next.label&&previous.value.prompt===next.prompt)
-  return {...previous,value:next,pending:null};
- const pending=previous.pending?.value.label===next.label&&previous.pending?.value.prompt===next.prompt
-  ?{...previous.pending,value:next}:{value:next,since:now};
- // Warning already passed the 0.8s pitch gate. Clear it quickly on resumed singing.
- const delay=next.state==='bad'?0:previous.value.state==='bad'?120:350;
+ if(previous.value.label===next.label)return {...previous,value:next,pending:null};
+ const pending=previous.pending?.value.label===next.label?{...previous.pending,value:next}:{value:next,since:now};
+ const delay=next.label==='Sing now'?240:80;
  return now-pending.since>=delay?{value:next,since:now,pending:null}:{...previous,pending};
 }
 

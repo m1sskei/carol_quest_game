@@ -1,0 +1,44 @@
+Carol Quest v5.17.0 — Finale, Results & Karaoke Loudness
+Base: v5.16.0.
+- Fixed finale being suppressed by the instrumental/outro banner. Actual media clock determines the final 15 seconds. A countdown ribbon replaces the outro banner during that window. All 12 map event motifs are rendered, including at results with an independent animated canvas.
+- Results actions use one full-width Next Player followed by paired Play Again / Change Song and Leaderboard / Save Souvenir. Existing scoring and life mechanics unchanged.
+- Separate Karaoke volume (100% by default); new default master 100%, existing user master setting retained. HTTP/local launcher path: compressor, 2x makeup gain (+6 dB), soft limiter, volume, post-processing playback-reference analyser. Direct file fallback uses HTML media volume only. No changes to original audio files, karaoke videos, charts or their durations.
+- Use START_CAROL_QUEST.bat. Settings > Master volume and Karaoke volume at 100 for maximum. Turn down if microphone starts detecting playback or sound is uncomfortable.
+
+Verification:
+1..187
+# tests 187
+# suites 0
+# pass 164
+# fail 23
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2539.355553
+New tests: 5/5; tested all 11 bundled MP3 durations with ffprobe and finale boundary calculations.
+Chromium inline test harness: actual Jingle Bells MP3 loaded as an in-memory recording with a test-only explicit outro, manually sought to duration minus 16 and 14 seconds. At -16: finale off, outro banner visible. At -14: finale on, countdown visible, outro hidden. Media ended and real results transition completed. This is not a full-song playthrough. Browser tested all 12 result background canvases changing across frames, distinct map themes, button bounds for 1280x720, 800x500, 390x844, 390x500, Change Song action and default Karaoke 100. No page JS errors in the test harness.
+Web Audio graph in actual browser showed 2x boost gain, output setting applied; automated topology and limiter bounds tested. Physical sound pressure / loudness, Windows launcher, actual microphone echo rejection with louder speakers, complete MP4 karaoke playback and full 11 songs not verified. Direct local URL/file navigation was blocked in this environment, so browser tests used inline harness and in-memory audio. No guarantee of bug-free gameplay.
+Remaining full-suite failures:
+not ok 4 - completed quests persist cumulative stars and unlock at thresholds
+not ok 12 - ranked gate penalizes sustained confirmed silence, not unobserved or unclear input
+not ok 13 - all 11 default schedules preserve matching voices and penalize confirmed sustained silence only
+not ok 14 - forgiving ranked judge: small and moderate pitch deviations, brief crack and recovery do not cost hearts
+not ok 15 - all eleven recordings: moderate detuning in either octave is accepted by the widened tolerance
+not ok 32 - recovered pitch is safe; sustained off-key ending or confirmed silence still hits
+not ok 37 - all eleven candidate charts produce 100 for matching notes and at least five silent gate hits
+not ok 112 - selected world uses a large featured scenic card and gameplay renders selected map art
+not ok 122 - world selector uses one scenic featured card and leaves character/song pickers intact
+not ok 123 - Windows launcher uses built-in PowerShell and does not require Node or Python
+not ok 131 - nine unique heroes have artwork and bundled character voice clips
+not ok 133 - default map is Filipino, with distinct alternative map art and obstacle sets
+not ok 143 - Menu audio does not depend on Web Audio and retries autoplay rejection
+not ok 148 - karaoke source remains visible before extraction
+not ok 149 - sustained silence across short chart gaps is penalized, brief breath and matching singing are safe
+not ok 151 - last obstacle hit ends session exactly once and stops the gameplay loop
+not ok 158 - karaoke uses preprocessed video without runtime glyph extraction
+not ok 166 - scoring uses the exact guide pitch and does not silently transpose microphone input
+not ok 173 - pitch judge is forgiving, partial credit is limited to near misses, and severe silence remains penalized
+not ok 175 - selection artwork and copy stay inside compact selectable cards
+not ok 176 - clean glow button system is hover-only, readable, and lives are prominent
+not ok 179 - Mild flat/sharp, brief voice cracks, breaths, uncertain readings and recovered pitch never take hearts
+not ok 180 - Actual matching notes at +/-140 cents and either octave score 100% on all eleven candidate charts

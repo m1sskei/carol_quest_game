@@ -3,7 +3,7 @@ const root=new URL('./',import.meta.url);
 const get=name=>readFile(new URL(name,root),'utf8');
 let html=await get('src/shell.html');
 const css=await get('src/style.css');
-const files=['songs','charts','highlight','arcade','lyrics','pitch','audio','maps','art','progression','game'];
+const files=['songs','charts','highlight','arcade','lyrics','pitch','audio','maps','art','progression','exhibit','game'];
 let js='';
 for(const file of files){
  const source=await get(`src/${file}.js`);

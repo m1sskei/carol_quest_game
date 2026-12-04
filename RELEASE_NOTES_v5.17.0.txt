@@ -1,0 +1,7 @@
+Carol Quest v5.17.0 — Finale, Results & Karaoke Loudness
+Base: v5.16.0.
+- Fixed finale being suppressed by the instrumental/outro banner. Actual media clock determines the final 15 seconds. A countdown ribbon replaces the outro banner during that window. All 12 map event motifs are rendered, including at results with an independent animated canvas.
+- Results actions use one full-width Next Player followed by paired Play Again / Change Song and Leaderboard / Save Souvenir. Existing scoring and life mechanics unchanged.
+- Separate Karaoke volume (100% by default); new default master 100%, existing user master setting retained. HTTP/local launcher path: compressor, 2x makeup gain (+6 dB), soft limiter, volume, post-processing playback-reference analyser. Direct file fallback uses HTML media volume only. No changes to original audio files, karaoke videos, charts or their durations.
+- Use START_CAROL_QUEST.bat. Settings > Master volume and Karaoke volume at 100 for maximum. Turn down if microphone starts detecting playback or sound is uncomfortable.
+

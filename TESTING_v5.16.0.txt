@@ -1,0 +1,71 @@
+Carol Quest v5.16.0 — validation report
+
+BASELINE: v5.15.0 npm test: 128/161 passed, 33 failed.
+UPDATED: npm test: 159/182 passed, 23 failed.
+Targeted current tests: 47/47 passed (exhibit-v5121, exhibit-v515, exhibit-v516).
+These include 11 accepted-pitch chart tests (0, +140, +350 cents per chart)
+and 11 no-voice/severe/uncertain chart tests (3 scenarios each).
+The tests exercise the actual judge function on synthetic evidence.
+Accepted notes lost no lives in the tested simulations. Confirmed misses
+deducted 20 points and one heart, once per judged obstacle. Unknown evidence
+earned no points and incurred no damage.
+
+Test maintenance: corrected missing exhibitGateDecision dependency in several
+historical judge fixtures, changed obsolete monolithic warning / old guidance
+assertions to match the requested separate guide and score notification,
+and updated test assumptions about the collision lateness boundary and jump
+duration. Original v5.15 baseline failures were recorded before edits.
+Do not interpret the improvement in total passing tests as 10 gameplay fixes.
+
+Chromium: injected standalone HTML into an isolated browser page; synthetic
+song session used to probe GET READY, SING NOW, KEEP SINGING and MISS/grade
+changes. Identical measured bounding boxes for guide, award, stage and karaoke
+rail at 1280x720, 800x500, 390x844, 390x500. Five result actions fully inside
+viewport at each size; map-specific result scene and victory style verified.
+No JavaScript page errors in those checks. Real local-server navigation was
+blocked by browser policy, so full offline media playback was not validated.
+Loading state and chart scheduling implemented but not timed with actual media.
+No real microphone or ESP32 connected. No frame-rate benchmark on target PC.
+
+Unresolved historical-suite failures (23):
+not ok 4 - completed quests persist cumulative stars and unlock at thresholds
+not ok 12 - ranked gate penalizes sustained confirmed silence, not unobserved or unclear input
+not ok 13 - all 11 default schedules preserve matching voices and penalize confirmed sustained silence only
+not ok 14 - forgiving ranked judge: small and moderate pitch deviations, brief crack and recovery do not cost hearts
+not ok 15 - all eleven recordings: moderate detuning in either octave is accepted by the widened tolerance
+not ok 32 - recovered pitch is safe; sustained off-key ending or confirmed silence still hits
+not ok 37 - all eleven candidate charts produce 100 for matching notes and at least five silent gate hits
+not ok 107 - selected world uses a large featured scenic card and gameplay renders selected map art
+not ok 117 - world selector uses one scenic featured card and leaves character/song pickers intact
+not ok 118 - Windows launcher uses built-in PowerShell and does not require Node or Python
+not ok 126 - nine unique heroes have artwork and bundled character voice clips
+not ok 128 - default map is Filipino, with distinct alternative map art and obstacle sets
+not ok 138 - Menu audio does not depend on Web Audio and retries autoplay rejection
+not ok 143 - karaoke source remains visible before extraction
+not ok 144 - sustained silence across short chart gaps is penalized, brief breath and matching singing are safe
+not ok 146 - last obstacle hit ends session exactly once and stops the gameplay loop
+not ok 153 - karaoke uses preprocessed video without runtime glyph extraction
+not ok 161 - scoring uses the exact guide pitch and does not silently transpose microphone input
+not ok 168 - pitch judge is forgiving, partial credit is limited to near misses, and severe silence remains penalized
+not ok 170 - selection artwork and copy stay inside compact selectable cards
+not ok 171 - clean glow button system is hover-only, readable, and lives are prominent
+not ok 174 - Mild flat/sharp, brief voice cracks, breaths, uncertain readings and recovered pitch never take hearts
+not ok 175 - Actual matching notes at +/-140 cents and either octave score 100% on all eleven candidate charts
+
+Some assertions predate the widened pitch tolerance, graded points, carousel,
+all-unlocked roster, and removal of voice lines/guide. Other remaining tests
+concern silence windows, media handling, launcher, or historical test harnesses.
+They remain unresolved; this build is not certified bug-free.
+
+BEFORE EXHIBIT:
+1. Extract complete ZIP or overlay update ZIP on v5.15.0.
+2. Start via START_CAROL_QUEST.bat on the target PC.
+3. Confirm microphone permission and calibration; use headphones if feasible.
+4. Verify GET READY -> SING NOW -> KEEP SINGING with the actual mic; check the
+   countdown after each song load, and verify no HUD movement.
+5. Test all 11 complete recordings, including instrumental passages; check
+   accepted jumps and sustained MISS, shield, last heart, and final results.
+6. Test repeated players, different maps, different screen sizes, and
+   actual performance under exhibit background noise.
+7. Retain a backup of v5.15.0 and report the song, timestamp, input mode and
+   exact behavior for any remaining bug.

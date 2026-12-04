@@ -1,0 +1,2 @@
+20/20 targeted tests; 113/146 full suite (33 legacy failures remain).
+Chromium synthetic gameplay, finale, original clip without overlays; 12/12 map events render visibly. Local HTTP navigation blocked, so standalone markup loaded via browser test harness. Full songs, physical mic, hardware, and actual exhibit performance not verified.

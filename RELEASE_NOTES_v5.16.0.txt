@@ -1,0 +1,13 @@
+Carol Quest v5.16.0 — Exhibit Polish & Scoring Audit
+Base: v5.15.0
+
+- Replaced default KEEP SINGING behavior with explicit voice-state guidance. GET READY during countdown / final three seconds before the first vocal window, SING NOW when no clear singing is detected, KEEP SINGING only for detected voice, MUSIC PLAYING for protected instrumental intervals, and MIC DISCONNECTED for unavailable input. Brief loss/resumption debounce is 240/80 ms. Uncertain samples never count as singing.
+- Fixed HUD, notification strip and control row dimensions; score, guide, result, and karaoke/stage geometry remain independent of text length. No karaoke overlay or pitch guide.
+- Dedicated in-stage loading overlay while primary song media is not ready; countdown begins when ready. No added recovery system.
+- All 17 carolers use common vector artwork, singing mouth variations, blinking and hit facial reactions. Cached poses, nine themed victory motion patterns with per-character phase variation. Not full skeletal animation.
+- All 12 maps use their own finale event colors and motifs, and map-specific result backdrops / celebration particle themes. Gradual warm lighting during the song.
+- Optimized hidden guide by removing canvas rendering, throttled guide and karaoke DOM updates, cached selected character variants and stage dimensions. No performance benchmark on exhibit laptop.
+- Existing PERFECT +100 / GREAT +75 / GOOD +40 / MISS -20 and -1 heart retained. Uncertain nonperiodic noise and stale readings protected; no points for uncertain input. Prevented duplicate Start requests. Tested actual judge logic, all 11 charts under accepted, sustained silence, severe detuning and uncertain simulations.
+- No replay highlights, difficulty modes, unlock gates, vocal guide, admin dashboard, analytics or new physical hardware integration.
+
+See TESTING_v5.16.0.txt. Physical microphone, ESP32, full recorded-song playback, and Windows launcher require on-device testing.

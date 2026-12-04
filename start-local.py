@@ -14,7 +14,7 @@ def get_port(candidates=(8844, 8845, 8846, 8850, 8860)):
                 return port
             except OSError:
                 pass
-    raise SystemExit("Cannot start Carol Quest v5.11.1: no free localhost port found.")
+    raise SystemExit("Cannot start Carol Quest v5.17.0-20261204: no free localhost port found.")
 
 class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):
@@ -106,9 +106,9 @@ port = get_port()
 try:
     server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
 except OSError as exc:
-    raise SystemExit(f"Cannot start Carol Quest v5.11.1: {exc}. Close the old server and try again.")
-url = f"http://127.0.0.1:{port}/CAROL_QUEST_PLAY.html?build=5.11.1-20261203"
-print(f"Carol Quest v5.11.1 ready: {url}", flush=True)
+    raise SystemExit(f"Cannot start Carol Quest v5.17.0-20261204: {exc}. Close the old server and try again.")
+url = f"http://127.0.0.1:{port}/CAROL_QUEST_PLAY.html?build=5.17.0-20261204"
+print(f"Carol Quest v5.17.0-20261204 ready: {url}", flush=True)
 webbrowser.open(url)
 try:
     server.serve_forever()

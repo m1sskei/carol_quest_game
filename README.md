@@ -1,3 +1,72 @@
+# v5.17.0 — Finale, Results & Karaoke Loudness
+
+Carol Quest v5.17.0 — Finale, Results & Karaoke Loudness
+Base: v5.16.0.
+- Fixed finale being suppressed by the instrumental/outro banner. Actual media clock determines the final 15 seconds. A countdown ribbon replaces the outro banner during that window. All 12 map event motifs are rendered, including at results with an independent animated canvas.
+- Results actions use one full-width Next Player followed by paired Play Again / Change Song and Leaderboard / Save Souvenir. Existing scoring and life mechanics unchanged.
+- Separate Karaoke volume (100% by default); new default master 100%, existing user master setting retained. HTTP/local launcher path: compressor, 2x makeup gain (+6 dB), soft limiter, volume, post-processing playback-reference analyser. Direct file fallback uses HTML media volume only. No changes to original audio files, karaoke videos, charts or their durations.
+- Use START_CAROL_QUEST.bat. Settings > Master volume and Karaoke volume at 100 for maximum. Turn down if microphone starts detecting playback or sound is uncomfortable.
+
+
+See TESTING_v5.17.0.txt for the validation report.
+
+# v5.16.0 — Exhibit Polish & Scoring Audit
+
+Carol Quest v5.16.0 — Exhibit Polish & Scoring Audit
+Base: v5.15.0
+
+- Replaced default KEEP SINGING behavior with explicit voice-state guidance. GET READY during countdown / final three seconds before the first vocal window, SING NOW when no clear singing is detected, KEEP SINGING only for detected voice, MUSIC PLAYING for protected instrumental intervals, and MIC DISCONNECTED for unavailable input. Brief loss/resumption debounce is 240/80 ms. Uncertain samples never count as singing.
+- Fixed HUD, notification strip and control row dimensions; score, guide, result, and karaoke/stage geometry remain independent of text length. No karaoke overlay or pitch guide.
+- Dedicated in-stage loading overlay while primary song media is not ready; countdown begins when ready. No added recovery system.
+- All 17 carolers use common vector artwork, singing mouth variations, blinking and hit facial reactions. Cached poses, nine themed victory motion patterns with per-character phase variation. Not full skeletal animation.
+- All 12 maps use their own finale event colors and motifs, and map-specific result backdrops / celebration particle themes. Gradual warm lighting during the song.
+- Optimized hidden guide by removing canvas rendering, throttled guide and karaoke DOM updates, cached selected character variants and stage dimensions. No performance benchmark on exhibit laptop.
+- Existing PERFECT +100 / GREAT +75 / GOOD +40 / MISS -20 and -1 heart retained. Uncertain nonperiodic noise and stale readings protected; no points for uncertain input. Prevented duplicate Start requests. Tested actual judge logic, all 11 charts under accepted, sustained silence, severe detuning and uncertain simulations.
+- No replay highlights, difficulty modes, unlock gates, vocal guide, admin dashboard, analytics or new physical hardware integration.
+
+See TESTING_v5.16.0.txt. Physical microphone, ESP32, full recorded-song playback, and Windows launcher require on-device testing.
+
+# v5.15.0 — Cinematic Christmas Edition
+
+Carol Quest v5.15.0 — Cinematic Christmas Edition
+- Simple Keep singing status for protected rests and ordinary singing; Sing now for sustained missing voice.
+- Character spotlight and countdown within existing pre-song countdown, no added delay.
+- Obstacle-specific cosmetic reactions after successful contact; no collision changes.
+- Combo milestones at 5, 10, 20, 30, and 50 consecutive clears.
+- Animated street stalls, seasonal shop windows, and moving tricycle in selected worlds.
+- Performance awards on results and souvenir.
+- Soft entrance, milestone, landing and power-up sound cues; in-song cues disabled in microphone mode to avoid echo interference.
+- Light-sweep transitions and reduced motion support.
+- Existing karaoke video remains free of added text; no new unlocks, difficulty modes, dashboard, vocal guide, hardware or automatic recovery feature.
+
+See TESTING_v5.15.0.txt for test status and exhibit checklist.
+
+# Carol Quest v5.14.0 — Exhibit Experience
+
+Carol Quest v5.14.0 — Exhibit Experience Edition
+Base: v5.12.1
+
+Added:
+- All characters/maps remain available immediately. No difficulty modes or unlock gates.
+- Four deterministic power-ups every five accepted obstacle clears: Parol Shield, Christmas Heart, Golden Bells, Surprise Gift. Shield consumes one confirmed hit without a MISS or life loss. Separate bonus ledger, not ranked points.
+- Reactive stage lights and audience movement, based on chart note onsets and streak; separate running, anticipation, airborne, landing and victory SVG poses for all 17 characters. Existing maps retained.
+- Four-step optional tutorial, animated non-scoring demonstration after 30 seconds on home screen, result reset after 60 seconds idle. Home resets player name/session, song key and input mode (built-in microphone).
+- Daily leaderboard (local computer date), normalized base points / scheduled gates, completed songs with at least 60% judged coverage and existing certainty threshold. Old scores lacking the new normalized fields stay stored but are excluded from the new leaderboard.
+- Local downloadable PNG souvenir; demo card marked as demo. No QR network transfer.
+- Existing source karaoke video retained, timed-chart word highlighting on fallback and next lyric when timing metadata is available.
+- Visible vocal pitch lane removed, backend pitch judging retained. Basic microphone status and obstacle grades remain. Existing microphone calibration retained and reconnect action added for lost mic. No hardware changes or admin dashboard.
+- Existing user-accessible fullscreen setting retained.
+
+Validation:
+- 5 new unit/integration tests passed; 11 v5.12.1 targeted tests passed.
+- Overall: 109/142 tests passed; 33 failed. Do not treat this as exhibit-ready without real tests.
+- Chromium set_content smoke test: tutorial, attract animation, daily leaderboard, result action bounds at 1280x720, 800x500, 390x844, 390x500, downloaded PNG. Synthetic two-gate demo scored 200 and completed, no page errors.
+- Real navigation/localhost browser tests blocked by environment; bundled song playback, actual mic and ESP32 not verified.
+- Chart-onset animation is not real beat tracking. No fully authored per-song word timestamps or new per-character rigged hair, blink and unique victory dances. No automatic audio latency measurement, QR transfer, or real voice isolation. Existing scoring-related failures remain.
+
+
+---
+
 # Carol Quest 5.12.1 — Exhibit Stability & Polish
 
 - Free access: all 17 carolers and 12 maps available immediately. Achievements are informational only; no star gates. A new leaderboard entry starts with PLAYER instead of the previous name. Next player returns to a fresh selection flow.
@@ -92,3 +161,11 @@ Carol Quest v5.12.0 – Filipino Christmas Adventure
 - More celebratory fanfare, animated victory pose, collectible stars, golden trail, dynamic lanterns, fog and ambient crowd.
 - Full game launcher: START_CAROL_QUEST.bat. Update-only: extract all patch files over v5.11.5, overwrite when prompted.
 - Existing automated suite contains legacy assertions and unresolved chart/scoring failures. Actual microphone, ESP32 and real media playback not verified. Browser UI smoke used embedded HTML due local URL navigation blocked.
+
+## v5.14.0 — Christmas Show Edition
+- Original karaoke video is the sole visible source when available. Removed generated next-line overlays; text-only fallback remains for songs without video or unavailable video.
+- Last 15 seconds (or last quarter for shorter songs of at least 20 seconds) use a cosmetic Grand Finale, synchronized to media time when available. No extra obstacles or scoring changes.
+- 17 carolers have signature particle motifs on successful jumps; 12 worlds have scheduled visual events. Effects respect reduced motion for canvas particles.
+- Larger obstacle-result text and score, clear karaoke video without blending, original aspect ratio. The finale fanfare plays after completion, not over singing.
+- No new auto recovery, hardware integration, vocal guide, admin dashboard, difficulty modes, locks or analytics.
+- Tests: 20/20 selected regression tests, 113/146 full suite; 33 pre-existing failures remain. Browser test used a synthetic chart and a 4-second clip from a bundled video; all 12 world events changed rendered background pixels. No live mic or full bundled-song playback verified.

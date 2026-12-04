@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {CAROL_SCORING, pitchMatch,pitchGrade,gateGrade,gateOutcome,recordGate,newGateEvidence,performanceScore,carolFeedback} from '../src/pitch.js';
 import {carolerJumpHeight} from '../src/art.js';
-import {canTakeHeart,collisionAllowed,isRestAt,overlapsRest} from '../src/arcade.js';
+import {exhibitGateDecision,canTakeHeart,collisionAllowed,isRestAt,overlapsRest} from '../src/arcade.js';
 const ev=(state,error,frames=20)=>{const e=newGateEvidence();for(let i=0;i<frames;i++)recordGate(e,state,.05,error);return e;};
 test('all three tiers award matching gate grades and proportional result score',()=>{
  for(const [err,grade,points] of [[0,'PERFECT',100],[-50,'PERFECT',100],[120,'GREAT',75],[-200,'GREAT',75],[250,'GOOD',40],[-450,'GOOD',40]]){
@@ -44,14 +44,14 @@ test('actual game collision awards points and starts full jump for each grade; s
  const source=fs.readFileSync(new URL('../src/game.js',import.meta.url),'utf8');
  const code=source.slice(source.indexOf('function judge('),source.indexOf('function drawLyricRail'));
  const node={dataset:{}};
- const judge=new Function('settings','keyRatio','isRestAt','overlapsRest','gateOutcome','gateGrade','CAROL_SCORING','canTakeHeart','collisionAllowed','performance','$','audio','updateHearts','finish',code+';return judge;')({latency:0},()=>1,isRestAt,overlapsRest,gateOutcome,gateGrade,CAROL_SCORING,canTakeHeart,collisionAllowed,{now:()=>1000},()=>node,{hit(){},success(){}},()=>{},()=>{});
+ const judge=new Function('settings','keyRatio','isRestAt','overlapsRest','gateOutcome','gateGrade','CAROL_SCORING','canTakeHeart','collisionAllowed','performance','$','audio','updateHearts','finish','exhibitGateDecision',code+';return judge;')({latency:0},()=>1,isRestAt,overlapsRest,gateOutcome,gateGrade,CAROL_SCORING,canTakeHeart,collisionAllowed,{now:()=>1000},()=>node,{hit(){},success(){}},()=>{},()=>{},exhibitGateDecision);
  const gate={id:0,start:1,end:2,collision:2,appear:.8,clear:2.2,windowStart:.5,windowEnd:3};
  for(const [state,error,grade,points] of [['good',0,'PERFECT',100],['good',140,'GREAT',75],['good',350,'GOOD',40],['bad',510,'MISS',-20],['missing',null,'MISS',-20]]){
   const g={mode:'demo',song:{id:'test',duration:4,notes:[{start:.5,end:3}],gates:[gate],instrumentals:[]},gateIndex:0,renderedGates:new Set([0]),evidence:new Map([[0,ev(state,error)]]),feedback:state==='good'?'good':'bad',lives:5,misses:0,dodges:0,gateDiagnostics:[],challenge:true,arcadePoints:100};
   assert.equal(judge(g,2),true);assert.equal(g.arcadePoints,100+points);
   assert.equal(g.visual.kind,points>0?'success':'hit');
   assert.equal(g.lives,points>0?5:4);
-  if(points>0){assert.equal(g.visual.award,grade+' +'+points);assert.ok(carolerJumpHeight(g.visual,1.41)>120);assert.ok(carolerJumpHeight(g.visual,1.70)>40);assert.equal(carolerJumpHeight(g.visual,1.83),0);}
+  if(points>0){assert.equal(g.visual.award,grade+' +'+points);assert.ok(carolerJumpHeight(g.visual,1.41)>120);assert.ok(carolerJumpHeight(g.visual,1.70)>40);assert.equal(carolerJumpHeight(g.visual,2.11),0);}
   else assert.equal(carolerJumpHeight(g.visual,1.41),0);
  }
  assert.doesNotMatch(source,/playHeroVoice|heroLines|stopHeroVoice/);

@@ -35,9 +35,9 @@ const server=http.createServer(async(req,res)=>{
   stream.pipe(res);
  }catch{res.writeHead(404);res.end('Not found');}
 });
-server.on('error',err=>{console.error('Could not start Carol Quest v5.11.4:',err.message);if(err.code==='EADDRINUSE')console.error('Port is already in use. Close the old Carol Quest server window (Ctrl+C), then run START_CAROL_QUEST.bat again. No browser opened.');process.exitCode=1;});
+server.on('error',err=>{console.error('Could not start Carol Quest v5.17.0-20261204:',err.message);if(err.code==='EADDRINUSE')console.error('Port is already in use. Close the old Carol Quest server window (Ctrl+C), then run START_CAROL_QUEST.bat again. No browser opened.');process.exitCode=1;});
 server.listen(port,'127.0.0.1',()=>{
- const url=`http://127.0.0.1:${port}/CAROL_QUEST_PLAY.html?build=5.11.4-20261203`;console.log(`Carol Quest v5.11.4 is ready: ${url}
+ const url=`http://127.0.0.1:${port}/CAROL_QUEST_PLAY.html?build=5.17.0-20261204`;console.log(`Carol Quest v5.17.0-20261204 is ready: ${url}
 Keep this window open. Press Ctrl+C to stop.`);
  if(process.argv.includes('--open')){const command=process.platform==='win32'?'cmd':process.platform==='darwin'?'open':'xdg-open';const args=process.platform==='win32'?['/c','start','',url]:[url];const p=spawn(command,args,{detached:true,stdio:'ignore'});p.on('error',()=>console.log('Open the URL manually.'));p.unref();}
 });

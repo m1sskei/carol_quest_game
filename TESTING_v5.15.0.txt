@@ -1,0 +1,12 @@
+v5.15.0 testing
+35/35 targeted tests (including 15 new tests); 128/161 overall.
+33 existing failures, same named failures as v5.14.0; some reflect old requirements, others remain unresolved. Do not treat this as bug-free.
+All 11 bundled chart simulations: accepted pitches at 0, +140 and +350 cents, using actual gate judge with synthetic pitch evidence; zero lost hearts. These are not audio playback or microphone tests.
+Chromium inline-document smoke test: entrance, milestone, result visible; all result actions fit 1280x720, 800x500, 390x844, 390x500. Zero page errors in this synthetic session. Local HTTP navigation blocked by environment; full media playback not verified. 
+Real exhibit checklist:
+1. Launch START_CAROL_QUEST.bat, verify offline playback and volume.
+2. Test each of 11 songs from start to finish using actual mic, including quiet singing, modest detuning and silence. Verify no false heart losses.
+3. Test with fan, speakers and nearby people. Use close microphone and headphones if playback bleeds into microphone.
+4. Check lyrics synchronization, jump before contact, exactly one penalty per confirmed miss, and no penalty during rests.
+5. Test next player and saved daily leaderboard across multiple sessions.
+6. Run continuously for at least one hour on exhibit computer, verify smooth transitions and result controls at intended screen resolution.
